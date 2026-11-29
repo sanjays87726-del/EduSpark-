@@ -2888,7 +2888,7 @@ function navTo(page, instant){
     pyqYearFilter = pf.y||'all'; pyqSubjFilter = pf.s||'all'; pyqExamFilter = pf.e||'all';
     refreshPYQUI();
   }
-  else if(page==='doubts'){ newPage=document.getElementById('pageDoubts'); if(typeof updateDoubtLoginGate==='function') updateDoubtLoginGate(); }
+  else if(page==='doubts'){ newPage=document.getElementById('pageDoubts'); if(typeof updateDoubtLoginGate==='function') updateDoubtLoginGate(); if(typeof loadAIDoubtHistory==='function') loadAIDoubtHistory(); }
   else if(page==='quiz'){
     newPage=document.getElementById('pageQuiz');
     const activeEl=document.getElementById('quizActive');
@@ -4527,6 +4527,8 @@ auth.onAuthStateChanged(function(user){
   try{ if (typeof updateUsernameLockUI === "function") updateUsernameLockUI(); }catch(e){}
   try{ if (typeof updateDoubtLoginGate === "function") updateDoubtLoginGate(); }catch(e){}
   try{ if (typeof listenDoubts === "function") listenDoubts(); }catch(e){}
+  // Purane AI answers ko login ke turant baad restore karo; sirf naya sawaal poochne par nirbhar na rahe.
+  try{ if(user && typeof loadAIDoubtHistory === 'function') loadAIDoubtHistory(); }catch(e){}
 
   if(user){
     closeGoogleSheet();
