@@ -177,6 +177,10 @@ html,body{max-width:100%;overflow-x:hidden}
 .mgmt-item{min-width:0;max-width:100%;flex-wrap:wrap;align-items:flex-start;gap:10px;padding:12px}
 .mgmt-item>div:first-child{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;word-break:normal}
 .mgmt-nm,.mgmt-sb{max-width:100%;overflow-wrap:anywhere;word-break:normal;white-space:normal;line-height:1.5}
+/* Student doubt cards: answer ko card ke bottom par push karne wali flex stretching hatao. */
+#aDoubtsList .mgmt-item{height:auto!important;min-height:0!important;justify-content:flex-start!important;align-content:flex-start;gap:8px!important}
+#aDoubtsList .mgmt-item>div:first-child{flex:0 1 auto!important}
+#aDoubtsList .mgmt-item>.d-ans{display:block!important;flex:0 0 auto!important;align-self:stretch;width:100%;margin-top:2px}
 .mgmt-item>div:last-child{display:flex;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;align-items:center;gap:6px}
 .mgmt-item button{margin:0;min-height:34px;white-space:nowrap}
 .af,.mdl,.cd,.hint,.tbl-wrap{min-width:0;max-width:100%}
