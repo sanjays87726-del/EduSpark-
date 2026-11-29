@@ -593,6 +593,12 @@ button,input,select,textarea{max-width:100%}
 
   <div id="aTab_doubts" style="display:none;">
     <div class="af">
+      <div class="h2">❓ Student Doubts <span class="sp"></span><button class="mini" data-act="reloadDoubts">🔄 Refresh</button></div>
+      <div class="toolbar" style="margin-bottom:10px;">
+        <select id="adExamFilter" aria-label="Exam / Board filter"><option value="all">सभी Exams / Boards</option></select>
+        <select id="adSubjectFilter" aria-label="Subject filter"><option value="all">सभी Subjects</option></select>
+      </div>
+      <div id="adDoubtsCount" class="hint" style="margin-bottom:10px;">सभी doubts लोड हो रहे हैं...</div>
       <div id="aDoubtsList"></div>
     </div>
   </div>
@@ -1474,24 +1480,56 @@ function delPYQ(id){
 // ══════════════════════════════════════════
 // DOUBTS
 // ══════════════════════════════════════════
+let _adminDoubtsCache = [];
 function renderADoubts(){
-  db.collection('doubts').where('status','==','pending').get()
+  const list=document.getElementById('aDoubtsList');
+  if(list) list.innerHTML='<div class="empty"><div class="ei">⏳</div><p>सभी doubts लोड हो रहे हैं...</p></div>';
+  db.collection('doubts').get()
     .then(snap=>{
-      const doubts=snap.docs.map(d=>({id:d.id,...d.data()}));
-      document.getElementById('aDoubtsList').innerHTML=doubts.length
-        ? doubts.map(d=>`
-            <div class="mgmt-item" style="flex-direction:column;align-items:flex-start;gap:8px;">
-              <div><div class="mgmt-nm">❓ ${esc((d.text||'').slice(0,60))}...</div><div class="mgmt-sb">${esc(d.name||'')} • ${esc(d.board||'')}</div></div>
-              <div style="display:flex;gap:6px;width:100%;">
-                <input id="ans_${esc(d.id)}" placeholder="जवाब लिखें..." style="flex:1;border:1.5px solid var(--g200);border-radius:8px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;"/>
-                <button class="rply-btn" data-act="replyDoubt" data-id="${esc(d.id)}">✅</button>
-                <button class="del-btn" data-act="delDoubt" data-id="${esc(d.id)}">🗑</button>
-              </div>
-            </div>`).join('')
-        : '<div class="empty"><div class="ei">✅</div><p>सभी doubts answer हो गए!</p></div>';
-    }).catch(()=>{});
+      _adminDoubtsCache=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+      const examSel=document.getElementById('adExamFilter');
+      const subjectSel=document.getElementById('adSubjectFilter');
+      const oldExam=examSel?examSel.value:'all', oldSubject=subjectSel?subjectSel.value:'all';
+      const exams=[...new Set(_adminDoubtsCache.map(d=>String(d.board||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      const subjects=[...new Set(_adminDoubtsCache.map(d=>String(d.subject||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+      if(examSel) examSel.innerHTML='<option value="all">सभी Exams / Boards</option>'+exams.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+      if(subjectSel) subjectSel.innerHTML='<option value="all">सभी Subjects</option>'+subjects.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+      if(examSel && exams.includes(oldExam)) examSel.value=oldExam;
+      if(subjectSel && subjects.includes(oldSubject)) subjectSel.value=oldSubject;
+      renderADoubtsFiltered();
+    })
+    .catch(e=>{
+      if(list) list.innerHTML='<div class="empty"><div class="ei">⚠️</div><p>Doubts load नहीं हो पाए: '+esc(e.message||'Unknown error')+'</p></div>';
+    });
 }
-
+function renderADoubtsFiltered(){
+  const exam=document.getElementById('adExamFilter')?.value||'all';
+  const subject=document.getElementById('adSubjectFilter')?.value||'all';
+  const filtered=_adminDoubtsCache.filter(d=>(exam==='all'||String(d.board||'')===exam)&&(subject==='all'||String(d.subject||'')===subject));
+  const count=document.getElementById('adDoubtsCount');
+  const pending=filtered.filter(d=>d.status!=='answered').length;
+  const answered=filtered.length-pending;
+  if(count) count.textContent='कुल '+filtered.length+' • Pending '+pending+' • Answered '+answered;
+  const list=document.getElementById('aDoubtsList');
+  if(!list) return;
+  list.innerHTML=filtered.length ? filtered.map(d=>{
+    const status=d.status==='answered'?'Answered':'Pending';
+    const date=d.date?new Date(d.date).toLocaleString('hi-IN'):'';
+    return '<div class="mgmt-item" style="flex-direction:column;align-items:flex-start;gap:8px;">'+
+      '<div style="width:100%;"><div class="mgmt-nm">❓ '+esc(d.text||'')+'</div>'+
+      '<div class="mgmt-sb">'+esc(d.name||'Student')+' • '+esc(d.board||'Exam not set')+' • '+esc(d.subject||'Subject not set')+(d.topic?' • '+esc(d.topic):'')+(date?' • '+esc(date):'')+'</div>'+
+      '<div class="mgmt-sb" style="margin-top:4px;">'+(d.status==='answered'?'✅ Answered':'⏳ Pending')+'</div></div>'+
+      (d.status==='answered'?'<div class="d-ans" style="width:100%;">✅ '+esc(d.answer||'')+'</div>':'<div style="display:flex;gap:6px;width:100%;"><input id="ans_'+esc(d.id)+'" placeholder="जवाब लिखें..." style="flex:1;min-width:0;border:1.5px solid var(--g200);border-radius:8px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;"/><button class="rply-btn" data-act="replyDoubt" data-id="'+esc(d.id)+'">✅</button><button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑</button></div>')+
+      (d.status==='answered'?'<div style="width:100%;text-align:right;"><button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑 Delete</button></div>':'')+
+      '</div>';
+  }).join(''):'<div class="empty"><div class="ei">💬</div><p>इस filter में कोई doubt नहीं मिला।</p></div>';
+}
+// Filter controls dynamically populate hote hain; delegated listener refresh ke baad bhi kaam karega.
+(function(){
+  document.addEventListener('change',function(e){
+    if(e.target && (e.target.id==='adExamFilter'||e.target.id==='adSubjectFilter')) renderADoubtsFiltered();
+  });
+})();
 function replyDoubt(id){
   const ans=document.getElementById('ans_'+id)?.value.trim();
   if(!ans){ showToast('❌ जवाब खाली है!'); return; }
@@ -1519,7 +1557,7 @@ function delDoubt(id){
 }
 // ── Safe click handler: doc ID kabhi inline JS/HTML me nahi jaata — data-id attribute se aata hai ──
 (function(){
-  const ACT = { delPYQ, editPYQ, delContent, delQuiz, replyDoubt, delDoubt, editOffer, toggleOffer, delOffer };
+  const ACT = { delPYQ, editPYQ, delContent, delQuiz, replyDoubt, delDoubt, editOffer, toggleOffer, delOffer, reloadDoubts: renderADoubts };
   document.addEventListener('click', function(e){
     const b = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
     if(!b) return;
