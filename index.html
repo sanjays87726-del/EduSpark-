@@ -2820,7 +2820,9 @@ function listenContent(){
     ES.countReads('content',snap);
     allContent = snap.docs.map(d=>({id:d.id,...d.data()})).filter(_isPublished).sort(_byDateDesc);
     renderHome();
+    const activePage=document.querySelector('.page.active');
     if(curSubject) loadSubjectContent(curType);
+    else if(activePage?.id==='pageSubject') showAllSubjects();
   }, ()=>{ renderHome(); });
 }
 
@@ -2830,20 +2832,31 @@ function listenQuizzes(){
   _unsubQuizzes = db.collection('quizzes').where('board','==',curBoard).onSnapshot(snap=>{
     ES.countReads('quizzes',snap);
     allQuizzes = snap.docs.map(d=>({id:d.id,...d.data()})).filter(_isPublished).sort(_byDateDesc);
-  }, ()=>{});
+    const page=document.getElementById('pageQuiz');
+    const active=document.getElementById('quizActive');
+    const result=document.getElementById('quizResult');
+    // List ko live refresh karo, lekin chal raha test/result kabhi reset mat karo.
+    if(page?.classList.contains('active') && (!active || active.style.display==='none') && (!result || result.style.display!=='block')) renderQuizList();
+  }, err=>{ console.warn('Quiz refresh failed',err); });
 }
 
 let doubtsUnsub = null;
+let _studentDoubtsCache = [];
 function listenDoubts(){
   if(doubtsUnsub){ try{ doubtsUnsub(); }catch(e){} doubtsUnsub = null; }
   const u = auth.currentUser;
-  if(!u){ renderDoubts([]); return; }
+  if(!u){ _studentDoubtsCache=[]; renderDoubts([]); return; }
+  const list=document.getElementById('doubtsList');
+  if(list) list.innerHTML='<div class="empty"><div class="ei">⏳</div><p>Doubts लोड हो रहे हैं...</p></div>';
   doubtsUnsub = db.collection('doubts').where('uid','==',u.uid).limit(100).onSnapshot(snap=>{
     ES.countReads('doubts',snap);
-    const doubts = snap.docs.map(d=>({id:d.id,...d.data()}))
+    _studentDoubtsCache = snap.docs.map(d=>({id:d.id,...d.data()}))
       .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-    renderDoubts(doubts);
-  }, ()=>{});
+    renderDoubts(_studentDoubtsCache);
+  }, err=>{
+    console.warn('Student doubts load failed',err);
+    if(list) list.innerHTML='<div class="empty"><div class="ei">⚠️</div><p>Doubts लोड नहीं हो पाए। Internet connection जाँचें और दोबारा खोलें।</p></div>';
+  });
 }
 
 
@@ -2993,12 +3006,25 @@ function selBoard(board){
   closeBS();
   pyqYearFilter='all'; pyqSubjFilter='all'; pyqExamFilter='all'; pyqPending=null;
   // Sheet ka slide-down animation smooth rahe, isliye heavy re-render thoda ruk kar
+  // Board/exam बदलते ही पुराने board का data हटाकर हर section को नए selection पर ले जाएँ।
+  curSubject = null;
+  allContent = []; allQuizzes = []; allPYQ = [];
+  _studentDoubtsCache = _studentDoubtsCache || [];
+  if(typeof syncBoardListeners==='function') syncBoardListeners();
+  if(typeof renderDoubts==='function') renderDoubts(_studentDoubtsCache);
   setTimeout(function(){
     renderHome();
     renderDoubtSubjects();
     refreshPYQUI();
+    const activePage=document.querySelector('.page.active');
+    if(activePage?.id==='pageSubject') showAllSubjects();
+    if(activePage?.id==='pageQuiz') renderQuizList();
+    if(activePage?.id==='pageDoubts'){
+      if(typeof loadAIDoubtHistory==='function') loadAIDoubtHistory();
+      if(typeof listenDoubts==='function' && auth.currentUser) listenDoubts();
+    }
     persistNav();
-  }, 120);
+  }, 80);
   showToast('✅ Category select हो गई: '+board);
 }
 
@@ -4120,6 +4146,8 @@ async function saveAIDoubt(question,answer,subject,topic){
     question:String(question||'').slice(0,8000),answer:String(answer||'').slice(0,20000),
     createdAt:firebase.firestore.FieldValue.serverTimestamp()
   });
+  // Saved answer ko history panel me bina page reload ke turant dikhao.
+  if(document.getElementById('pageDoubts')?.classList.contains('active')) loadAIDoubtHistory();
   return ref.id;
 }
 async function loadAIDoubtHistory(){
