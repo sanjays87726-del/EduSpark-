@@ -433,6 +433,59 @@ body.ssc-cbt-mode .q-nav .q-prev,body.ssc-cbt-mode .q-nav .q-next{display:none}
 .notes-hero{background:linear-gradient(135deg,#F59E0B,#D97706);padding:22px 18px;color:#fff;border-radius:0 0 22px 22px;}
 .note-item{background:var(--white);border-radius:var(--rsm);padding:13px;margin-bottom:10px;box-shadow:var(--shsm);border-left:3px solid var(--saffron);}
 
+/* Phase 2 — learning-surface motion: visual-only, no quiz/data logic changes */
+.qz-card,.pyq-card,.note-item,.doubt-item,.cnt-item,.ak-card{
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+  transform-origin:center;
+}
+.qz-card:active,.pyq-card:active,.note-item:active,.doubt-item:active,.cnt-item:active{
+  transform:scale(.988);
+}
+.q-opt{
+  transform:translateZ(0);
+  transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.q-opt:active{transform:scale(.985);}
+.q-opt.sel{box-shadow:0 0 0 2px rgba(59,130,246,.08);}
+.q-opt.corr{animation:esAnswerCorrect .32s ease-out both;}
+.q-opt.wrong{animation:esAnswerWrong .28s ease-out both;}
+@keyframes esAnswerCorrect{0%{transform:scale(.985)}55%{transform:scale(1.012)}100%{transform:scale(1)}}
+@keyframes esAnswerWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.q-text{animation:esQuestionIn .26s cubic-bezier(.2,.8,.2,1) both;}
+@keyframes esQuestionIn{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.q-pfill{will-change:width;}
+.pyq-chip,.pyq-seg-btn,.qp-num,.q-btn,.start-btn,.pyq-dl2,.sub-btn{
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.pyq-chip:active,.pyq-seg-btn:active,.qp-num:active,.q-btn:active,.start-btn:active,.pyq-dl2:active,.sub-btn:active{
+  transform:scale(.96);
+}
+.pyq-card{animation:esLearningCardIn .24s ease-out both;}
+.note-item,.doubt-item,.qz-card,.cnt-item{animation:esLearningCardIn .26s ease-out both;}
+@keyframes esLearningCardIn{from{opacity:.65;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.dform input:focus,.dform select:focus,.dform textarea:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(59,130,246,.12);
+}
+.ak-card.ak-right,.ak-card.ak-wrong{animation:esResultReveal .28s ease-out both;}
+@keyframes esResultReveal{from{opacity:.7;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover) and (pointer:fine){
+  .qz-card:hover,.pyq-card:hover,.note-item:hover,.doubt-item:hover,.cnt-item:hover{
+    transform:translateY(-2px);box-shadow:var(--sh);
+  }
+  .q-opt:hover{border-color:var(--blue);transform:translateY(-1px);}
+}
+@media(prefers-reduced-motion:reduce){
+  .qz-card,.pyq-card,.note-item,.doubt-item,.cnt-item,.ak-card,.q-opt,.q-text,
+  .pyq-chip,.pyq-seg-btn,.qp-num,.q-btn,.start-btn,.pyq-dl2,.sub-btn,
+  .q-opt.corr,.q-opt.wrong,.ak-card.ak-right,.ak-card.ak-wrong{
+    animation:none!important;transition:none!important;transform:none!important;
+  }
+}
+
+
 /* BOTTOM NAV */
 .bnav{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--g200);display:flex;z-index:100;padding:8px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(15,27,53,.08);}
 /* Quiz Full-Screen Mode — test ke time topbar/bottom-nav hata do taaki
