@@ -5404,19 +5404,36 @@ if(navigator.permissions && navigator.permissions.query){
 .eso-card{pointer-events:auto;width:100%;max-width:420px;border-radius:22px;padding:18px;color:#fff;font-family:'Poppins',sans-serif;background:linear-gradient(160deg,rgba(26,58,107,.97),rgba(15,27,53,.98));border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 50px rgba(5,10,25,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .eso-row{display:flex;gap:14px;align-items:center}
 .eso-ic{position:relative;flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(251,191,36,.16)}
-.eso-ic:before,.eso-ic:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(251,191,36,.5);animation:esoPulse 2.2s ease-out infinite}
-.eso-ic:after{animation-delay:1.1s}
-@keyframes esoPulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+.eso-ic:before,.eso-ic:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(251,191,36,.5);animation:esoPulse .8s ease-out 1 both}
+.eso-ic:after{animation-delay:.14s}
+@keyframes esoPulse{0%{transform:scale(.82);opacity:.75}100%{transform:scale(1.55);opacity:0}}
 .eso-t{font-weight:700;font-size:15px;line-height:1.3}
 .eso-s{font-size:12.5px;line-height:1.5;opacity:.82;margin-top:2px}
 .eso-btns{display:flex;gap:10px;margin-top:14px}
 .eso-btns button{flex:1;border:0;border-radius:12px;padding:10px 12px;font:600 13px 'Poppins',sans-serif;cursor:pointer;color:#fff}
 .eso-retry{background:#3B82F6}.eso-ok{background:rgba(255,255,255,.14)}
-#esOffPill,#esOn{position:fixed;left:50%;z-index:100000;color:#fff;font:600 12.5px 'Poppins',sans-serif;border-radius:999px;padding:8px 16px;transition:transform .35s ease,opacity .35s ease;opacity:0;pointer-events:none;white-space:nowrap}
-#esOffPill{top:calc(8px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);background:rgba(15,27,53,.94);border:1px solid rgba(251,191,36,.55)}
-#esOffPill.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-#esOn{bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);background:#16a34a;box-shadow:0 8px 24px rgba(22,163,74,.4)}
-#esOn.show{transform:translate(-50%,0);opacity:1}
+/* Compact status pill sits BELOW the sticky app header; it never covers the logo,
+   board selector, notification bell or avatar. */
+#esOffPill,#esOn{position:fixed;left:50%;z-index:100000;display:inline-flex;align-items:center;gap:7px;max-width:calc(100vw - 28px);color:#fff;font:600 12px 'Poppins',sans-serif;border-radius:999px;padding:8px 14px;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 5px 18px rgba(0,0,0,.22);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease,box-shadow .25s ease}
+#esOffPill{top:calc(66px + env(safe-area-inset-top,0px));transform:translate(-50%,-9px) scale(.96);background:rgba(15,27,53,.96);border:1px solid rgba(251,191,36,.52)}
+#esOffPill.show{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto;box-shadow:0 6px 22px rgba(245,158,11,.18)}
+#esOn{bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px) scale(.97);background:#15803d;border:1px solid rgba(187,247,208,.35)}
+#esOn.show{transform:translate(-50%,0) scale(1);opacity:1;box-shadow:0 8px 24px rgba(22,163,74,.28)}
+/* Consistent lightweight micro-interactions across the home screen */
+.stat-card,.subj-card,.comm-btn,.ni-ic-wrap,.search-box{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.stat-card:active,.subj-card:active,.comm-btn:active,.ni:active .ni-ic-wrap{transform:scale(.975)}
+.search-box:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.13),var(--shsm)}
+button:not(:disabled),a.comm-btn{ -webkit-tap-highlight-color:transparent }
+button:not(:disabled):active{transform:scale(.985)}
+@media(hover:hover) and (pointer:fine){
+  .stat-card:hover,.subj-card:hover,.comm-btn:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(15,27,53,.14)}
+}
+@media(prefers-reduced-motion:reduce){
+  #esOff,#esOffPill,#esOn,.eso-ic:before,.eso-ic:after,
+  .stat-card,.subj-card,.comm-btn,.ni-ic-wrap,.search-box,button:not(:disabled){
+    animation:none!important;transition:none!important;scroll-behavior:auto!important
+  }
+}
 </style>
 <div id="esOff" role="alertdialog" aria-live="assertive" aria-label="Offline"><div class="eso-card">
   <div class="eso-row"><div class="eso-ic">📡</div><div><div class="eso-t">इंटरनेट बंद है</div><div class="eso-s">कोई बात नहीं! आपके देखे हुए Notes, Quiz और PYQ अभी भी खुलेंगे। नेट चालू होते ही सब अपने आप sync हो जाएगा।</div></div></div>
