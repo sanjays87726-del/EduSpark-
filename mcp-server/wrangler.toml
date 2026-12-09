@@ -1,0 +1,7 @@
+name = "eduspark-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-12-09"
+workers_dev = true
+
+# Set MCP_API_TOKEN with: npx wrangler secret put MCP_API_TOKEN
+# Never put the token in this file or commit it.
