@@ -7,10 +7,7 @@
     "noEmit": true,
     "lib": [
       "ES2022",
-      "WebWorker"
-    ],
-    "types": [
-      "@cloudflare/workers-types"
+      "DOM"
     ],
     "skipLibCheck": true
   },
