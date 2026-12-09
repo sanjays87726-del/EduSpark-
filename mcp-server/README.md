@@ -1,88 +1,112 @@
 # EduSpark Claude MCP Server
 
-Status: scaffold / design phase. This service is intentionally separate from the student-facing AI Worker.
+Owner-only, read-only first integration between Claude and EduSpark. This is a separate Cloudflare Worker; it does not modify the existing student AI/Telegram Worker or the live website.
 
-## Goal
+## Current implementation
 
-Expose EduSpark capabilities to Claude through a remote MCP endpoint using Streamable HTTP. Claude connects to the public HTTPS endpoint; secrets remain in Cloudflare Worker secrets and are never sent to the browser or model.
+MCP server version: `0.2.0`
 
-## Deployment target
+Remote endpoint after deployment: `https://<your-worker-host>/mcp`
 
-A dedicated Cloudflare Worker, separate from the existing `bold-dust-6f37` student AI Worker. Proposed service name: `eduspark-mcp`. Proposed endpoint: `https://eduspark-mcp.<account-subdomain>.workers.dev/mcp` (final hostname is set at deployment).
+Health endpoint: `https://<your-worker-host>/health`
+
+### Available tools
+
+| Tool | Access | Data returned |
+|---|---|---|
+| `eduspark_get_platform_overview` | No Firestore query | Architecture and security policy |
+| `eduspark_get_data_summary` | Read-only aggregate | Counts for approved collections; pending doubts count |
+| `eduspark_search_academic_catalog` | Read-only | Published `content`, `quizzes`, `pyq` safe fields |
+| `eduspark_get_public_app_config` | Read-only | Explicitly allowlisted fields from `_config/app` |
+
+The catalogue search currently scans at most 100 documents per call and reports this limit. It is a first implementation, not a claim of exhaustive search. It does not return full quiz question bodies.
+
+### Owner-only policy
+
+- One dedicated high-entropy `MCP_API_TOKEN` is the owner credential. Anyone holding it can use the enabled read tools; keep it private and rotate it if exposed.
+- No staff, teacher, student, or anonymous access.
+- Do not reuse `ADMIN_PASS`, `SUPER_ADMIN_PASS`, `PASS_STAFF`, Firebase client keys, Telegram tokens, or Gemini keys as the MCP token.
+- The Firestore service-account credential is a separate Cloudflare secret.
+- Create a dedicated Google service account in project `eduspark-41703` and grant only the **Cloud Datastore Viewer** role. Do not use an owner/editor/service-agent credential.
+- This service account bypasses Firestore client security rules through Google IAM. The MCP code therefore uses hard-coded collection allowlists and safe field projections. Never add a generic collection/path/query tool.
+- Student records are never returned. The summary tool returns aggregate counts only; it does not expose names, emails, UIDs, device IDs, or FCM tokens.
+- No Firestore writes, notification sends, blocking, payment actions, staff/role edits, deletes, or maintenance changes are implemented.
+- Never log bearer tokens, OAuth access tokens, private keys, or document contents.
 
 ## Architecture
 
 ```
-Claude custom connector
-  -> HTTPS /mcp (Streamable HTTP)
-  -> API-key authentication / rate limiting / audit record
-  -> tool registry + input validation
-  -> EduSpark service adapters
-       -> Firestore REST (service account held as Worker secret)
-       -> existing Cloudflare Worker APIs (only documented routes)
-       -> optional GitHub connector (keep repository access in GitHub's own connector)
+Claude custom remote connector
+  -> HTTPS Streamable HTTP /mcp
+  -> Host/Origin validation + constant-time bearer-token check
+  -> MCP tool allowlist
+  -> Google service-account JWT (Worker secret)
+  -> Firestore REST API (Cloud Datastore Viewer)
+  -> explicit field projection / aggregate-only student metrics
 ```
 
-Do not add MCP routes to the existing student-facing AI Worker until compatibility and regression tests pass. Do not expose Firebase service-account keys, Worker secrets, admin passwords, student tokens, or raw private student records to Claude.
+## Setup and staging deployment
 
-## Capability groups
+Run these commands from `mcp-server/`.
 
-### Read-only first
-- Platform metadata and feature/capability inventory.
-- Aggregated student counts and progress summaries, only where a verified backend query exists.
-- Course, subject, exam, PYQ and DPP catalogue search.
-- Doubt queue summaries and individual doubt retrieval with least-privilege field selection.
-- Notification health/configuration summaries, with secrets redacted.
-- Audit/activity log search, with sensitive values redacted.
+1. Install dependencies and type-check:
 
-### Explicitly gated writes (later phase)
-- Create/update/publish academic content.
-- Add/edit questions and exams.
-- Draft announcements and notification campaigns.
-- Student status changes and staff/role changes.
-- Configuration changes.
+   ```sh
+   npm install
+   npm run typecheck
+   ```
 
-Write tools must be separate from read tools, require an explicit confirmation parameter, validate role and scope server-side, write an immutable audit event, and use idempotency keys where applicable. Destructive actions (delete, block/unblock, payment/refund, credential changes, mass notifications, maintenance mode) remain disabled until individually approved and tested.
+2. Create a dedicated service account in Google Cloud project `eduspark-41703`. Grant it **Cloud Datastore Viewer** only. Download its JSON key securely; do not commit the JSON file, paste it into chat, or add it to GitHub.
 
-## Authentication and authorization
+3. Generate a unique owner token locally:
 
-- Initial Claude connector authentication: dedicated high-entropy API key sent as `Authorization: Bearer <token>`; store only a hash/rotatable secret in Cloudflare, never commit it.
-- Never reuse `ADMIN_PASS`, `SUPER_ADMIN_PASS`, `PASS_STAFF`, Telegram tokens, or Gemini keys.
-- Apply rate limits, request-size limits, constant-time token comparison, and structured audit logging.
-- Map the authenticated connector principal to an explicit permission set. Default is read-only.
-- Service-account access bypasses Firestore client rules; therefore every query must enforce server-side allowlists and field minimization. No generic collection/path/query tool.
-- No unrestricted SQL/Firestore query tool, arbitrary URL fetch tool, or arbitrary code execution tool.
+   ```sh
+   openssl rand -base64 48
+   ```
 
-## Implementation phases
+4. Add the two secrets to the dedicated Cloudflare Worker:
 
-1. Scaffold isolated Worker, MCP Streamable HTTP endpoint, bearer auth, health/capabilities tools, and tests.
-2. Add Firestore REST adapter and read-only catalogue/report tools after confirming the actual collection schemas and indexes from the repository.
-3. Add per-tool permission policy, audit trail, redaction, rate limiting, and security tests.
-4. Add write tools one domain at a time behind explicit confirmation and owner-only authorization.
-5. Deploy to a staging Worker; connect Claude; run read-only acceptance tests.
-6. Promote only after owner approval. Existing site, Android app, Telegram bot, student AI Worker, and production Firestore rules must remain unchanged during initial rollout.
+   ```sh
+   npx wrangler secret put MCP_API_TOKEN
+   npx wrangler secret put FIRESTORE_SERVICE_ACCOUNT_JSON
+   ```
 
-## Current repository facts reviewed
+   Paste the generated owner token for the first secret and the complete service-account JSON for the second. Do not put either value in `wrangler.toml`, source code, GitHub Actions variables, or this repository.
 
-- Existing student AI Worker entry point: `worker.js`.
-- Existing Worker name in `wrangler.toml`: `bold-dust-6f37`.
-- Existing project uses Firebase project ID `eduspark-41703`.
-- Existing admin authorization and role rules are documented in `docs/ADMIN.md`.
-- Existing documented student AI API is `/v1/ask` in `docs/API.md`.
-- The existing Worker exposes student AI, admin gate/verify, ImageKit auth, and Telegram webhook routes; it is not currently a general admin data API.
+5. Deploy only this Worker:
 
-These are repository observations, not a claim about live production state.
+   ```sh
+   npx wrangler deploy
+   ```
 
-## Open prerequisites before connecting real student data
+   This deploys the separate `eduspark-mcp` service. It does not deploy or change the existing `bold-dust-6f37` Worker.
 
-- Confirm the exact Firestore collection/document schemas and the fields that may be exposed.
-- Create a dedicated, least-privilege service identity or a constrained backend adapter; do not reuse a broad personal service-account key.
-- Decide whether Claude should see identifiable student details. Default: no; aggregate or pseudonymized data only.
-- Set up a dedicated Worker and a separate MCP API key.
-- Decide which write actions are allowed. Default: none.
+6. Verify `/health` reports `configured`. Then add a Claude custom connector using the deployed `/mcp` URL and bearer authentication with `MCP_API_TOKEN`.
 
-## References
+7. Test the four tools. Confirm that no tool can list student documents or perform writes.
 
-- Claude custom remote MCP connectors: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
-- MCP TypeScript SDK web-standard server: https://github.com/modelcontextprotocol/typescript-sdk
-- Cloudflare Workers web-standard MCP handler: https://developers.cloudflare.com/agents/model-context-protocol/
+## Security and operational notes
+
+- Keep the MCP token only in Claude's connector authentication configuration and the Cloudflare Worker secret store.
+- Rotate `MCP_API_TOKEN` by updating the Cloudflare secret and Claude connector together.
+- Configure Cloudflare rate limiting for `/mcp` before broad use. This first version does not include a durable per-minute rate counter.
+- Cloudflare Worker logs currently record request time and path only; persistent Firestore audit records are not yet implemented.
+- Service-account OAuth access tokens are cached in Worker isolate memory and are never returned by a tool.
+- The endpoint validates Host and any supplied Origin against its own host. Use the Cloudflare-provided workers.dev hostname or configure a custom hostname before adding it to Claude.
+- Do not expose identifiable student records or enable writes without a separate security review, explicit field-level policy, audit trail, and owner approval.
+
+## Next implementation phases
+
+1. Add pagination and indexed filters to catalogue search, using observed Firestore schema and query indexes.
+2. Add safe read-only summaries for doubts, notifications, activity logs, and academic reports.
+3. Add durable audit events and rate limiting.
+4. Add write tools one domain at a time with explicit confirmation and server-side owner authorization. Destructive or high-impact actions stay disabled unless separately approved.
+
+## Repository facts reviewed
+
+- Firebase project ID: `eduspark-41703`.
+- Existing student-facing Worker: `bold-dust-6f37`.
+- Existing Firestore rules allow public reads for selected academic collections and restrict student records.
+- Admin documentation lists `content`, `quizzes`, `pyq`, `students`, `doubts`, `notificationQueue`, `adminLogs`, and `_config` usage.
+
+These are repository observations, not live production health checks.
