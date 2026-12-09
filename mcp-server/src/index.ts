@@ -34,10 +34,10 @@ function base64Url(input: Uint8Array | string): string {
   return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
-function pemToBytes(pem: string): Uint8Array {
+function pemToBytes(pem: string): ArrayBuffer {
   const body = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
   const binary = atob(body);
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0)).buffer as ArrayBuffer;
 }
 
 async function getGoogleAccessToken(env: Env): Promise<string> {
