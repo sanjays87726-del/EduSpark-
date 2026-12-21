@@ -2134,7 +2134,9 @@ const BOARD_LABELS = {
   'CBSE-10':'🏫 CBSE Class 10','CBSE-12':'🏫 CBSE Class 12',
   'BSER-10':'🎓 BSER Class 10','BSER-12':'🎓 BSER Class 12',
   'SSC-CHSL':'📋 SSC CHSL','SSC-CGL':'📋 SSC CGL',
-  'BSTC':'✏️ BSTC / D.El.Ed','REET':'👨‍🏫 REET'
+  'BSTC':'✏️ BSTC / D.El.Ed','REET':'👨‍🏫 REET',
+    'UOR-BSC':'University of Rajasthan · B.Sc',
+    'UOR-BCA':'University of Rajasthan · BCA'
 };
 
 function updateTopbarAvatar(){
@@ -5596,23 +5598,25 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function espAll(cfg){const m={};espBase.concat(cfg.courses||[]).forEach(c=>m[c.id]=c);return Object.values(m)}
 function espApply(cfg,filter){espAll(cfg).forEach(c=>{
  if(c.subjects&&c.subjects.length){let pick=[];try{pick=filter?JSON.parse(localStorage['es_subj_'+c.id]||'[]'):[]}catch(e){}
-  SUBJECTS[c.id]=c.subjects.filter(n=>!pick.length||pick.includes(n)).map(n=>({id:n.toLowerCase().replace(/\s+/g,'-'),name:n,icon:'📘',color:'sc-blue'}));
+  const subjectStyle={'Physics':['⚛️','sc-blue'],'Chemistry':['🧪','sc-green'],'Mathematics':['∑','sc-purple'],'Botany':['🌿','sc-teal'],'Zoology':['🦋','sc-orange'],'Computer Science':['⌘','sc-indigo'],'Environmental Studies':['♻','sc-green'],'General English':['Aa','sc-pink'],'General Hindi':['अ','sc-red'],'C Programming':['C','sc-blue'],'Data Structures':['⌘','sc-purple'],'DBMS':['▤','sc-teal'],'Operating System':['◉','sc-orange'],'Computer Networks':['⌁','sc-indigo'],'Java':['♨','sc-red'],'Python':['Py','sc-green'],'Web Technology':['⌘','sc-pink'],'Software Engineering':['⚙','sc-blue'],'Discrete Mathematics':['∴','sc-purple']};
+  SUBJECTS[c.id]=c.subjects.filter(n=>!pick.length||pick.includes(n)).map(n=>({id:n.toLowerCase().replace(/\s+/g,'-'),name:n,icon:(subjectStyle[n]||['◈','sc-blue'])[0],color:(subjectStyle[n]||['◈','sc-blue'])[1]}));
   if(typeof BOARD_LABELS!=='undefined')BOARD_LABELS[c.id]='🎓 '+c.name;
+  if(typeof updateBoardPill==='function'&&c.id===curBoard)updateBoardPill();
   document.querySelectorAll('select option[value="BSER-10"]').forEach(o=>{const s=o.parentNode;if(![...s.options].some(x=>x.value===c.id))s.add(new Option(c.name,c.id))})}})}
-(()=>{const L=localStorage,DAY=864e5,$=i=>document.getElementById(i);let cfg={},st={},mode;
+(()=>{const L=localStorage,DAY=864e5,$=i=>document.getElementById(i);let cfg={},st={},mode,nStep=1;
 try{cfg=JSON.parse(L.es_rc||'{}')}catch(e){}
 espApply(cfg,1);
-document.head.insertAdjacentHTML('beforeend',`<style>#espW{position:fixed;inset:0;z-index:100000;background:#0F1B35;color:#fff;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 20px 40px}#espW[hidden],.espP[hidden]{display:none!important}.espB{max-width:420px;margin:auto;animation:espIn .3s ease}@keyframes espIn{from{opacity:0;transform:translateX(24px)}}.espC{display:block;box-sizing:border-box;width:100%;margin:10px 0;padding:15px;border-radius:16px;border:1px solid #fff3;background:#ffffff12;color:inherit;font-family:inherit;font-size:16px;text-align:left}.espC.on{background:#ffb547;color:#1c1300}.espF{position:fixed;right:14px;z-index:900;width:50px;height:50px;border-radius:50%;border:0;background:#ffb547;font-size:22px;box-shadow:0 6px 18px #0006}.espP{position:fixed;left:10px;right:10px;bottom:90px;max-width:420px;margin-left:auto;height:60vh;z-index:901;display:flex;flex-direction:column;gap:8px;background:#101a3a;color:#fff;border-radius:18px;padding:12px;box-shadow:0 10px 40px #0008;animation:espIn .25s}.espP a{color:#ffb547;display:block;padding:6px 18px}@media(prefers-reduced-motion:reduce){.espB,.espP{animation:none}}</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>#espW{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at 85% 5%,#263b68 0,transparent 34%),#0F1B35;color:#fff;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}#espW[hidden],.espP[hidden]{display:none!important}.espB{max-width:420px;margin:auto;animation:espIn .3s ease}.espB h2{font-size:21px;line-height:1.25;margin:8px 0 12px}.espB p{font-size:12px;line-height:1.5;opacity:.75;margin:5px 0 10px}@keyframes espIn{from{opacity:0;transform:translateX(24px)}}.espC{display:block;box-sizing:border-box;width:100%;margin:7px 0;padding:12px;border-radius:16px;border:1px solid #fff3;background:#ffffff12;color:inherit;font-family:inherit;font-size:16px;text-align:left}.espC.on{background:#ffb547;color:#1c1300}.espF{position:fixed;right:14px;z-index:900;width:50px;height:50px;border-radius:50%;border:0;background:#ffb547;font-size:22px;box-shadow:0 6px 18px #0006}.espP{position:fixed;left:10px;right:10px;bottom:90px;max-width:420px;margin-left:auto;height:60vh;z-index:901;display:flex;flex-direction:column;gap:8px;background:#101a3a;color:#fff;border-radius:18px;padding:12px;box-shadow:0 10px 40px #0008;animation:espIn .25s}.espP a{color:#ffb547;display:block;padding:6px 18px}@media(prefers-reduced-motion:reduce){.espB,.espP{animation:none}}</style>`);
 const W=document.createElement('div');W.id='espW';W.hidden=true;document.body.append(W);
 const btn=(t,k,v)=>`<button class="espC" data-${k}="${esc(v)}">${t}</button>`;
-function view(h,back){W.hidden=false;W.innerHTML=`<div class="espB">${back?btn('← पीछे','back',back):''}${h}</div>`}
-function step(n){const all=espAll(cfg);
- if(n==1)view('<h2>आप किसकी तैयारी कर रहे हैं?</h2>'+[...new Set(all.map(c=>c.group))].map(g=>btn(esc(g),'g',g)).join('')+(mode=='switch'?btn('बंद करें','x',1):''));
+function view(h,back){W.hidden=false;W.innerHTML=`<div class="espB"><div style="display:flex;align-items:center;gap:10px;margin:0 0 16px"><div style="width:42px;height:42px;border-radius:13px;background:#ffffff18;display:grid;place-items:center;font-size:21px">ES</div><div><strong style="font-size:17px">EduSpark में स्वागत है</strong><div style="font-size:11px;opacity:.7">आपकी पढ़ाई, अब और आसान</div></div></div><div style="height:3px;background:#ffffff22;border-radius:9px;margin-bottom:18px"><div style="height:100%;width:${Math.max(25,Math.min(100,(nStep||1)*25))}%;background:#ffb547;border-radius:9px"></div></div>${back?btn('← पीछे','back',back):''}${h}</div>`}
+function step(n){nStep=n;const all=espAll(cfg);
+ if(n==1)view('<h2>आप किसकी तैयारी कर रहे हैं?</h2><p>शुरू करने के लिए अपना learning path चुनें।</p>'+[...new Set(all.map(c=>c.group))].map(g=>btn(esc(g),'g',g)).join('')+(mode=='switch'?btn('बंद करें','x',1):''));
  if(n==2)view('<h2>अपना course चुनें</h2>'+all.filter(c=>c.group==st.g).map(c=>btn(esc(c.name),'c',c.id)).join(''),1);
  if(n==3){st.s=[];view('<h2>अपने subjects चुनें</h2><p>कुछ न चुनें तो सब दिखेंगे।</p>'+st.c.subjects.map(s=>btn(esc(s),'s',s)).join('')+btn('<b>आगे बढ़ें</b>','next',1),2)}
  if(n==4){curBoard=L.es_board=st.c.id;L['es_subj_'+curBoard]=JSON.stringify(st.s||[]);espApply(cfg,1);
   if(mode=='switch'||auth.currentUser)return done();
-  view('<h2>आखिरी कदम</h2><div id="espG"></div>'+(cfg.guestOn!==false?'<input class="espC" id="espN" placeholder="आपका नाम">'+btn('Guest की तरह शुरू करें','guest',1):'<p>आगे बढ़ने के लिए Sign In ज़रूरी है।</p>'),2);
+  view('<h2>आपका स्वागत है!</h2><p>अपनी पढ़ाई और प्रगति सुरक्षित रखने के लिए Google से Sign In करें, या Guest के रूप में जारी रखें।</p><div id="espG"></div>'+(cfg.guestOn!==false?'<input class="espC" id="espN" placeholder="आपका नाम">'+btn('Guest की तरह शुरू करें','guest',1):'<p>आगे बढ़ने के लिए Sign In ज़रूरी है।</p>'),2);
   mountGoogleLogin($('espG'),'esp',true)}}
 function done(name){const p=JSON.parse(L.es_student||'null')||{name:name||'Student',photo:null,date:new Date().toISOString()};p.board=st.c.id;L.es_student=JSON.stringify(p);W.hidden=true;selBoard(st.c.id);updateTopbarAvatar()}
 function open(m){if(!W.hidden)return;mode=m;st={};step(1)}
@@ -5631,10 +5635,12 @@ function gate(){if(auth.currentUser||!window._esAuthSettled)return;
  if(Date.now()-L.es_guest_since>2*DAY&&Date.now()-(L.es_nudge||0)>DAY&&W.hidden)nudge()}
 auth.onAuthStateChanged(u=>{if(!u)return gate();L.removeItem('es_guest_since');if(!W.hidden){W.hidden=true;if(st.c)selBoard(st.c.id)}});
 db.collection('_config').doc('app').onSnapshot(d=>{cfg=d.data()||{};espApply(cfg,1);gate()},()=>{});
-document.body.insertAdjacentHTML('beforeend','<button class="espF" id="espFb" style="bottom:150px" aria-label="Folders">📁</button><button class="espF" id="espCb" style="bottom:90px" aria-label="Chatbot">💬</button><div class="espP" id="espFp" hidden style="overflow:auto"></div><div class="espP" id="espCp" hidden><b>EduSpark AI</b><div id="espM" style="flex:1;overflow:auto;white-space:pre-wrap">नमस्ते! अपना doubt लिखें।</div><div style="display:flex;gap:6px"><input id="espQ" style="flex:1;padding:10px;border-radius:10px;border:0"><button id="espS">भेजें</button></div></div>');
-$('espFb').onclick=()=>{const p=$('espFp');$('espCp').hidden=true;p.hidden=!p.hidden;const f=(cfg.folders||[]).filter(x=>x.c==curBoard);
- p.innerHTML=[...new Set(['Subjects','Notes','PYQs','DPP',...f.map(x=>x.s)])].map(s=>`<h3>${esc(s)}</h3>`+(f.filter(x=>x.s==s).map(x=>`<details><summary>📁 ${esc(x.n)}</summary>${x.files.map(a=>`<a target="_blank" rel="noopener" href="${esc(a.u)}">${esc(a.t)}</a>`).join('')}</details>`).join('')||'<small>अभी खाली है</small>')).join('')};
-$('espCb').onclick=()=>{$('espFp').hidden=true;$('espCp').hidden=!$('espCp').hidden};
+document.body.insertAdjacentHTML('beforeend','<button class="espF" id="espCb" style="bottom:90px" aria-label="Chatbot">💬</button><div class="espP" id="espCp" hidden><div style="display:flex;align-items:center;justify-content:space-between"><b>EduSpark AI</b><button type="button" id="espClose" aria-label="Close chatbot" style="border:0;background:transparent;color:inherit;font-size:20px">×</button></div><div id="espM" style="flex:1;overflow:auto;white-space:pre-wrap">नमस्ते! आपका स्वागत है। पढ़ाई से जुड़ा कोई भी सवाल पूछें।</div><div style="display:flex;gap:6px;align-items:center"><input id="espQ" aria-label="अपना सवाल लिखें" placeholder="अपना सवाल लिखें…" style="min-width:0;flex:1;padding:10px;border-radius:10px;border:0"><button type="button" id="espS">भेजें</button></div></div>');
+$('espCb').onclick=()=>{$('espCp').hidden=!$('espCp').hidden};
+$('espClose').onclick=()=>{$('espCp').hidden=true};
+document.addEventListener('pointerdown',e=>{const p=$('espCp'),b=$('espCb');if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))p.hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('espCp').hidden)$('espCp').hidden=true;});
+$('espQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('espS').click();}});
 const say=t=>{const e=document.createElement('p');e.textContent=t;$('espM').append(e);e.scrollIntoView();return e};
 let busy;$('espS').onclick=async()=>{const q=$('espQ').value.trim();if(!q||busy)return;if(!auth.currentUser){say('AI से पूछने के लिए पहले Sign In करें।');return googleSignIn()}
  busy=1;$('espQ').value='';say('आप: '+q);const r=say('सोच रहा हूँ…');
