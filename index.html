@@ -2134,7 +2134,9 @@ const BOARD_LABELS = {
   'CBSE-10':'🏫 CBSE Class 10','CBSE-12':'🏫 CBSE Class 12',
   'BSER-10':'🎓 BSER Class 10','BSER-12':'🎓 BSER Class 12',
   'SSC-CHSL':'📋 SSC CHSL','SSC-CGL':'📋 SSC CGL',
-  'BSTC':'✏️ BSTC / D.El.Ed','REET':'👨‍🏫 REET'
+  'BSTC':'✏️ BSTC / D.El.Ed','REET':'👨‍🏫 REET',
+    'UOR-BSC':'University of Rajasthan · B.Sc',
+    'UOR-BCA':'University of Rajasthan · BCA'
 };
 
 function updateTopbarAvatar(){
@@ -5596,8 +5598,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function espAll(cfg){const m={};espBase.concat(cfg.courses||[]).forEach(c=>m[c.id]=c);return Object.values(m)}
 function espApply(cfg,filter){espAll(cfg).forEach(c=>{
  if(c.subjects&&c.subjects.length){let pick=[];try{pick=filter?JSON.parse(localStorage['es_subj_'+c.id]||'[]'):[]}catch(e){}
-  SUBJECTS[c.id]=c.subjects.filter(n=>!pick.length||pick.includes(n)).map(n=>({id:n.toLowerCase().replace(/\s+/g,'-'),name:n,icon:'📘',color:'sc-blue'}));
+  const subjectStyle={'Physics':['⚛️','sc-blue'],'Chemistry':['🧪','sc-green'],'Mathematics':['∑','sc-purple'],'Botany':['🌿','sc-teal'],'Zoology':['🦋','sc-orange'],'Computer Science':['⌘','sc-indigo'],'Environmental Studies':['♻','sc-green'],'General English':['Aa','sc-pink'],'General Hindi':['अ','sc-red'],'C Programming':['C','sc-blue'],'Data Structures':['⌘','sc-purple'],'DBMS':['▤','sc-teal'],'Operating System':['◉','sc-orange'],'Computer Networks':['⌁','sc-indigo'],'Java':['♨','sc-red'],'Python':['Py','sc-green'],'Web Technology':['⌘','sc-pink'],'Software Engineering':['⚙','sc-blue'],'Discrete Mathematics':['∴','sc-purple']};
+  SUBJECTS[c.id]=c.subjects.filter(n=>!pick.length||pick.includes(n)).map(n=>({id:n.toLowerCase().replace(/\s+/g,'-'),name:n,icon:(subjectStyle[n]||['◈','sc-blue'])[0],color:(subjectStyle[n]||['◈','sc-blue'])[1]}));
   if(typeof BOARD_LABELS!=='undefined')BOARD_LABELS[c.id]='🎓 '+c.name;
+  if(typeof updateBoardPill==='function'&&c.id===curBoard)updateBoardPill();
   document.querySelectorAll('select option[value="BSER-10"]').forEach(o=>{const s=o.parentNode;if(![...s.options].some(x=>x.value===c.id))s.add(new Option(c.name,c.id))})}})}
 (()=>{const L=localStorage,DAY=864e5,$=i=>document.getElementById(i);let cfg={},st={},mode;
 try{cfg=JSON.parse(L.es_rc||'{}')}catch(e){}
@@ -5631,10 +5635,12 @@ function gate(){if(auth.currentUser||!window._esAuthSettled)return;
  if(Date.now()-L.es_guest_since>2*DAY&&Date.now()-(L.es_nudge||0)>DAY&&W.hidden)nudge()}
 auth.onAuthStateChanged(u=>{if(!u)return gate();L.removeItem('es_guest_since');if(!W.hidden){W.hidden=true;if(st.c)selBoard(st.c.id)}});
 db.collection('_config').doc('app').onSnapshot(d=>{cfg=d.data()||{};espApply(cfg,1);gate()},()=>{});
-document.body.insertAdjacentHTML('beforeend','<button class="espF" id="espFb" style="bottom:150px" aria-label="Folders">📁</button><button class="espF" id="espCb" style="bottom:90px" aria-label="Chatbot">💬</button><div class="espP" id="espFp" hidden style="overflow:auto"></div><div class="espP" id="espCp" hidden><b>EduSpark AI</b><div id="espM" style="flex:1;overflow:auto;white-space:pre-wrap">नमस्ते! अपना doubt लिखें।</div><div style="display:flex;gap:6px"><input id="espQ" style="flex:1;padding:10px;border-radius:10px;border:0"><button id="espS">भेजें</button></div></div>');
-$('espFb').onclick=()=>{const p=$('espFp');$('espCp').hidden=true;p.hidden=!p.hidden;const f=(cfg.folders||[]).filter(x=>x.c==curBoard);
- p.innerHTML=[...new Set(['Subjects','Notes','PYQs','DPP',...f.map(x=>x.s)])].map(s=>`<h3>${esc(s)}</h3>`+(f.filter(x=>x.s==s).map(x=>`<details><summary>📁 ${esc(x.n)}</summary>${x.files.map(a=>`<a target="_blank" rel="noopener" href="${esc(a.u)}">${esc(a.t)}</a>`).join('')}</details>`).join('')||'<small>अभी खाली है</small>')).join('')};
-$('espCb').onclick=()=>{$('espFp').hidden=true;$('espCp').hidden=!$('espCp').hidden};
+document.body.insertAdjacentHTML('beforeend','<button class="espF" id="espCb" style="bottom:90px" aria-label="Chatbot">💬</button><div class="espP" id="espCp" hidden><div style="display:flex;align-items:center;justify-content:space-between"><b>EduSpark AI</b><button type="button" id="espClose" aria-label="Close chatbot" style="border:0;background:transparent;color:inherit;font-size:20px">×</button></div><div id="espM" style="flex:1;overflow:auto;white-space:pre-wrap">नमस्ते! आपका स्वागत है। पढ़ाई से जुड़ा कोई भी सवाल पूछें।</div><div style="display:flex;gap:6px;align-items:center"><input id="espQ" aria-label="अपना सवाल लिखें" placeholder="अपना सवाल लिखें…" style="min-width:0;flex:1;padding:10px;border-radius:10px;border:0"><button type="button" id="espS">भेजें</button></div></div>');
+$('espCb').onclick=()=>{$('espCp').hidden=!$('espCp').hidden};
+$('espClose').onclick=()=>{$('espCp').hidden=true};
+document.addEventListener('pointerdown',e=>{const p=$('espCp'),b=$('espCb');if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))p.hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('espCp').hidden)$('espCp').hidden=true;});
+$('espQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('espS').click();}});
 const say=t=>{const e=document.createElement('p');e.textContent=t;$('espM').append(e);e.scrollIntoView();return e};
 let busy;$('espS').onclick=async()=>{const q=$('espQ').value.trim();if(!q||busy)return;if(!auth.currentUser){say('AI से पूछने के लिए पहले Sign In करें।');return googleSignIn()}
  busy=1;$('espQ').value='';say('आप: '+q);const r=say('सोच रहा हूँ…');
