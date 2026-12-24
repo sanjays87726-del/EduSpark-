@@ -3514,6 +3514,9 @@ function googleSignIn(){
 
 // Welcome screen ka Google Sign-in button
 function googleSignInWelcome(){
+  const n=document.getElementById('ssName'),c=document.getElementById('ssBoard'),t=document.getElementById('ssTerms');let ok=true;
+  if(!n.value.trim()){esShakeField(n);ok=false;}if(!c.value){esShakeField(c);ok=false;}if(!t.checked){esShakeField(t.closest('.es-terms'));ok=false;}
+  if(!ok){showToast('Please fill Name, Course and accept Terms');return;}
   googleSignIn();
 }
 
@@ -3566,7 +3569,10 @@ auth.onAuthStateChanged(function(user){
         const setupEl=document.getElementById('studentSetup');if(setupEl){setupEl.style.display='flex';setupEl.classList.add('show');}
         const welcomeEl=document.getElementById('authWelcome');if(welcomeEl)welcomeEl.style.display='none';
         const ni=document.getElementById('ssName');if(ni&&!ni.value)ni.value=user.displayName||'';
-        if(loginBtn)loginBtn.style.display='none';if(ssBtn)ssBtn.style.display='none';return;
+        if(loginBtn)loginBtn.style.display='none';if(ssBtn)ssBtn.style.display='none';
+        const ci=document.getElementById('ssBoard'),ti=document.getElementById('ssTerms');
+        if(ni&&ni.value.trim()&&ci&&ci.value&&ti&&ti.checked){saveStudentProfile();}
+        return;
       }
       const merged=existingProfile?Object.assign({},existingProfile):Object.assign({},cloud,{date:(cloud&&cloud.date)||new Date().toISOString()});
       if(!merged.name)merged.name=(cloud&&cloud.name)||user.displayName||'Student';if(!merged.board)merged.board=(cloud&&cloud.board)||curBoard||'';
