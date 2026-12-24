@@ -2398,12 +2398,17 @@ function closeGoogleSheet(){
 function autoShowLogin(){
   if(autoShowLogin._done) return;
   try{ var sk = parseInt(localStorage.getItem('es_login_skip_ts')||'0',10); if(sk && Date.now()-sk < 3*24*3600*1000) return; }catch(e){}
+  var ua = (window.navigator && window.navigator.userAgent) || '';
+  // Search crawlers ko public content dikhate raho; normal Chrome visitors ko login prompt mile.
+  if(/Googlebot|Google-InspectionTool|bingbot|BingPreview|DuckDuckBot|YandexBot|Slurp|facebookexternalhit|Twitterbot|LinkedInBot/i.test(ua)) return;
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true || (document.referrer||'').indexOf('android-app://')===0;
   if(standalone){ autoShowLogin._done = true; showLoginPage(); return; }
   if(autoShowLogin._armed) return; autoShowLogin._armed = true;
   var evs = ['pointerdown','keydown','scroll','touchstart'];
-  var go = function(){ evs.forEach(function(e){ window.removeEventListener(e, go, true); }); autoShowLogin._done = true; setTimeout(showLoginPage, 700); };
+  var go = function(){ if(autoShowLogin._done) return; evs.forEach(function(e){ window.removeEventListener(e, go, true); }); autoShowLogin._done = true; setTimeout(showLoginPage, 250); };
   evs.forEach(function(e){ window.addEventListener(e, go, {capture:true, passive:true}); });
+  // Agar visitor bina touch kiye page kholta hai, tab bhi Chrome me login screen aa jayegi.
+  setTimeout(go, 1800);
 }
 function skipLoginPage(){try{localStorage.setItem('es_login_skip_ts',String(Date.now()));}catch(e){}var el=document.getElementById('studentSetup'),w=document.getElementById('authWelcome');if(el){el.style.display='none';if(el.classList)el.classList.remove('show');}if(w){w.style.display='none';if(w.classList)w.classList.remove('show');}try{closeGoogleSheet();}catch(e){}}
 // Login page (pehli baar: overlay is shown after visitor interaction.)
