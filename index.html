@@ -5618,12 +5618,12 @@ W.onclick=e=>{const b=e.target.closest('button.espC');if(!b)return;const d=b.dat
  else if(d.s){b.classList.toggle('on');st.s=[...W.querySelectorAll('.on')].map(x=>x.dataset.s)}
  else if(d.next)step(4);else if(d.back)step(+d.back);else if(d.x)W.hidden=true;
  else if(d.guest){if(needConsent())return shakeConsent('esp');L.es_guest_since=L.es_guest_since||Date.now();done($('espN').value.trim()||'Guest');requestNotificationPermission()}};
-showLoginPage=()=>{if(!auth.currentUser)open('login')};
+showLoginPage=()=>{if(auth.currentUser)return;W.hidden=true;const el=$('authWelcome');if(el){el.style.display='flex';el.classList.add('show')}};
 openCategorySel=()=>open('switch');
 function nudge(){L.es_nudge=Date.now();mode='nudge';view('<h2>अपना account बनाइए</h2><p>2 दिन हो गए। Account बनाने से आपकी progress सुरक्षित रहेगी।</p><div id="espG"></div>'+btn('बाद में','x',1));mountGoogleLogin($('espG'),'esp',true);
  if(window.Notification&&Notification.permission=='granted'&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification('EduSpark',{body:'अपना account बनाइए ताकि progress save रहे',icon:'/icon-192.png'}))}
 function gate(){if(auth.currentUser||!window._esAuthSettled)return;
- if(cfg.guestOn===false){if(mode=='nudge')W.hidden=true;return open('login')}
+ if(cfg.guestOn===false){if(mode=='nudge')W.hidden=true;return showLoginPage()}
  if(!L.es_student)return;L.es_guest_since=L.es_guest_since||Date.now();
  if(Date.now()-L.es_guest_since>2*DAY&&Date.now()-(L.es_nudge||0)>DAY&&W.hidden)nudge()}
 auth.onAuthStateChanged(u=>{if(!u)return gate();L.removeItem('es_guest_since');if(!W.hidden){W.hidden=true;if(st.c)selBoard(st.c.id)}});
