@@ -3571,6 +3571,7 @@ auth.onAuthStateChanged(function(user){
         const welcomeEl=document.getElementById('authWelcome');if(welcomeEl)welcomeEl.style.display='none';
         const ni=document.getElementById('ssName');if(ni&&!ni.value)ni.value=user.displayName||'';
         if(loginBtn)loginBtn.style.display='none';if(ssBtn)ssBtn.style.display='none';
+        const continueBtn=document.querySelector('#studentSetup .ss-btn');if(continueBtn)continueBtn.textContent='Continue';
         const ci=document.getElementById('ssBoard'),ti=document.getElementById('ssTerms');
         if(ni&&ni.value.trim()&&ci&&ci.value&&ti&&ti.checked){saveStudentProfile();}
         return;
