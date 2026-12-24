@@ -1116,7 +1116,7 @@ html.es-authed #googleLoginBtn{display:none !important;}
       <span class="tb-brand">Edu<span>Spark</span></span>
     </div>
     <div class="tb-right" style="display:flex;align-items:center;gap:8px;">
-      <div class="board-pill" id="boardPill" onclick="openCategorySel()">📚 ${BOARD_LABELS[curBoard] || curBoard || "Select Course"}</div>
+      <div class="board-pill" id="boardPill" onclick="openCategorySel()">📚 Select Course</div>
       <div class="tb-bell" id="tbBell" onclick="openNotificationsPage()">🔔<span class="tb-bell-dot" id="tbBellDot" style="display:none;">0</span></div>
       <div class="tb-avatar" id="tbAvatar" onclick="openProfilePage()">🙂</div>
     </div>
@@ -4688,7 +4688,7 @@ function updateStudyStreak(){
   }
   label.textContent=(Number(local.count)||0)+' Day Streak';
   if(auth.currentUser){
-    const ref=db.collection('students').doc(auth.currentUser.uid);
+    const ref=db.collection('students').doc(getStudentDocId());
     ref.get().then(doc=>{
       const d=doc.exists?doc.data():{};
       const last=d.streakLastDate||'';
