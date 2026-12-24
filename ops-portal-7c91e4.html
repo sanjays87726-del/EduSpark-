@@ -1283,6 +1283,17 @@ function addQuiz(){
   }).catch(e=>showToast('❌ Error: '+e.message));
 }
 
+function loadPYQHomeNames(){
+  const board=document.getElementById('pyqHomeBoard').value;
+  db.collection('_config').doc('pyqHome').get().then(doc=>{
+    const data=doc.exists?(doc.data()||{}):{};
+    const defaults=board.startsWith('SSC')||board==='BSTC'||board==='REET'
+      ? ['Tier 1','Tier 2','Pre','Mains']
+      : ['Previous Year','Sample Papers','Model Papers','Pre-Board'];
+    const names=Array.isArray(data[board])?data[board]:defaults;
+    [1,2,3,4].forEach((n,i)=>{document.getElementById('pyqHomeName'+n).value=names[i]||defaults[i];});
+  }).catch(e=>showToast('❌ Names load नहीं हुए: '+e.message));
+}
 function savePYQHomeNames(){
   const board=document.getElementById('pyqHomeBoard').value;
   const titles=[1,2,3,4].map(i=>document.getElementById('pyqHomeName'+i).value.trim());
@@ -1291,6 +1302,8 @@ function savePYQHomeNames(){
     .then(()=>showToast('✅ Home PYQ card names update हो गए!'))
     .catch(e=>showToast('❌ Save error: '+e.message));
 }
+document.getElementById('pyqHomeBoard').addEventListener('change',loadPYQHomeNames);
+loadPYQHomeNames();
 
 function addPYQ(){
   const title = document.getElementById('pyqTitle').value.trim();
