@@ -411,6 +411,22 @@ button,input,select,textarea{max-width:100%}
 
   <div id="aTab_pyq" style="display:none;">
     <div class="af">
+      <div style="border:1px solid var(--g200);border-radius:12px;padding:12px;margin-bottom:16px;background:var(--g50);">
+        <div style="font-weight:800;color:var(--navy);margin-bottom:5px;">🏠 Home Page — PYQ Cards के नाम</div>
+        <div class="hint">चुने हुए Board के Home Page पर दिखने वाले चार PYQ card titles यहाँ से बदलें।</div>
+        <label>Board / Course</label>
+        <select id="pyqHomeBoard">
+          <option value="BSER-10">BSER Class 10</option><option value="CBSE-10">CBSE Class 10</option>
+          <option value="CBSE-12">CBSE Class 12</option><option value="BSER-12">BSER Class 12</option>
+          <option value="SSC-CHSL">SSC CHSL</option><option value="SSC-CGL">SSC CGL</option>
+          <option value="BSTC">BSTC / D.El.Ed</option><option value="REET">REET</option>
+        </select>
+        <label>Card 1 title</label><input id="pyqHomeName1" maxlength="35" placeholder="Previous Year">
+        <label>Card 2 title</label><input id="pyqHomeName2" maxlength="35" placeholder="Sample Papers">
+        <label>Card 3 title</label><input id="pyqHomeName3" maxlength="35" placeholder="Model Papers">
+        <label>Card 4 title</label><input id="pyqHomeName4" maxlength="35" placeholder="Pre-Board">
+        <button class="add-btn" type="button" onclick="savePYQHomeNames()">💾 Home PYQ Names Save करें</button>
+      </div>
       <label>Board & Class</label>
       <select id="pyqBoardAdmin" onchange="updatePYQSubj();updatePYQExamType();">
         <option value="BSER-10">BSER Class 10</option>
@@ -1265,6 +1281,15 @@ function addQuiz(){
     showToast('✅ Quiz add हो गया!');
     renderQuizManage();
   }).catch(e=>showToast('❌ Error: '+e.message));
+}
+
+function savePYQHomeNames(){
+  const board=document.getElementById('pyqHomeBoard').value;
+  const titles=[1,2,3,4].map(i=>document.getElementById('pyqHomeName'+i).value.trim());
+  if(titles.some(x=>!x)){showToast('❌ चारों card names भरें।');return;}
+  db.collection('_config').doc('pyqHome').set({[board]:titles},{merge:true})
+    .then(()=>showToast('✅ Home PYQ card names update हो गए!'))
+    .catch(e=>showToast('❌ Save error: '+e.message));
 }
 
 function addPYQ(){
