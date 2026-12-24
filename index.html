@@ -4560,6 +4560,7 @@ auth.onAuthStateChanged(function(user){
     if(user){
       if(loginBtn) loginBtn.style.display = 'none';
       const _ss = document.getElementById('studentSetup'); if(_ss) _ss.style.display = 'none';
+      const _aw=document.getElementById('authWelcome');if(_aw){_aw.style.display='none';_aw.classList.remove('show');}
       closeGoogleSheet();
       try{ checkBlockedUser(user); }catch(e){}
     } else if(loginBtn){
