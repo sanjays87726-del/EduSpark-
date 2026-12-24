@@ -229,8 +229,8 @@ body{font-family:'Poppins',sans-serif;background:var(--g50);color:var(--g800);mi
 
 /* SEARCH */
 .search-wrap{padding:10px 18px 2px;display:flex;justify-content:flex-start;}
-.search-box{display:flex;align-items:center;gap:10px;width:62%;min-height:42px;background:var(--white);border:1.5px solid var(--g200);border-radius:99px;padding:8px 14px;box-shadow:var(--shsm);transition:width .24s ease,border-radius .24s ease,box-shadow .24s ease;}
-.search-wrap:focus-within .search-box{width:100%;border-radius:14px;box-shadow:0 8px 24px rgba(37,99,235,.14);}
+.search-box{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;background:var(--white);border:1.5px solid var(--g200);border-radius:99px;padding:8px 14px;box-shadow:var(--shsm);transition:width .24s ease,border-radius .24s ease,box-shadow .24s ease;}
+.search-wrap:focus-within .search-box{width:100%;border-radius:99px;box-shadow:0 8px 24px rgba(37,99,235,.14);}
 .search-wrap:focus-within{position:relative;z-index:5;}
 .search-box input{flex:1;border:none;outline:none;font-size:13px;font-family:inherit;color:var(--g800);background:transparent;}
 .search-box input::placeholder{color:var(--g400);}
@@ -1116,9 +1116,7 @@ html.es-authed #googleLoginBtn{display:none !important;}
       <span class="tb-brand">Edu<span>Spark</span></span>
     </div>
     <div class="tb-right" style="display:flex;align-items:center;gap:8px;">
-      <div class="board-pill" id="boardPill" onclick="openCategorySel()">
-📚 Select Category
-</div>
+      <div class="board-pill" id="boardPill" onclick="openCategorySel()">📚 ${BOARD_LABELS[curBoard] || curBoard || "Select Course"}</div>
       <div class="tb-bell" id="tbBell" onclick="openNotificationsPage()">🔔<span class="tb-bell-dot" id="tbBellDot" style="display:none;">0</span></div>
       <div class="tb-avatar" id="tbAvatar" onclick="openProfilePage()">🙂</div>
     </div>
@@ -1146,30 +1144,13 @@ html.es-authed #googleLoginBtn{display:none !important;}
     Google से Sign In
   </button>
 </div>
-    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
-    <button id="studyStreakToggle" type="button" aria-pressed="false"
-       style="display:flex;align-items:center;gap:7px;background:linear-gradient(90deg,#F97316,#EA580C);color:#fff;padding:7px 14px;border:0;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">
-      🔥 <span id="studyStreakLabel">Daily Study Streak: OFF</span>
-    </button>
-    <script>
-    (function(){
-      var b=document.getElementById('studyStreakToggle'),label=document.getElementById('studyStreakLabel');
-      if(!b||!label)return;
-      var key='es_daily_streak_enabled';
-      function paint(){var on=localStorage.getItem(key)==='1';b.setAttribute('aria-pressed',String(on));label.textContent='Daily Study Streak: '+(on?'ON':'OFF');b.style.background=on?'linear-gradient(90deg,#16A34A,#059669)':'linear-gradient(90deg,#F97316,#EA580C)';}
-      b.addEventListener('click',function(){localStorage.setItem(key,localStorage.getItem(key)==='1'?'0':'1');paint();if(typeof showToast==='function')showToast(localStorage.getItem(key)==='1'?'🔥 Study Streak चालू हो गई':'Study Streak बंद कर दी गई');});
-      paint();
-    })();
-    </script>
-    <button id="installBtn" onclick="installApp()" style="display:none;align-items:center;gap:6px;background:linear-gradient(90deg,#10B981,#059669);color:#fff;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:none;">
-  📲 App Install करें
-</button>
-    
-    <button onclick="shareApp()"
-       style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);color:#fff;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">
-      🔗 App Share करें
-    </button>
-  </div>
+    <div style="display:flex;align-items:center;gap:9px;margin-top:14px;flex-wrap:wrap;">
+      <div id="studyStreakBadge" style="display:inline-flex;align-items:center;gap:7px;background:linear-gradient(90deg,#F97316,#EA580C);color:#fff;padding:9px 14px;border-radius:99px;font-size:13px;font-weight:800;box-shadow:0 4px 14px #ea580c44;">
+        🔥 <span id="studyStreakLabel">0 Day Streak</span>
+      </div>
+      <button id="installBtn" onclick="installApp()" style="display:none;align-items:center;gap:6px;background:linear-gradient(90deg,#10B981,#059669);color:#fff;padding:9px 14px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:none;">📲 App Install करें</button>
+      <button onclick="shareApp()" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);color:#fff;padding:9px 14px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">🔗 App Share करें</button>
+    </div>
       </div>
       <div id="offerWall" style="display:none;"></div>
       <div id="homeBrowseSec">
@@ -3129,7 +3110,7 @@ function updateBoardPill(){
     'REET':'👨‍🏫 REET'
   };
   const pill = document.getElementById('boardPill');
-  if(pill) pill.textContent = labels[curBoard] || '📚 Select Category';
+  if(pill) pill.textContent = labels[curBoard] || BOARD_LABELS[curBoard] || (curBoard ? '📚 '+curBoard : '📚 Select Course');
 }
 
 // ══════════════════════════════════════════
@@ -3137,8 +3118,11 @@ function updateBoardPill(){
 // ══════════════════════════════════════════
 function renderHome(){
 const profile = JSON.parse(localStorage.getItem('es_student')||'null');
-if(profile && document.getElementById('heroGreeting')){
-  document.getElementById('heroGreeting').textContent = 'नमस्ते '+profile.name+'! 👋 पढ़ाई शुरू करें';
+if(document.getElementById('heroGreeting')){
+  const displayName = (profile && profile.name) || (auth.currentUser && auth.currentUser.displayName) || '';
+  document.getElementById('heroGreeting').textContent = displayName
+    ? 'नमस्ते '+displayName+'! 👋 पढ़ाई शुरू करें'
+    : 'नमस्ते! 👋 पढ़ाई शुरू करें';
 }
   // Board Exam ya Competition Exam ke hisab se hero text badlo
   const examSpan=document.getElementById('heroExamSpan'), subText=document.getElementById('heroSubText');
@@ -4637,6 +4621,7 @@ auth.onAuthStateChanged(function(user){
   // Purane AI answers ko login ke turant baad restore karo; sirf naya sawaal poochne par nirbhar na rahe.
   try{ if(user && typeof loadAIDoubtHistory === 'function') loadAIDoubtHistory(); }catch(e){}
 
+  try{ updateStudyStreak(); }catch(e){}
   if(user){
     closeGoogleSheet();
     if(loginBtn) loginBtn.style.display = 'none';
@@ -4687,6 +4672,36 @@ auth.onAuthStateChanged(function(user){
   }
   // (sign-out par button upar ke top-block me dikhaya jaata hai — pehle profile hone par wo chhupa rehta tha)
 });
+
+// Daily streak: signed-in students sync consecutive active days to their own student record.
+function updateStudyStreak(){
+  const label=document.getElementById('studyStreakLabel');
+  if(!label)return;
+  const today=new Date().toISOString().slice(0,10);
+  const localKey='es_streak_v1';
+  let local={};try{local=JSON.parse(localStorage.getItem(localKey)||'{}')}catch(e){}
+  if(local.lastDate!==today){
+    const prev=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    local.count=local.lastDate===prev?(Number(local.count)||0)+1:1;
+    local.lastDate=today;
+    try{localStorage.setItem(localKey,JSON.stringify(local))}catch(e){}
+  }
+  label.textContent=(Number(local.count)||0)+' Day Streak';
+  if(auth.currentUser){
+    const ref=db.collection('students').doc(auth.currentUser.uid);
+    ref.get().then(doc=>{
+      const d=doc.exists?doc.data():{};
+      const last=d.streakLastDate||'';
+      let count=Number(d.streakCount)||0;
+      if(last!==today){
+        const prev=new Date(Date.now()-86400000).toISOString().slice(0,10);
+        count=last===prev?count+1:1;
+        return ref.set({streakCount:count,streakLastDate:today},{merge:true}).then(()=>{label.textContent=count+' Day Streak';});
+      }
+      label.textContent=count+' Day Streak';
+    }).catch(()=>{});
+  }
+}
 
 // ══════════════════════════════════════════
 // REMOTE CONFIG — Admin panel (Settings) se app badlo, bina code deploy kiye
