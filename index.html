@@ -3119,10 +3119,22 @@ function updateBoardPill(){
 function renderHome(){
 const profile = JSON.parse(localStorage.getItem('es_student')||'null');
 if(document.getElementById('heroGreeting')){
-  const displayName = (profile && profile.name) || (auth.currentUser && auth.currentUser.displayName) || '';
-  document.getElementById('heroGreeting').textContent = displayName
-    ? 'नमस्ते '+displayName+'! 👋 पढ़ाई शुरू करें'
-    : 'नमस्ते! 👋 पढ़ाई शुरू करें';
+  const greeting = document.getElementById('heroGreeting');
+  const localName = (profile && profile.name) || '';
+  const googleName = (auth.currentUser && auth.currentUser.displayName) || '';
+  const paintGreeting = name => {
+    const clean = String(name||'').trim();
+    greeting.textContent = clean ? 'नमस्ते '+clean+'! 👋 पढ़ाई शुरू करें' : 'नमस्ते! 👋 पढ़ाई शुरू करें';
+  };
+  paintGreeting(localName || googleName);
+  // First try the student's own Firestore profile (UID for signed-in users,
+  // device ID for guests); this restores the saved name on a fresh device/session.
+  db.collection('students').doc(getStudentDocId()).get().then(doc=>{
+    if(!doc.exists) return;
+    const data = doc.data() || {};
+    const savedName = String(data.name || data.fullName || data.displayName || '').trim();
+    if(savedName) paintGreeting(savedName);
+  }).catch(()=>{});
 }
   // Board Exam ya Competition Exam ke hisab se hero text badlo
   const examSpan=document.getElementById('heroExamSpan'), subText=document.getElementById('heroSubText');
