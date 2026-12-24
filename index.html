@@ -5065,7 +5065,7 @@ const DAILY_MSGS = [
   ['🎯','Weekly target','इस हफ्ते कम से कम 3 Quiz और 2 PYQ paper पूरे करने की कोशिश करें।'],
   ['🌟','Sunday Special','आज हफ्ते भर के कठिन topics दोबारा देखें और एक Quiz से check करें।']
 ];
-function updateStudyStreak(){
+function updateOpenDayStreak(){
   let days = [];
   try{ days = JSON.parse(localStorage.getItem('es_open_days')||'[]'); }catch(e){}
   const today = dayKey();
@@ -5094,7 +5094,7 @@ function runSmartNotifs(){
   addLocalNotif('daily-'+today, m[0], m[1], m[2]);
 
   // 3) Streak milestones
-  const st = updateStudyStreak();
+  const st = updateOpenDayStreak();
   if([2,3,5,7,10,15,21,30].indexOf(st.streak) !== -1){
     addLocalNotif('streak-'+st.streak,'🔥', st.streak+' दिन की लगातार पढ़ाई!', 'शानदार '+name+'! Streak बनाए रखें — रोज़ थोड़ी पढ़ाई बड़ा फ़र्क़ लाती है।');
   }
