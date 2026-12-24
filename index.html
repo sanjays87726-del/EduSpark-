@@ -1145,10 +1145,20 @@ html.es-authed #googleLoginBtn{display:none !important;}
   </button>
 </div>
     <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
-    <a href="https://instagram.com/bhupesh_jatav_02" target="_blank"
-       style="display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#E1306C,#833AB4);color:#fff;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;text-decoration:none;" rel="noopener">
-      📸 @bhupesh_jatav_02
-    </a>
+    <button id="studyStreakToggle" type="button" aria-pressed="false"
+       style="display:flex;align-items:center;gap:7px;background:linear-gradient(90deg,#F97316,#EA580C);color:#fff;padding:7px 14px;border:0;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">
+      🔥 <span id="studyStreakLabel">Daily Study Streak: OFF</span>
+    </button>
+    <script>
+    (function(){
+      var b=document.getElementById('studyStreakToggle'),label=document.getElementById('studyStreakLabel');
+      if(!b||!label)return;
+      var key='es_daily_streak_enabled';
+      function paint(){var on=localStorage.getItem(key)==='1';b.setAttribute('aria-pressed',String(on));label.textContent='Daily Study Streak: '+(on?'ON':'OFF');b.style.background=on?'linear-gradient(90deg,#16A34A,#059669)':'linear-gradient(90deg,#F97316,#EA580C)';}
+      b.addEventListener('click',function(){localStorage.setItem(key,localStorage.getItem(key)==='1'?'0':'1');paint();if(typeof showToast==='function')showToast(localStorage.getItem(key)==='1'?'🔥 Study Streak चालू हो गई':'Study Streak बंद कर दी गई');});
+      paint();
+    })();
+    </script>
     <button id="installBtn" onclick="installApp()" style="display:none;align-items:center;gap:6px;background:linear-gradient(90deg,#10B981,#059669);color:#fff;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;border:none;">
   📲 App Install करें
 </button>
@@ -5636,7 +5646,22 @@ function gate(){if(auth.currentUser||!window._esAuthSettled)return;
 auth.onAuthStateChanged(u=>{if(!u)return gate();L.removeItem('es_guest_since');if(!W.hidden){W.hidden=true;if(st.c)selBoard(st.c.id)}});
 db.collection('_config').doc('app').onSnapshot(d=>{cfg=d.data()||{};espApply(cfg,1);gate()},()=>{});
 document.body.insertAdjacentHTML('beforeend','<button class="espF" id="espCb" style="bottom:90px" aria-label="Chatbot">💬</button><div class="espP" id="espCp" hidden><div style="display:flex;align-items:center;justify-content:space-between"><b>EduSpark AI</b><button type="button" id="espClose" aria-label="Close chatbot" style="border:0;background:transparent;color:inherit;font-size:20px">×</button></div><div id="espM" style="flex:1;overflow:auto;white-space:pre-wrap">नमस्ते! आपका स्वागत है। पढ़ाई से जुड़ा कोई भी सवाल पूछें।</div><div style="display:flex;gap:6px;align-items:center"><input id="espQ" aria-label="अपना सवाल लिखें" placeholder="अपना सवाल लिखें…" style="min-width:0;flex:1;padding:10px;border-radius:10px;border:0"><button type="button" id="espS">भेजें</button></div></div>');
-$('espCb').onclick=()=>{$('espCp').hidden=!$('espCp').hidden};
+$('espCb').onclick=()=>{
+ if(!auth.currentUser){
+   let ov=$('espSignInPrompt');
+   if(!ov){
+     ov=document.createElement('div');ov.id='espSignInPrompt';
+     ov.style.cssText='position:fixed;inset:0;z-index:100002;background:rgba(5,12,28,.72);display:flex;align-items:center;justify-content:center;padding:20px;';
+     ov.innerHTML='<div style="width:100%;max-width:340px;background:var(--white);color:var(--g800);border-radius:20px;padding:22px;box-shadow:0 18px 55px #0005;text-align:center"><div style="font-size:34px">🤖</div><h3 style="margin:8px 0">EduSpark AI में Sign In करें</h3><p style="font-size:12px;color:var(--g600);margin-bottom:16px">Chatbot इस्तेमाल करने के लिए पहले अपने Google account से Sign In करें।</p><button id="espPromptSignIn" style="width:100%;padding:12px;border:0;border-radius:10px;background:#2563EB;color:#fff;font-weight:700;font-family:inherit">Google से Sign In</button><button id="espPromptCancel" style="width:100%;padding:10px;border:0;background:transparent;color:var(--g600);margin-top:6px;font-family:inherit">अभी नहीं</button></div>';
+     document.body.appendChild(ov);
+     $('espPromptSignIn').onclick=()=>{ov.remove();googleSignIn()};
+     $('espPromptCancel').onclick=()=>ov.remove();
+     ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});
+   }
+   ov.style.display='flex';return;
+ }
+ $('espCp').hidden=!$('espCp').hidden;
+};
 $('espClose').onclick=()=>{$('espCp').hidden=true};
 document.addEventListener('pointerdown',e=>{const p=$('espCp'),b=$('espCb');if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))p.hidden=true;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('espCp').hidden)$('espCp').hidden=true;});
