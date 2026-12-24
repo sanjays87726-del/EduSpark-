@@ -633,20 +633,8 @@ html[data-theme="dark"] .q-img,html[data-theme="dark"] .ak-img{background:#fff;}
 .sc-pink{background:linear-gradient(135deg,#EC4899,#BE185D);}
 .sc-indigo{background:linear-gradient(135deg,#6366F1,#4338CA);}
 
-/* STUDENT PROFILE */
-#studentSetup{position:fixed;inset:0;background:var(--navy);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:7000;padding:24px;}
-#studentSetup.show{display:flex !important;}
-.ss-logo{font-size:48px;margin-bottom:12px;}
-.ss-title{font-size:22px;font-weight:800;color:#fff;margin-bottom:4px;}
-.ss-sub{font-size:12px;color:var(--g400);margin-bottom:28px;text-align:center;}
-.ss-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px;width:100%;max-width:360px;}
-.ss-label{font-size:11px;font-weight:600;color:var(--g400);margin-bottom:6px;display:block;}
-.ss-input{width:100%;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;padding:12px 16px;font-size:14px;color:#fff;font-family:inherit;outline:none;margin-bottom:14px;transition:.2s;}
-.ss-input:focus{border-color:var(--saffron);}
-.ss-input::placeholder{color:rgba(255,255,255,.3);}
-.ss-btn{width:100%;background:linear-gradient(90deg,var(--saffron),#D97706);color:var(--navy);border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;}
-
-/* PHOTO PICKER (welcome screen) */
+/* EDUSPARK AUTH — reference-matched two-screen experience */
+#authWelcome,#studentSetup{position:fixed;inset:0;z-index:9500;display:none;overflow-y:auto;box-sizing:border-box;font-family:inherit;background:radial-gradient(ellipse at 5% 0%,#0878f9 0,transparent 31%),radial-gradient(ellipse at 100% 100%,#0069ee 0,transparent 32%),linear-gradient(145deg,#06143e 0%,#00113b 54%,#020d31 100%);color:#fff}#authWelcome.show,#studentSetup.show{display:flex!important}#authWelcome{align-items:center;justify-content:center;padding:30px 24px}.es-auth-inner{width:100%;max-width:430px;text-align:center;display:flex;flex-direction:column;align-items:center}.es-auth-logo{width:190px;height:190px;object-fit:contain;margin:0 auto 18px}.es-auth-welcome{font-size:clamp(29px,7vw,38px);line-height:1.18;font-weight:850;margin:0 0 12px}.es-auth-welcome span{color:#ffc928}.es-auth-tagline{font-size:16px;color:#dce8ff;margin:0 0 54px}.es-auth-actions{width:100%;display:grid;gap:16px}.es-auth-action{width:100%;min-height:66px;border-radius:40px;font-size:20px;font-weight:750;cursor:pointer;font-family:inherit}.es-auth-signin{background:transparent;color:#fff;border:2px solid #fff}.es-auth-signup{background:linear-gradient(105deg,#27c9f2,#0875f5);color:#00143e;border:0}.es-auth-foot{margin-top:clamp(55px,12vh,110px);font-size:14px;color:#e2ebff}#studentSetup{align-items:center;justify-content:center;padding:22px 18px}.es-profile-wrap{width:100%;max-width:430px;margin:auto}.es-profile-back{border:0;background:transparent;color:#fff;font-size:27px;padding:0 0 18px;cursor:pointer}.es-profile-heading{font-size:clamp(32px,8vw,42px);line-height:1.08;font-weight:850;margin:0 0 28px 8px}.es-profile-heading span{display:block;color:#ffd02a}.ss-card{background:#f8f9ff;color:#071b50;border-radius:30px;padding:28px 24px 26px;width:100%;box-sizing:border-box;box-shadow:0 18px 45px rgba(0,0,0,.22)}.ss-label{font-size:17px;font-weight:800;color:#071b50;margin:0 0 8px 4px;display:block}.ss-label .required{color:#ef4444}.ss-input{width:100%;height:58px;box-sizing:border-box;background:#f4f6ff;border:1.5px solid #d5dced;border-radius:32px;padding:0 20px;font-size:16px;color:#071b50;font-family:inherit;outline:none;margin:0 0 24px}.ss-input:focus{border-color:#087cf5;box-shadow:0 0 0 3px rgba(8,124,245,.12)}.ss-input::placeholder{color:#7b849c}.ss-input option{color:#071b50;background:#fff}.es-google-btn{width:100%;height:62px;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#071b50;border:1px solid #e2e7f2;border-radius:32px;box-shadow:0 5px 14px rgba(16,38,86,.12);font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;margin:0 0 20px}.es-google-btn img{width:27px;height:27px}.es-or{display:flex;align-items:center;gap:12px;color:#6d7894;font-size:15px;margin:0 4px 18px}.es-or:before,.es-or:after{content:"";height:1px;background:#d4dbea;flex:1}.es-terms{display:flex;align-items:flex-start;gap:10px;color:#24365e;font-size:12px;line-height:1.5;margin:0 4px 22px}.es-terms input{width:19px;height:19px;flex:0 0 19px;margin:1px 0 0;accent-color:#0759df}.es-terms a{color:#0759df;font-weight:800;text-decoration:none}.ss-btn{width:100%;min-height:62px;background:linear-gradient(105deg,#20c8ed,#073bd5);color:#fff;border:none;border-radius:34px;padding:14px 18px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}.es-shake{animation:esAuthShake .38s ease}@keyframes esAuthShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}@media(max-height:700px){#authWelcome,#studentSetup{align-items:flex-start;padding-top:20px;padding-bottom:20px}.es-auth-logo{width:135px;height:135px;margin-bottom:8px}.es-auth-tagline{margin-bottom:28px}.es-auth-foot{margin-top:35px}.es-profile-heading{margin-bottom:16px}.ss-card{padding:20px}.ss-input{margin-bottom:16px}}/* PHOTO PICKER (welcome screen) */
 .ss-photo-wrap{display:flex;justify-content:center;margin-bottom:16px;}
 .ss-photo-circle{width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.08);border:1.5px dashed rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:26px;color:rgba(255,255,255,.5);cursor:pointer;position:relative;overflow:hidden;flex-shrink:0;}
 .ss-photo-circle img{width:100%;height:100%;object-fit:cover;}
@@ -1077,36 +1065,8 @@ html.es-authed #googleLoginBtn{display:none !important;}
   </div>
 </div>
 
-<div id="studentSetup" style="display:none;position:fixed;inset:0;background:#0F1B35;z-index:9500;flex-direction:column;align-items:center;justify-content:center;padding:24px;">
-  <div class="ss-logo">👋</div>
-  <div class="ss-title">EduSpark में स्वागत है!</div>
-  <div class="ss-sub">एक बार details भरें — फिर याद रहेगा!</div>
-  <div class="ss-card">
-    <div id="ssLoginHost" style="margin-bottom:14px;"></div>
-    <div style="text-align:center;color:rgba(255,255,255,.35);font-size:11px;margin-bottom:14px;">— या मैन्युअल रूप से भरें —</div>
-    <div class="ss-photo-wrap">
-      <div class="ss-photo-circle" id="ssPhotoCircle" onclick="document.getElementById('ssPhotoInput').click()">
-        <span id="ssPhotoIcon">📷</span>
-        <div class="ss-photo-badge">✏️</div>
-      </div>
-      <input type="file" id="ssPhotoInput" accept="image/*" style="display:none;" onchange="handleSSPhotoChange(event)"/>
-    </div>
-    <label class="ss-label">आपका नाम</label>
-    <input type="text" class="ss-input" id="ssName" placeholder="अपना नाम लिखें..." data-clarity-mask="True"/>
-    <label class="ss-label">Board चुनें</label>
-    <select class="ss-input" id="ssBoard">
-      <option value="BSER-10">BSER Class 10</option>
-      <option value="CBSE-10">CBSE Class 10</option>
-      <option value="CBSE-12">CBSE Class 12</option>
-      <option value="BSER-12">BSER Class 12</option>
-      <option value="SSC-CHSL">SSC CHSL</option>
-  <option value="SSC-CGL">SSC CGL</option>
-    </select>
-    <button class="ss-btn" onclick="saveStudentProfile()">✅ शुरू करें →</button>
-    <button type="button" onclick="skipLoginPage()" style="display:block;margin:14px auto 0;background:none;border:0;color:rgba(255,255,255,.7);font:500 12.5px 'Poppins',sans-serif;text-decoration:underline;cursor:pointer;">बाद में करूँगा / Skip for now</button>
-  </div>
-</div>
-
+<div id="authWelcome" aria-label="EduSpark welcome"><div class="es-auth-inner"><img class="es-auth-logo" src="/icon-512.png" alt="EduSpark logo"><h1 class="es-auth-welcome">Welcome to<br><span>EduSpark</span></h1><p class="es-auth-tagline">Your learning journey starts here</p><div class="es-auth-actions"><button class="es-auth-action es-auth-signin" type="button" onclick="openAuthProfile('signin')">Sign In</button><button class="es-auth-action es-auth-signup" type="button" onclick="openAuthProfile('signup')">Sign Up</button></div><div class="es-auth-foot">Learn&nbsp; • &nbsp;Practice&nbsp; • &nbsp;Grow</div></div></div>
+<div id="studentSetup" aria-label="Create your EduSpark profile"><div class="es-profile-wrap"><button class="es-profile-back" type="button" onclick="backToAuthWelcome()" aria-label="Back">←</button><h1 class="es-profile-heading">Create Your <span>Profile</span></h1><div class="ss-card"><label class="ss-label" for="ssName">Name <span class="required">*</span></label><input type="text" class="ss-input" id="ssName" placeholder="Enter your name" autocomplete="name" data-clarity-mask="True" required><label class="ss-label" for="ssBoard">Course <span class="required">*</span></label><select class="ss-input" id="ssBoard" required><option value="">Select your course</option><option value="UOR-BSC">B.Sc</option><option value="UOR-BCA">BCA</option><option value="BSER-10">BSER Class 10</option><option value="BSER-12">BSER Class 12</option><option value="CBSE-10">CBSE Class 10</option><option value="CBSE-12">CBSE Class 12</option><option value="REET">REET</option><option value="SSC-CGL">SSC CGL</option><option value="SSC-CHSL">SSC CHSL</option><option value="BSTC">BSTC / D.El.Ed</option></select><button id="ssGoogleBtn" class="es-google-btn" onclick="googleSignInWelcome()" type="button"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">Continue with Google</button><div class="es-or">or</div><label class="es-terms"><input type="checkbox" id="ssTerms" onchange="toggleProfileConsent(this)" required><span>I agree to the <a href="/terms.html" onclick="return openLegal('/terms.html','Terms of Use')">Terms of Use</a> and <a href="/privacy.html" onclick="return openLegal('/privacy.html','Privacy Policy')">Privacy Policy</a>, and allow anonymous crash reports.</span></label><button class="ss-btn" type="button" onclick="continueAsGuest()">Continue as Guest</button></div></div></div>
 <!-- MAIN APP -->
 <div id="app">
   <div class="topbar">
@@ -2078,26 +2038,14 @@ function handleSSPhotoChange(event){
   });
 }
 
-function saveStudentProfile(){
-  const name = document.getElementById('ssName').value.trim();
-  const board = document.getElementById('ssBoard').value;
-  if(!name){ alert('कृपया अपना नाम लिखें!'); return; }
-  if(needConsent()){ shakeConsent('ss'); return; }     // ek hi checkbox: Terms + Privacy
-  const profile = {name, board, photo: ssPhotoDataUrl || null, date: new Date().toISOString()};
-  localStorage.setItem('es_student', JSON.stringify(profile));
-  curBoard = board;
-  if(typeof syncBoardListeners==='function') syncBoardListeners();
-  localStorage.setItem('es_board', board);
-  document.getElementById('studentSetup').style.display='none';
-  updateBoardPill();
-  updateTopbarAvatar();
-  renderHome();
-  renderDoubtSubjects();
-  showToast('✅ Welcome '+name+'! 🎉');
-  if (typeof syncStudentToCloud === "function") syncStudentToCloud();
-  markWelcomePending(name);
-  if (typeof requestNotificationPermission === "function") requestNotificationPermission();
-}
+function openAuthProfile(mode){window.esAuthMode=mode||'signup';const w=document.getElementById('authWelcome'),p=document.getElementById('studentSetup');if(w){w.style.display='none';w.classList.remove('show');}if(p){p.style.display='flex';p.classList.add('show');}const t=document.getElementById('ssTerms');if(t)t.checked=!needConsent();}
+function backToAuthWelcome(){const p=document.getElementById('studentSetup'),w=document.getElementById('authWelcome');if(p){p.style.display='none';p.classList.remove('show');}if(w){w.style.display='flex';w.classList.add('show');}}
+function esShakeField(el){if(!el)return;el.classList.remove('es-shake');void el.offsetWidth;el.classList.add('es-shake');el.addEventListener('animationend',()=>el.classList.remove('es-shake'),{once:true});}
+function toggleProfileConsent(input){if(input.checked)saveSingleConsent();else clearConsent();}
+function validateAuthProfile(){const n=document.getElementById('ssName'),c=document.getElementById('ssBoard'),t=document.getElementById('ssTerms');let ok=true;if(!n||!n.value.trim()){esShakeField(n);ok=false;}if(!c||!c.value){esShakeField(c);ok=false;}if(!t||!t.checked||needConsent()){esShakeField(t&&t.closest('.es-terms'));ok=false;}if(!ok)showToast('Please complete Name, Course and accept Terms & Privacy Policy');return ok;}
+function continueAsGuest(){if(!validateAuthProfile())return;saveStudentProfile();}
+function googleSignInWelcome(){if(!validateAuthProfile())return;const pending={name:document.getElementById('ssName').value.trim(),board:document.getElementById('ssBoard').value};window.esPendingProfile=pending;try{localStorage.setItem('es_pending_profile',JSON.stringify(pending));}catch(e){}firebasePopupSignIn();}
+function saveStudentProfile(){const name=document.getElementById('ssName').value.trim(),board=document.getElementById('ssBoard').value;if(!validateAuthProfile())return;const profile={name,board,photo:ssPhotoDataUrl||(auth.currentUser&&auth.currentUser.photoURL)||null,date:new Date().toISOString(),guest:!auth.currentUser};localStorage.setItem('es_student',JSON.stringify(profile));localStorage.removeItem('es_pending_profile');curBoard=board;if(typeof syncBoardListeners==='function')syncBoardListeners();localStorage.setItem('es_board',board);const setup=document.getElementById('studentSetup');if(setup){setup.style.display='none';setup.classList.remove('show');}const welcome=document.getElementById('authWelcome');if(welcome){welcome.style.display='none';welcome.classList.remove('show');}updateBoardPill();updateTopbarAvatar();renderHome();renderDoubtSubjects();showToast('Welcome '+name+'!');if(typeof syncStudentToCloud==='function')syncStudentToCloud();markWelcomePending(name);if(typeof requestNotificationPermission==='function')requestNotificationPermission();}
 
 function getStudentName(){
   const profile = JSON.parse(localStorage.getItem('es_student')||'null');
@@ -2128,6 +2076,7 @@ const BOARD_LABELS = {
   'SSC-CHSL':'📋 SSC CHSL','SSC-CGL':'📋 SSC CGL',
   'BSTC':'✏️ BSTC / D.El.Ed','REET':'👨‍🏫 REET',
     'UOR-BSC':'University of Rajasthan · B.Sc',
+    'UOR-BCA':'University of Rajasthan · BCA',
     'UOR-BCA':'University of Rajasthan · BCA'
 };
 
@@ -2457,18 +2406,8 @@ function autoShowLogin(){
   var go = function(){ evs.forEach(function(e){ window.removeEventListener(e, go, true); }); autoShowLogin._done = true; setTimeout(showLoginPage, 700); };
   evs.forEach(function(e){ window.addEventListener(e, go, {capture:true, passive:true}); });
 }
-function skipLoginPage(){
-  try{ localStorage.setItem('es_login_skip_ts', String(Date.now())); }catch(e){}
-  var el = document.getElementById('studentSetup'); if(el) el.style.display = 'none';
-  try{ closeGoogleSheet(); }catch(e){}
-}
-// Login page (pehli baar / logout ke baad): Google button + uske neeche ek hi checkbox
-function showLoginPage(){
-  var el = document.getElementById('studentSetup'); if(!el) return;
-  try{ if(auth.currentUser) return; }catch(e){}      // signed-in student ko login wall kabhi nahi (NOTES #43)
-  el.style.display = 'flex';
-  if(!el._glMounted){ el._glMounted = true; mountGoogleLogin(document.getElementById('ssLoginHost'), 'ss', true); }
-}
+function skipLoginPage(){try{localStorage.setItem('es_login_skip_ts',String(Date.now()));}catch(e){}var el=document.getElementById('studentSetup'),w=document.getElementById('authWelcome');if(el){el.style.display='none';el.classList.remove('show');}if(w){w.style.display='none';w.classList.remove('show');}try{closeGoogleSheet();}catch(e){}}
+function showLoginPage(){var el=document.getElementById('authWelcome');if(!el)return;try{if(auth.currentUser)return;}catch(e){}el.style.display='flex';el.classList.add('show');}
 
 function updateAccountUI(){
   const lo = document.getElementById('pfLogoutBtn');
@@ -4621,6 +4560,7 @@ auth.onAuthStateChanged(function(user){
     if(user){
       if(loginBtn) loginBtn.style.display = 'none';
       const _ss = document.getElementById('studentSetup'); if(_ss) _ss.style.display = 'none';
+      const _aw=document.getElementById('authWelcome');if(_aw){_aw.style.display='none';_aw.classList.remove('show');}
       closeGoogleSheet();
       try{ checkBlockedUser(user); }catch(e){}
     } else if(loginBtn){
@@ -4648,21 +4588,16 @@ auth.onAuthStateChanged(function(user){
     // par purana username/photo kabhi erase/reset nahi hoga
     db.collection('students').doc(user.uid).get().then(function(docSnap){
       const cloud = docSnap.exists ? docSnap.data() : null;
-      const merged = existingProfile ? Object.assign({}, existingProfile) : {
-        board: curBoard, date: new Date().toISOString()
-      };
-      if(!merged.name) merged.name = (cloud && cloud.name) || user.displayName || 'Student';
-      if(cloud && cloud.username) merged.username = cloud.username; // account ka asli username hamesha priority
-      if(cloud && cloud.photo) merged.photo = cloud.photo;
-      if(!merged.photo && user.photoURL) merged.photo = user.photoURL;
-      // Pehli baar kab join kiya (Admin dashboard ke "naye students" report ke liye): cloud ki date sabse pehle, warna is device ki profile date
-      const _jd = (cloud && cloud.createdAt) || merged.createdAt || merged.date;
-      merged.createdAt = (_jd && !isNaN(Date.parse(_jd))) ? new Date(Date.parse(_jd)).toISOString() : new Date().toISOString();
-
+      let pending=null;try{pending=window.esPendingProfile||JSON.parse(localStorage.getItem('es_pending_profile')||'null');}catch(e){}
+      const merged=existingProfile?Object.assign({},existingProfile):{board:(cloud&&cloud.board)||curBoard,date:new Date().toISOString()};
+      if(pending){merged.name=pending.name;merged.board=pending.board;}else if(!existingProfile&&!(cloud&&cloud.name&&cloud.board)){const setup=document.getElementById('studentSetup'),welcome=document.getElementById('authWelcome');if(setup){setup.style.display='flex';setup.classList.add('show');}if(welcome){welcome.style.display='none';welcome.classList.remove('show');}const ni=document.getElementById('ssName');if(ni&&!ni.value)ni.value=user.displayName||'';return;}
+      if(!merged.name)merged.name=(cloud&&cloud.name)||user.displayName||'Student';if(!merged.board)merged.board=(cloud&&cloud.board)||curBoard;if(cloud&&cloud.username)merged.username=cloud.username;if(cloud&&cloud.photo)merged.photo=cloud.photo;if(!merged.photo&&user.photoURL)merged.photo=user.photoURL;localStorage.removeItem('es_pending_profile');window.esPendingProfile=null;
+      const _jd=(cloud&&cloud.createdAt)||merged.createdAt||merged.date;merged.createdAt=(_jd&&!isNaN(Date.parse(_jd)))?new Date(Date.parse(_jd)).toISOString():new Date().toISOString();
       localStorage.setItem('es_student', JSON.stringify(merged));
       if(merged.username && localStorage.getItem('es_un_claim')!==merged.username){ claimUsername(merged.username,user.uid).then(function(){ localStorage.setItem('es_un_claim',merged.username); }).catch(function(){}); }
       const setupEl = document.getElementById('studentSetup');
-      if(setupEl) setupEl.style.display = 'none';
+      if(setupEl){setupEl.style.display='none';setupEl.classList.remove('show');}
+      const welcomeEl=document.getElementById('authWelcome');if(welcomeEl){welcomeEl.style.display='none';welcomeEl.classList.remove('show');}
 
       if(isNewOnThisDevice) showToast("👋 Welcome " + merged.name);
       if (typeof updateTopbarAvatar === "function") updateTopbarAvatar();
