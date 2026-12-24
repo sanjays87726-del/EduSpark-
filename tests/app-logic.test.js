@@ -37,6 +37,17 @@ const mkStore = () => { const s = {}; return { getItem: k => (k in s ? s[k] : nu
     assert.ok(html.indexOf('value="UOR-BCA"') < html.indexOf('value="BSER-10"'));
   });
 
+  await t('login routing: first-time and guest-disabled login use the classic Sign In / Sign Up welcome screen, not the course-group picker', () => {
+    const route = between(html, "showLoginPage=()=>", "openCategorySel=()=>");
+    assert.ok(route.includes("$('authWelcome')") && route.includes("classList.add('show')"));
+    assert.ok(!route.includes("open('login')"));
+    const gate = between(html, 'function gate(){', "auth.onAuthStateChanged");
+    assert.ok(gate.includes('return showLoginPage()'));
+    assert.ok(html.includes("function openAuthProfile(mode)"));
+    assert.ok(html.includes("onclick=\"openAuthProfile('signin')\""));
+    assert.ok(html.includes("onclick=\"openAuthProfile('signup')\""));
+  });
+
   // ───────── strict back guard ─────────
   const guardSrc = between(html, 'var _bgTouched = false;', 'function performBack(){');
   const popSrc = between(html, "window.addEventListener('popstate'", '// ══════════════════════════════════════════\n// FIREBASE LISTENERS');
