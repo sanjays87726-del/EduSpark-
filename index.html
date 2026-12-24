@@ -2405,6 +2405,7 @@ function autoShowLogin(){
   var go = function(){ evs.forEach(function(e){ window.removeEventListener(e, go, true); }); autoShowLogin._done = true; setTimeout(showLoginPage, 700); };
   evs.forEach(function(e){ window.addEventListener(e, go, {capture:true, passive:true}); });
 }
+// Login page (pehli baar: overlay is shown after visitor interaction.)
 function skipLoginPage(){try{localStorage.setItem('es_login_skip_ts',String(Date.now()));}catch(e){}var el=document.getElementById('studentSetup'),w=document.getElementById('authWelcome');if(el){el.style.display='none';el.classList.remove('show');}if(w){w.style.display='none';w.classList.remove('show');}try{closeGoogleSheet();}catch(e){}}
 function showLoginPage(){var el=document.getElementById('authWelcome');if(!el)return;try{if(auth.currentUser)return;}catch(e){}el.style.display='flex';el.classList.add('show');}
 
