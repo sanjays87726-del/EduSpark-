@@ -228,8 +228,10 @@ body{font-family:'Poppins',sans-serif;background:var(--g50);color:var(--g800);mi
 .stat-label{font-size:10px;color:var(--g600);}
 
 /* SEARCH */
-.search-wrap{padding:12px 18px 0;}
-.search-box{display:flex;align-items:center;gap:10px;background:var(--white);border:1.5px solid var(--g200);border-radius:var(--rsm);padding:10px 14px;box-shadow:var(--shsm);}
+.search-wrap{padding:10px 18px 2px;display:flex;justify-content:flex-start;}
+.search-box{display:flex;align-items:center;gap:10px;width:62%;min-height:42px;background:var(--white);border:1.5px solid var(--g200);border-radius:99px;padding:8px 14px;box-shadow:var(--shsm);transition:width .24s ease,border-radius .24s ease,box-shadow .24s ease;}
+.search-wrap:focus-within .search-box{width:100%;border-radius:14px;box-shadow:0 8px 24px rgba(37,99,235,.14);}
+.search-wrap:focus-within{position:relative;z-index:5;}
 .search-box input{flex:1;border:none;outline:none;font-size:13px;font-family:inherit;color:var(--g800);background:transparent;}
 .search-box input::placeholder{color:var(--g400);}
 
@@ -676,7 +678,7 @@ html.es-authed #googleLoginBtn{display:none !important;}
 /* ── 3-BAR MENU (hamburger) + DRAWER + DONATE SCREEN ── */
 .tb-menu{width:36px;height:34px;border-radius:10px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;flex-shrink:0;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,background .2s;}
 .tb-menu span{display:block;width:16px;height:2px;border-radius:2px;background:#fff;}
-.tb-menu span:nth-child(2){width:12px;align-self:flex-start;margin-left:10px;}
+.tb-menu span:nth-child(2){width:12px;align-self:flex-end;margin-right:10px;}
 .tb-menu:active{transform:scale(.92);background:rgba(255,255,255,.28);}
 .tb-menu:focus-visible,.dr-link:focus-visible,.dr-donate:focus-visible,.dn-btn:focus-visible,.dn-way:focus-visible,.dn-chip:focus-visible,.dn-back:focus-visible{outline:3px solid var(--saffron);outline-offset:2px;}
 .es-drawer-scrim{position:fixed;inset:0;z-index:99995;background:rgba(8,14,30,.58);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s linear .25s;-webkit-tap-highlight-color:transparent;}
@@ -1169,6 +1171,14 @@ html.es-authed #googleLoginBtn{display:none !important;}
     </button>
   </div>
       </div>
+      <div id="offerWall" style="display:none;"></div>
+      <div id="homeBrowseSec">
+      <div class="stats-row">
+        <div class="stat-card" style="cursor:pointer;" onclick="openTypeFromHome('pdf')"><div class="stat-icon">📄</div><div class="stat-val" id="stPdf">0</div><div class="stat-label">PDF</div></div>
+        <div class="stat-card" style="cursor:pointer;" onclick="openTypeFromHome('note')"><div class="stat-icon">🗒️</div><div class="stat-val" id="stNote">0</div><div class="stat-label">Notes</div></div>
+        <div class="stat-card" style="cursor:pointer;" onclick="openTypeFromHome('video')"><div class="stat-icon">🎥</div><div class="stat-val" id="stVid">0</div><div class="stat-label">Videos</div></div>
+        <div class="stat-card" style="cursor:pointer;" onclick="openTypeFromHome('quiz')"><div class="stat-icon">🧩</div><div class="stat-val" id="stQz">0</div><div class="stat-label">Quizzes</div></div>
+      </div>
       <div class="search-wrap">
         <div class="search-box">
           <span>🔍</span>
@@ -1177,14 +1187,6 @@ html.es-authed #googleLoginBtn{display:none !important;}
       </div>
       <div id="searchSec" style="display:none;">
         <div class="cnt-list" id="searchRes"></div>
-      </div>
-      <div id="offerWall" style="display:none;"></div>
-      <div id="homeBrowseSec">
-      <div class="stats-row">
-        <div class="stat-card" style="cursor:pointer;" onclick="openTypeFromHome('pdf')"><div class="stat-icon">📄</div><div class="stat-val" id="stPdf">0</div><div class="stat-label">PDF</div></div>
-        <div class="stat-card" style="cursor:pointer;" onclick="openTypeFromHome('note')"><div class="stat-icon">🗒️</div><div class="stat-val" id="stNote">0</div><div class="stat-label">Notes</div></div>
-        <div class="stat-card" style="cursor:pointer;" onclick="openTypeFromHome('video')"><div class="stat-icon">🎥</div><div class="stat-val" id="stVid">0</div><div class="stat-label">Videos</div></div>
-        <div class="stat-card" style="cursor:pointer;" onclick="openTypeFromHome('quiz')"><div class="stat-icon">🧩</div><div class="stat-val" id="stQz">0</div><div class="stat-label">Quizzes</div></div>
       </div>
       <div class="sec-t"><span>📖</span> Subjects</div>
       <div class="subj-scroll" id="subjScroll"></div>
@@ -1199,6 +1201,8 @@ html.es-authed #googleLoginBtn{display:none !important;}
     <div class="live-btn">Join →</div>
   </div>
 </div>
+<div class="sec-t"><span>📜</span> PYQ Papers</div>
+<div class="subj-scroll" id="pyqHomeScroll"></div>
         <div class="comm-sec" id="communitySec">
   <a href="#" id="waJoinBtn" target="_blank" class="comm-btn comm-wa" style="display:none;" rel="noopener">
     <span class="ci-emoji">💬</span>
@@ -1209,9 +1213,6 @@ html.es-authed #googleLoginBtn{display:none !important;}
     <span id="tgJoinText">Telegram Group Join करें</span>
   </a>
 </div>
-
-<div class="sec-t"><span>📜</span> PYQ Papers</div>
-<div class="subj-scroll" id="pyqHomeScroll"></div>
 <!-- Paste AdSense <ins class="adsbygoogle">...</ins> or AdMob code inside #adSlotHome, then remove the inline display:none below -->
 <div id="adSlotHome" class="ad-slot" style="display:none;"></div>
 
@@ -3106,6 +3107,16 @@ function closeBSOut(event){
 }
 
 // Topbar ka pill hamesha current board/competition dikhaye
+window.pyqHomeConfig = window.pyqHomeConfig || {};
+let pyqHomeConfigListening = false;
+function listenPYQHomeConfig(){
+  if(pyqHomeConfigListening) return;
+  pyqHomeConfigListening = true;
+  db.collection('_config').doc('pyqHome').onSnapshot(doc=>{
+    window.pyqHomeConfig = doc.exists ? (doc.data()||{}) : {};
+    if(typeof renderHome==='function') renderPYQHomeCards();
+  },()=>{});
+}
 function updateBoardPill(){
   const labels = {
     'CBSE-10':' CBSE Class 10',
@@ -3146,6 +3157,7 @@ if(profile && document.getElementById('heroGreeting')){
   document.getElementById('stQz').textContent=allQuizzes.filter(q=>q.board===curBoard).length;
   document.getElementById('stNote').textContent=bc.filter(c=>c.type==='note').length;
 
+  listenPYQHomeConfig();
   renderPYQHomeCards();
   document.getElementById('subjScroll').innerHTML=(SUBJECTS[curBoard]||[]).map(s=>`
     <div class="subj-card ${s.color}" onclick="openSubjHome('${s.id}')">
@@ -3156,7 +3168,7 @@ if(profile && document.getElementById('heroGreeting')){
 
   document.getElementById('recentList').innerHTML=bc.length
     ? bc.slice(0,8).map(c=>cHTML(c)).join('')
-    : '<div class="empty"><div class="ei">📭</div><p>अभी कोई content नहीं।<br>Admin Panel से add करें।</p></div>';
+    : '<div class="empty"><div class="ei">📭</div><p>नई study सामग्री जल्द उपलब्ध होगी।<br>तब तक Subjects और PYQ Papers explore करें।</p></div>';
 }
 
 let homeTypeFilter = null;
@@ -3400,6 +3412,7 @@ function buildPYQExamTabs(){
 function renderPYQHomeCards(){
   const box = document.getElementById('pyqHomeScroll');
   if(!box) return;
+  const customTitles = (window.pyqHomeConfig && window.pyqHomeConfig[curBoard]) || [];
   const cards = isCompetitionBoard(curBoard)
     ? [
         {ic:'📜', nm:'Tier 1',  ct:'Exam Papers', ex:'Tier 1', c:'sc-orange'},
@@ -3413,6 +3426,7 @@ function renderPYQHomeCards(){
         {ic:'📝', nm:'Model Papers',  ct:'Practice Set',  ex:'Model Paper',  c:'sc-purple'},
         {ic:'🎯', nm:'Pre-Board',     ct:'Exam Papers',   ex:'Pre-Board',    c:'sc-teal'}
       ];
+  cards.forEach((c,i)=>{ if(customTitles[i]) c.nm=customTitles[i]; });
   box.innerHTML = cards.map(c=>`
     <div class="subj-card ${c.c}" onclick="openPYQFromHome('${c.ex}')">
       <div class="s-ic">${c.ic}</div>
@@ -5616,7 +5630,7 @@ function espApply(cfg,filter){espAll(cfg).forEach(c=>{
 (()=>{const L=localStorage,DAY=864e5,$=i=>document.getElementById(i);let cfg={},st={},mode,nStep=1;
 try{cfg=JSON.parse(L.es_rc||'{}')}catch(e){}
 espApply(cfg,1);
-document.head.insertAdjacentHTML('beforeend',`<style>#espW{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at 85% 5%,#263b68 0,transparent 34%),#0F1B35;color:#fff;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}#espW[hidden],.espP[hidden]{display:none!important}.espB{max-width:420px;margin:auto;animation:espIn .3s ease}.espB h2{font-size:21px;line-height:1.25;margin:8px 0 12px}.espB p{font-size:12px;line-height:1.5;opacity:.75;margin:5px 0 10px}@keyframes espIn{from{opacity:0;transform:translateX(24px)}}.espC{display:block;box-sizing:border-box;width:100%;margin:7px 0;padding:12px;border-radius:16px;border:1px solid #fff3;background:#ffffff12;color:inherit;font-family:inherit;font-size:16px;text-align:left}.espC.on{background:#ffb547;color:#1c1300}.espF{position:fixed;right:14px;z-index:900;width:50px;height:50px;border-radius:50%;border:0;background:#ffb547;font-size:22px;box-shadow:0 6px 18px #0006}.espP{position:fixed;left:10px;right:10px;bottom:90px;max-width:420px;margin-left:auto;height:60vh;z-index:901;display:flex;flex-direction:column;gap:8px;background:#101a3a;color:#fff;border-radius:18px;padding:12px;box-shadow:0 10px 40px #0008;animation:espIn .25s}.espP a{color:#ffb547;display:block;padding:6px 18px}@media(prefers-reduced-motion:reduce){.espB,.espP{animation:none}}</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>#espW{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at 85% 5%,#263b68 0,transparent 34%),#0F1B35;color:#fff;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}#espW[hidden],.espP[hidden]{display:none!important}.espB{max-width:420px;margin:auto;animation:espIn .3s ease}.espB h2{font-size:21px;line-height:1.25;margin:8px 0 12px}.espB p{font-size:12px;line-height:1.5;opacity:.75;margin:5px 0 10px}@keyframes espIn{from{opacity:0;transform:translateX(24px)}}.espC{display:block;box-sizing:border-box;width:100%;margin:7px 0;padding:12px;border-radius:16px;border:1px solid #fff3;background:#ffffff12;color:inherit;font-family:inherit;font-size:16px;text-align:left}.espC.on{background:#ffb547;color:#1c1300}.espF{position:fixed;right:14px;z-index:900;width:54px;height:54px;border-radius:19px;border:1px solid #ffffffaa;background:linear-gradient(145deg,#ffca68,#ff9f1c);font-size:25px;box-shadow:0 8px 24px #17255455;display:grid;place-items:center;transition:transform .2s,box-shadow .2s}.espF:active{transform:scale(.92)}.espF:after{content:'';position:absolute;inset:4px;border:1px solid #fff8;border-radius:15px;pointer-events:none}.espP{position:fixed;left:10px;right:10px;bottom:90px;max-width:420px;margin-left:auto;height:60vh;z-index:901;display:flex;flex-direction:column;gap:8px;background:#101a3a;color:#fff;border-radius:18px;padding:12px;box-shadow:0 10px 40px #0008;animation:espIn .25s}.espP a{color:#ffb547;display:block;padding:6px 18px}@media(prefers-reduced-motion:reduce){.espB,.espP{animation:none}}</style>`);
 const W=document.createElement('div');W.id='espW';W.hidden=true;document.body.append(W);
 const btn=(t,k,v)=>`<button class="espC" data-${k}="${esc(v)}">${t}</button>`;
 function view(h,back){W.hidden=false;W.innerHTML=`<div class="espB"><div style="display:flex;align-items:center;gap:10px;margin:0 0 16px"><div style="width:42px;height:42px;border-radius:13px;background:#ffffff18;display:grid;place-items:center;font-size:21px">ES</div><div><strong style="font-size:17px">EduSpark में स्वागत है</strong><div style="font-size:11px;opacity:.7">आपकी पढ़ाई, अब और आसान</div></div></div><div style="height:3px;background:#ffffff22;border-radius:9px;margin-bottom:18px"><div style="height:100%;width:${Math.max(25,Math.min(100,(nStep||1)*25))}%;background:#ffb547;border-radius:9px"></div></div>${back?btn('← पीछे','back',back):''}${h}</div>`}
@@ -5645,7 +5659,7 @@ function gate(){if(auth.currentUser||!window._esAuthSettled)return;
  if(Date.now()-L.es_guest_since>2*DAY&&Date.now()-(L.es_nudge||0)>DAY&&W.hidden)nudge()}
 auth.onAuthStateChanged(u=>{if(!u)return gate();L.removeItem('es_guest_since');if(!W.hidden){W.hidden=true;if(st.c)selBoard(st.c.id)}});
 db.collection('_config').doc('app').onSnapshot(d=>{cfg=d.data()||{};espApply(cfg,1);gate()},()=>{});
-document.body.insertAdjacentHTML('beforeend','<button class="espF" id="espCb" style="bottom:90px" aria-label="Chatbot">💬</button><div class="espP" id="espCp" hidden><div style="display:flex;align-items:center;justify-content:space-between"><b>EduSpark AI</b><button type="button" id="espClose" aria-label="Close chatbot" style="border:0;background:transparent;color:inherit;font-size:20px">×</button></div><div id="espM" style="flex:1;overflow:auto;white-space:pre-wrap">नमस्ते! आपका स्वागत है। पढ़ाई से जुड़ा कोई भी सवाल पूछें।</div><div style="display:flex;gap:6px;align-items:center"><input id="espQ" aria-label="अपना सवाल लिखें" placeholder="अपना सवाल लिखें…" style="min-width:0;flex:1;padding:10px;border-radius:10px;border:0"><button type="button" id="espS">भेजें</button></div></div>');
+document.body.insertAdjacentHTML('beforeend','<button class="espF" id="espCb" style="bottom:90px" aria-label="EduSpark AI chatbot"><span aria-hidden="true">✦</span></button><div class="espP" id="espCp" hidden><div style="display:flex;align-items:center;justify-content:space-between"><b>EduSpark AI</b><button type="button" id="espClose" aria-label="Close chatbot" style="border:0;background:transparent;color:inherit;font-size:20px">×</button></div><div id="espM" style="flex:1;overflow:auto;white-space:pre-wrap">नमस्ते! आपका स्वागत है। पढ़ाई से जुड़ा कोई भी सवाल पूछें।</div><div style="display:flex;gap:6px;align-items:center"><input id="espQ" aria-label="अपना सवाल लिखें" placeholder="अपना सवाल लिखें…" style="min-width:0;flex:1;padding:10px;border-radius:10px;border:0"><button type="button" id="espS">भेजें</button></div></div>');
 $('espCb').onclick=()=>{
  if(!auth.currentUser){
    let ov=$('espSignInPrompt');
