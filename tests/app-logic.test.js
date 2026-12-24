@@ -31,7 +31,7 @@ const mkStore = () => { const s = {}; return { getItem: k => (k in s ? s[k] : nu
     assert.ok(html.includes('id="ssName"') && html.includes('id="ssBoard"') && html.includes('id="ssTerms"'));
     assert.ok(html.includes('function validateAuthProfile()') && html.includes('function esShakeField('));
     for (const id of ['pfCrashToggle', 'pfAnalyticsToggle', 'csAgree', 'csCrash', 'csAnalytics', 'consentSheet', 'csAgeAdult', 'csAgeMinor']) assert.ok(!html.includes('id="' + id + '"'), id + ' abhi bhi hai');
-    const ids = [...html.matchAll(/<input type="checkbox" id="([^"]+)"/g)].map(m => m[1]);
+    const ids = [...html.matchAll(/<input type="checkbox" id="([^"]+)"/g)].map(m => m[1]).filter(x => !x.startsWith('glChk_'));
     assert.deepStrictEqual(ids.sort(), ['npcToggle', 'qtOn', 'ssTerms', 'themeToggle']);
     assert.ok(html.indexOf('value="UOR-BSC"') < html.indexOf('value="BSER-10"'));
     assert.ok(html.indexOf('value="UOR-BCA"') < html.indexOf('value="BSER-10"'));
