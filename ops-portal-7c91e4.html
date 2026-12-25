@@ -241,140 +241,167 @@ button,input,select,textarea{max-width:100%}
 }
 
 
-/* ===== Admin login refresh: approved mobile-first glass gate ===== */
+/* ===== Reference-matched EduSpark Admin login screen ===== */
+:root{--gate-bg:#020d2e;--gate-blue:#087cff;--gate-cyan:#19c7ff}
 #gate,#gateLoading{
-  background:#101d39;
-  background:linear-gradient(180deg,#101d39 0%,#111f3d 100%);
+ position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;overflow:hidden;
+ padding:28px 24px max(28px,env(safe-area-inset-bottom));
+ color:#fff;background:
+ radial-gradient(ellipse at 48% 56%,rgba(0,80,220,.16),transparent 48%),
+ linear-gradient(135deg,#06153e 0%,#020d2e 48%,#020a25 100%);
 }
-#gate{
-  min-height:100vh;
-  min-height:100dvh;
-  overflow-y:auto;
-  padding:28px 24px max(28px,env(safe-area-inset-bottom));
+#gate{isolation:isolate;min-height:100vh;min-height:100dvh;overflow-y:auto}
+#gate:before,#gate:after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+}
+#gate:before{
+ width:62vw;height:35vw;min-width:330px;min-height:190px;left:-18vw;top:-13vw;
+ border-radius:0 0 58% 18%;transform:rotate(-15deg);
+ background:linear-gradient(135deg,#174bd7 0%,#0b2b85 55%,#061a50 100%);
+ box-shadow:28px 22px 0 rgba(17,64,174,.28);
+}
+#gate:after{
+ width:80vw;height:34vw;right:-34vw;top:28%;
+ border-radius:50%;transform:rotate(-28deg);
+ background:linear-gradient(135deg,rgba(12,47,125,.3),rgba(4,17,54,0));
+}
+.g-decor-dots{
+ position:absolute;z-index:-1;width:118px;height:150px;opacity:.78;pointer-events:none;
+ background-image:radial-gradient(circle,#1556df 2.2px,transparent 2.8px);
+ background-size:25px 27px;
+}
+.g-dots-top{right:5%;top:5%}
+.g-dots-left{left:3%;top:16%;width:88px;height:100px}
+.g-dots-bottom{right:5%;bottom:8%;width:105px;height:130px}
+.g-bottom-wave{
+ position:absolute;z-index:-1;left:0;right:0;bottom:-1px;width:100%;
+ height:clamp(145px,24vh,285px);pointer-events:none;
+}
+.g-hero{
+ width:100%;max-width:660px;display:flex;flex-direction:column;
+ align-items:center;text-align:center;position:relative;z-index:1;
 }
 .g-logo{
-  font-size:76px;
-  line-height:1;
-  margin:0 0 28px;
-  filter:drop-shadow(0 8px 16px rgba(0,0,0,.18));
+ width:clamp(150px,38vw,275px);height:auto;aspect-ratio:1;
+ display:grid;place-items:center;margin:0 0 clamp(12px,2.2vh,28px);
+ filter:drop-shadow(0 12px 25px rgba(0,100,255,.28));
 }
+.g-logo svg{display:block;width:100%;height:100%;overflow:visible}
 .g-title{
-  font-size:28px;
-  line-height:1.2;
-  font-weight:800;
-  letter-spacing:-.55px;
-  margin:0 0 12px;
-  text-align:center;
+ color:#fff;font-size:clamp(31px,8.8vw,66px);line-height:1.12;
+ font-weight:800;letter-spacing:-1.8px;margin:0 0 18px;text-align:center;
+ white-space:nowrap;
 }
+.g-title .brand-blue{color:#168cff}
+.g-divider{
+ width:min(78%,480px);height:48px;display:flex;align-items:center;
+ justify-content:center;gap:18px;margin:0 0 8px;
+}
+.g-divider:before,.g-divider:after{
+ content:"";height:2px;flex:1;
+ background:linear-gradient(90deg,transparent,#5479c8 18%,#5479c8 82%,transparent);
+}
+.g-divider svg{width:48px;height:52px;flex:none;filter:drop-shadow(0 0 9px rgba(0,130,255,.6))}
 .g-sub{
-  max-width:360px;
-  font-size:15px;
-  line-height:1.55;
-  color:#aab6cc;
-  margin:0 0 36px;
-  text-align:center;
+ max-width:550px;color:#c0cbe8;font-size:clamp(15px,3.8vw,27px);
+ line-height:1.5;font-weight:400;text-align:center;margin:0 0 clamp(30px,6vh,56px);
 }
 .g-card{
-  width:100%;
-  max-width:360px;
-  padding:28px 26px;
-  border:1.5px solid rgba(190,207,239,.16);
-  border-radius:26px;
-  background:rgba(255,255,255,.075);
-  box-shadow:0 18px 48px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.05);
-  -webkit-backdrop-filter:blur(14px);
-  backdrop-filter:blur(14px);
+ position:relative;width:100%;max-width:660px;padding:clamp(24px,7.8vw,56px) clamp(20px,7vw,48px);
+ border:2px solid rgba(67,132,255,.65);border-radius:clamp(26px,6vw,52px);
+ background:linear-gradient(145deg,rgba(13,39,105,.84),rgba(4,18,62,.9));
+ box-shadow:0 0 0 1px rgba(90,150,255,.12),0 0 32px rgba(0,95,255,.24),
+ inset 0 0 32px rgba(30,99,255,.13);
+ -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
 }
-.g-pass-wrap{
-  margin:0 0 16px;
+.g-card:before{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(135deg,rgba(80,145,255,.13),transparent 35%,transparent 70%,rgba(0,174,255,.08));
+}
+.g-pass-wrap{position:relative;width:100%;margin:0 0 clamp(16px,4.2vw,32px)}
+.g-pass-wrap:before{
+ content:"";position:absolute;z-index:2;left:clamp(15px,4vw,30px);top:50%;
+ width:clamp(24px,5.5vw,42px);height:clamp(24px,5.5vw,42px);
+ transform:translateY(-50%);
+ background:#43aaff;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.42 0-8 2.24-8 5v2h16v-2c0-2.76-3.58-5-8-5Z'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.42 0-8 2.24-8 5v2h16v-2c0-2.76-3.58-5-8-5Z'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 .g-pass-wrap .g-input,#gatePass{
-  display:block;
-  width:100%;
-  height:58px;
-  margin:0;
-  padding:0 54px 0 18px;
-  border:1.5px solid #e8edf5;
-  border-radius:15px;
-  background:#fff;
-  color:#18233b;
-  font-family:inherit;
-  font-size:16px;
-  font-weight:500;
-  letter-spacing:0;
-  text-align:left;
-  box-shadow:0 3px 10px rgba(0,0,0,.06);
-  outline:none;
-  transition:border-color .18s,box-shadow .18s;
+ display:block;width:100%;height:clamp(62px,14.5vw,102px);margin:0;padding:0 62px 0 clamp(58px,14vw,98px);
+ border:1.5px solid rgba(91,137,235,.38);border-radius:clamp(16px,4.2vw,30px);
+ box-sizing:border-box;background:linear-gradient(110deg,rgba(32,63,137,.96),rgba(24,48,111,.96));
+ color:#fff;font-family:inherit;font-size:clamp(13px,3.4vw,25px);font-weight:500;
+ letter-spacing:0;text-align:left;outline:none;
+ box-shadow:inset 0 2px 12px rgba(0,0,0,.12),0 4px 18px rgba(0,0,0,.08);
+ transition:border-color .2s,box-shadow .2s;
 }
 .g-pass-wrap .g-input::placeholder,#gatePass::placeholder{
-  color:#788397;
-  opacity:1;
-  letter-spacing:0;
+ color:#f1f5ff;opacity:1;letter-spacing:0;white-space:nowrap;
 }
 .g-pass-wrap .g-input:focus,#gatePass:focus{
-  border-color:#8bb7ff;
-  box-shadow:0 0 0 4px rgba(59,130,246,.16);
+ border-color:#36baff;box-shadow:0 0 0 3px rgba(24,151,255,.18),0 0 22px rgba(0,133,255,.2);
 }
 .g-pass-eye{
-  right:10px;
-  width:38px;
-  height:38px;
-  color:#526078;
-  font-size:20px;
-  border-radius:10px;
+ position:absolute;z-index:3;right:clamp(10px,3vw,22px);top:50%;transform:translateY(-50%);
+ width:clamp(38px,8vw,58px);height:clamp(38px,8vw,58px);padding:0;
+ border:0;border-radius:14px;background:transparent;color:#dceaff;
+ font-size:clamp(22px,5vw,36px);cursor:pointer;display:flex;align-items:center;justify-content:center;
 }
-.g-pass-eye:hover{background:#f1f5f9;}
+.g-pass-eye:hover{background:rgba(255,255,255,.08)}
+.g-pass-eye:focus-visible,.g-btn:focus-visible{outline:3px solid #7dd3fc;outline-offset:4px}
 .g-btn{
-  min-height:58px;
-  padding:14px 18px;
-  border-radius:15px;
-  background:#fff;
-  color:#252b36;
-  font-size:17px;
-  font-weight:800;
-  letter-spacing:-.2px;
-  box-shadow:0 4px 12px rgba(0,0,0,.08);
-  transition:transform .16s,box-shadow .16s,background .16s;
+ width:100%;min-height:clamp(62px,14.5vw,102px);display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.8vw,22px);
+ padding:14px 18px;border:1.5px solid rgba(87,203,255,.9);
+ border-radius:clamp(16px,4.2vw,30px);
+ background:linear-gradient(105deg,#0878ff 0%,#0758f2 48%,#10b8ee 100%);
+ color:#fff;font-family:inherit;font-size:clamp(20px,4.8vw,36px);font-weight:800;
+ letter-spacing:-.5px;cursor:pointer;
+ box-shadow:0 0 18px rgba(0,127,255,.38),inset 0 1px 0 rgba(255,255,255,.32);
+ transition:transform .18s,filter .18s,box-shadow .18s;
 }
-.g-btn:hover{
-  background:#f8fbff;
-  box-shadow:0 7px 18px rgba(0,0,0,.13);
-  transform:translateY(-1px);
-}
-.g-btn:active{transform:translateY(0);}
-.g-btn:focus-visible{
-  outline:3px solid rgba(147,197,253,.85);
-  outline-offset:3px;
-}
+.g-btn:hover{filter:brightness(1.1);box-shadow:0 0 26px rgba(0,145,255,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.g-btn:active{transform:scale(.99)}
+#gateGoogleBtn{margin-top:0}
+#gateGoogleBtn img{width:24px;height:24px}
 .g-denied{
-  border-radius:13px;
-  line-height:1.5;
+ color:#fecaca;background:rgba(127,29,29,.25);border:1px solid #ef4444;
+ border-radius:14px;padding:12px 14px;font-size:13px;margin-top:16px;display:none;
 }
+.g-denied.show{display:block}
 .g-msg{
-  max-width:360px;
-  margin:20px 0 0;
-  color:#aab6cc;
-  font-size:14px;
-  line-height:1.55;
-  text-align:center;
+ display:flex;align-items:center;justify-content:center;gap:12px;
+ max-width:620px;margin:clamp(24px,4.5vh,38px) 0 0;color:#d0d9f1;
+ font-size:clamp(13px,3.5vw,25px);line-height:1.5;text-align:center;
 }
-#gateGoogleBtn{margin-top:0;}
+.g-msg:before{
+ content:"i";width:clamp(24px,5vw,36px);height:clamp(24px,5vw,36px);
+ flex:none;display:grid;place-items:center;border:2px solid #12aaff;border-radius:50%;
+ color:#24baff;font-family:Georgia,serif;font-size:clamp(16px,3.5vw,25px);font-weight:700;
+ box-shadow:0 0 12px rgba(0,157,255,.25);
+}
+#gateLoading{color:#dce8ff;font-size:14px}
 @media(max-width:480px){
-  #gate{padding-left:22px;padding-right:22px;}
-  .g-logo{font-size:68px;margin-bottom:24px;}
-  .g-title{font-size:26px;}
-  .g-sub{font-size:14px;margin-bottom:30px;}
-  .g-card{padding:25px 22px;border-radius:24px;}
-  .g-pass-wrap .g-input,#gatePass{height:56px;font-size:15px;}
-  .g-btn{min-height:56px;font-size:16px;}
-  .g-msg{font-size:13px;margin-top:18px;}
+ #gate{padding-left:20px;padding-right:20px}
+ .g-hero{max-width:100%}
+ .g-title{letter-spacing:-1px;margin-bottom:12px}
+ .g-divider{height:40px;gap:12px}
+ .g-divider svg{width:42px;height:46px}
+ .g-sub{margin-bottom:26px}
+ .g-card{padding:24px 20px}
+ .g-pass-wrap .g-input,#gatePass{padding-left:58px;padding-right:52px}
+ .g-msg{margin-top:22px}
 }
-@media(max-height:620px){
-  #gate{justify-content:flex-start;padding-top:28px;}
-  .g-logo{font-size:58px;margin-bottom:16px;}
-  .g-sub{margin-bottom:22px;}
+@media(max-height:720px){
+ #gate{justify-content:flex-start;padding-top:24px}
+ .g-logo{width:clamp(118px,27vh,190px);margin-bottom:8px}
+ .g-title{font-size:clamp(29px,7vw,48px)}
+ .g-sub{margin-bottom:20px}
+ .g-card{padding-top:20px;padding-bottom:20px}
+ .g-msg{margin-top:16px}
 }
+
 
 </style>
 </head>
@@ -385,19 +412,61 @@ button,input,select,textarea{max-width:100%}
 
 <!-- GATE -->
 <div id="gate" style="display:none;">
-  <div class="g-logo">🔐</div>
-  <div class="g-title">EduSpark Admin</div>
-  <div class="g-sub">Sirf authorised Google account hi access kar sakta hai</div>
-  <div class="g-card">
-    <div id="gPassBox"><div class="g-pass-wrap"><input type="password" id="gatePass" placeholder="ADMIN_PASS / SUPER_ADMIN_PASS / Staff password" autocomplete="current-password" aria-label="Admin password"/><button type="button" class="g-pass-eye" id="gatePassEye" onclick="toggleGatePassword()" aria-label="Password दिखाएँ" aria-pressed="false" title="Password दिखाएँ">👁️</button></div>
-      <button class="g-btn" id="gateUnlockBtn" onclick="unlockGate()">🔓 Unlock</button></div>
-    <button class="g-btn" id="gateGoogleBtn" style="display:none;">
-      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt="Google">
-      Google से Sign In
-    </button>
-    <div class="g-denied" id="gDenied">❌ Ye Google account admin नहीं है। Sign out करके सही account से try करें।</div>
+  <div class="g-decor-dots g-dots-top"></div>
+  <div class="g-decor-dots g-dots-left"></div>
+  <div class="g-decor-dots g-dots-bottom"></div>
+  <svg class="g-bottom-wave" viewBox="0 0 704 280" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 92 C90 115 115 145 215 160 C310 175 352 135 455 151 C555 166 625 213 704 238 L704 280 L0 280Z" fill="#102d91" opacity=".82"/>
+    <path d="M0 155 C95 170 120 200 230 207 C340 214 375 174 470 193 C565 211 630 245 704 260 L704 280 L0 280Z" fill="#123dbb"/>
+    <path d="M0 204 C95 219 143 250 248 251 C370 252 398 220 492 235 C585 250 644 270 704 280 L0 280Z" fill="#1748d7" opacity=".85"/>
+  </svg>
+  <div class="g-hero">
+    <div class="g-logo" aria-hidden="true">
+      <svg viewBox="0 0 300 300" role="img">
+        <defs>
+          <linearGradient id="lockBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe65b"/><stop offset=".52" stop-color="#ffb600"/><stop offset="1" stop-color="#e98700"/></linearGradient>
+          <linearGradient id="lockShackle" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8f7ff"/><stop offset=".55" stop-color="#65baff"/><stop offset="1" stop-color="#2474e9"/></linearGradient>
+          <linearGradient id="keyGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff36c"/><stop offset=".55" stop-color="#ffc21a"/><stop offset="1" stop-color="#e99100"/></linearGradient>
+          <filter id="logoGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="150" cy="246" rx="112" ry="19" fill="none" stroke="#087bff" stroke-width="4" opacity=".85" filter="url(#logoGlow)"/>
+        <ellipse cx="151" cy="236" rx="140" ry="29" fill="none" stroke="#18aaff" stroke-width="3" opacity=".8" transform="rotate(-13 151 236)"/>
+        <path d="M88 126V83a48 48 0 0 1 96 0v45" fill="none" stroke="#174b9b" stroke-width="29" stroke-linecap="round"/>
+        <path d="M88 126V83a48 48 0 0 1 96 0v45" fill="none" stroke="url(#lockShackle)" stroke-width="22" stroke-linecap="round"/>
+        <path d="M67 119h135a16 16 0 0 1 16 16v91a17 17 0 0 1-17 17H67a17 17 0 0 1-17-17v-90a17 17 0 0 1 17-17Z" fill="#bd7100" opacity=".5" transform="translate(0 8)"/>
+        <rect x="48" y="119" width="170" height="121" rx="18" fill="url(#lockBody)" stroke="#ffcf35" stroke-width="3"/>
+        <path d="M62 132h138" stroke="#fff1a2" stroke-width="5" opacity=".5" stroke-linecap="round"/>
+        <circle cx="133" cy="170" r="15" fill="#17234b"/>
+        <path d="M126 181h14l7 34h-28Z" fill="#17234b"/>
+        <g transform="translate(182 38) rotate(7 42 92)" filter="url(#logoGlow)">
+          <circle cx="42" cy="43" r="42" fill="url(#keyGold)" stroke="#ffdc48" stroke-width="3"/>
+          <circle cx="42" cy="43" r="12" fill="#10214d"/>
+          <path d="M29 76h26v98h-12v-17H29v-14h14v-14H29Z" fill="url(#keyGold)" stroke="#e99b08" stroke-width="2" stroke-linejoin="round"/>
+        </g>
+        <path d="M229 28l7-23M251 42l15-11" stroke="#ffe52e" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="g-title"><span>Edu</span><span class="brand-blue">Spark</span><span> Admin</span></div>
+    <div class="g-divider" aria-hidden="true">
+      <svg viewBox="0 0 48 54"><path d="M24 2 44 9v15c0 13-9 22-20 28C13 46 4 37 4 24V9Z" fill="#0875ed" stroke="#35baff" stroke-width="3"/><path d="m24 12 3.7 7.5 8.3 1.2-6 5.8 1.4 8.2-7.4-3.9-7.4 3.9 1.4-8.2-6-5.8 8.3-1.2Z" fill="#fff"/></svg>
+    </div>
+    <div class="g-sub">Sirf authorised Google account hi access<br/>kar sakta hai</div>
+    <div class="g-card">
+      <div id="gPassBox">
+        <div class="g-pass-wrap">
+          <input type="password" id="gatePass" placeholder="ADMIN_PASS / SUPER_ADMIN_PASS" autocomplete="current-password" aria-label="Admin password"/>
+          <button type="button" class="g-pass-eye" id="gatePassEye" onclick="toggleGatePassword()" aria-label="Password दिखाएँ" aria-pressed="false" title="Password दिखाएँ">◉</button>
+        </div>
+        <button class="g-btn" id="gateUnlockBtn" onclick="unlockGate()"><span aria-hidden="true">🔓</span> Unlock</button>
+      </div>
+      <button class="g-btn" id="gateGoogleBtn" style="display:none;">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt="Google"/>
+        Google से Sign In
+      </button>
+      <div class="g-denied" id="gDenied">❌ Ye Google account admin नहीं है। Sign out करके सही account से try करें।</div>
+    </div>
+    <div class="g-msg">Is page ka link kisi ke saath share na करें</div>
   </div>
-  <div class="g-msg">Is page ka link kisi ke saath share na करें।</div>
 </div>
 
 <!-- ADMIN APP -->
