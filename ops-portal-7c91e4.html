@@ -403,6 +403,116 @@ button,input,select,textarea{max-width:100%}
 }
 
 
+
+/* ===== Pixel-proportion pass for the supplied 704x1536 reference ===== */
+#gate{
+ padding:0 12px max(12px,env(safe-area-inset-bottom));
+ background:#020d2e;
+}
+#gate:before{
+ width:100%;height:190px;min-width:0;min-height:0;left:0;top:0;
+ border-radius:0;transform:none;box-shadow:none;background:none;
+}
+#gate:after{display:none}
+.g-decor-dots{
+ width:58px;height:76px;opacity:.9;
+ background-image:radial-gradient(circle,#1556df 1.55px,transparent 1.9px);
+ background-size:13px 13px;
+}
+.g-dots-top{right:4%;top:5.2%}
+.g-dots-left{left:4%;top:17%;width:46px;height:52px}
+.g-dots-bottom{right:4%;bottom:8%;width:54px;height:66px}
+.g-bottom-wave{height:112px;bottom:-1px}
+.g-hero{
+ width:100%;max-width:352px;flex:none;
+ transform:translateY(-2px);
+}
+.g-logo{
+ width:154px;height:154px;flex:none;
+ margin:0 0 3px;filter:drop-shadow(0 8px 14px rgba(0,100,255,.28));
+}
+.g-title{
+ font-size:34px;line-height:1.12;letter-spacing:-1.2px;
+ margin:0 0 8px;
+}
+.g-divider{width:82%;height:35px;gap:10px;margin:0 0 4px}
+.g-divider:before,.g-divider:after{height:1.5px}
+.g-divider svg{width:27px;height:32px}
+.g-sub{
+ max-width:310px;font-size:14px;line-height:1.35;
+ margin:0 0 26px;color:#c0cbe8;
+}
+.g-card{
+ width:100%;max-width:none;padding:27px 24px 24px;
+ border-width:1.5px;border-radius:29px;
+ background:linear-gradient(145deg,rgba(10,34,96,.91),rgba(4,17,57,.95));
+ box-shadow:0 0 0 1px rgba(90,150,255,.1),0 0 22px rgba(0,95,255,.22),
+ inset 0 0 22px rgba(30,99,255,.12);
+}
+.g-card:before{border-radius:inherit}
+.g-pass-wrap{margin:0 0 16px}
+.g-pass-wrap:before{left:16px;width:20px;height:24px}
+.g-pass-wrap .g-input,#gatePass{
+ height:51px;padding:0 48px 0 49px;
+ border-radius:18px;font-size:13px;
+ background:linear-gradient(110deg,rgba(32,63,137,.98),rgba(24,48,111,.98));
+}
+.g-pass-wrap .g-input::placeholder,#gatePass::placeholder{
+ font-size:12.5px;letter-spacing:-.25px;
+}
+.g-pass-eye{
+ right:8px;width:36px;height:36px;font-size:0;
+}
+.g-pass-eye:after{
+ content:"";width:25px;height:17px;display:block;
+ border:2.5px solid #e4efff;border-radius:90% 15%;
+ transform:rotate(0deg);
+}
+.g-pass-eye:before{
+ content:"";position:absolute;width:8px;height:8px;border:2px solid #e4efff;
+ border-radius:50%;background:#e4efff;
+}
+.g-btn{
+ min-height:51px;padding:10px 12px;border-radius:19px;
+ font-size:20px;gap:11px;letter-spacing:-.2px;
+}
+.g-btn span{font-size:0;position:relative;width:22px;height:25px;display:inline-block}
+.g-btn span:before{
+ content:"";position:absolute;left:3px;top:0;width:14px;height:12px;
+ border:3px solid #fff;border-bottom:0;border-radius:10px 10px 0 0;
+}
+.g-btn span:after{
+ content:"";position:absolute;left:1px;top:10px;width:20px;height:15px;
+ border-radius:3px;background:#fff;
+}
+.g-btn span:after{box-shadow:inset 0 -3px 0 rgba(0,80,210,.12)}
+#gateGoogleBtn{font-size:16px}
+#gateGoogleBtn img{width:20px;height:20px}
+.g-msg{
+ margin:18px 0 0;gap:8px;font-size:13px;line-height:1.4;
+ color:#d0d9f1;white-space:nowrap;
+}
+.g-msg:before{width:18px;height:18px;font-size:13px;border-width:1.5px}
+@media(max-width:380px){
+ .g-hero{max-width:100%}
+ .g-logo{width:146px;height:146px}
+ .g-title{font-size:31px}
+ .g-card{padding:24px 22px 22px}
+ .g-pass-wrap .g-input,#gatePass{font-size:12px;padding-left:45px}
+ .g-pass-wrap .g-input::placeholder,#gatePass::placeholder{font-size:11.5px}
+ .g-msg{font-size:11.5px}
+}
+@media(max-height:700px){
+ #gate{justify-content:center;padding-top:8px}
+ .g-logo{width:125px;height:125px;margin-bottom:0}
+ .g-title{font-size:29px;margin-bottom:5px}
+ .g-divider{height:28px}
+ .g-sub{margin-bottom:15px}
+ .g-card{padding-top:18px;padding-bottom:18px}
+ .g-msg{margin-top:12px}
+ .g-bottom-wave{height:86px}
+}
+
 </style>
 </head>
 <body>
@@ -412,6 +522,7 @@ button,input,select,textarea{max-width:100%}
 
 <!-- GATE -->
 <div id="gate" style="display:none;">
+  <svg class="g-top-wave" viewBox="0 0 704 230" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H236C225 61 188 94 130 113C68 134 25 160 0 204Z" fill="#1744c5"/><path d="M0 0H359C337 57 307 91 262 112C208 139 148 146 91 181C49 207 19 225 0 230Z" fill="#0b286f" opacity=".92"/><path d="M0 0H234C222 55 187 89 132 108C75 128 27 154 0 192Z" fill="#1744c5"/></svg>
   <div class="g-decor-dots g-dots-top"></div>
   <div class="g-decor-dots g-dots-left"></div>
   <div class="g-decor-dots g-dots-bottom"></div>
@@ -454,7 +565,7 @@ button,input,select,textarea{max-width:100%}
     <div class="g-card">
       <div id="gPassBox">
         <div class="g-pass-wrap">
-          <input type="password" id="gatePass" placeholder="ADMIN_PASS / SUPER_ADMIN_PASS" autocomplete="current-password" aria-label="Admin password"/>
+          <input type="password" id="gatePass" placeholder="ADMIN_PASS / SUPER_ADM" autocomplete="current-password" aria-label="Admin password"/>
           <button type="button" class="g-pass-eye" id="gatePassEye" onclick="toggleGatePassword()" aria-label="Password दिखाएँ" aria-pressed="false" title="Password दिखाएँ">◉</button>
         </div>
         <button class="g-btn" id="gateUnlockBtn" onclick="unlockGate()"><span aria-hidden="true">🔓</span> Unlock</button>
