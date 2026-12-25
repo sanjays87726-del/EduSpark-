@@ -3341,12 +3341,21 @@ function buildPYQSubjTabs(){
 function buildPYQExamTabs(){
   const label=document.getElementById('pyqExamLabel');
   const isComp = isCompetitionBoard(curBoard);
-  const types = isComp
+  // Saved Home PYQ card names are also the visible labels of the student-side
+  // Paper Type filters. Keep canonical values unchanged for old PYQ records.
+  const values = isComp
     ? ['Tier 1','Tier 2','Pre','Mains']
-    : ['Board Exam','Pre-Board','Sample Paper','Model Paper'];
+    : ['Board Exam','Sample Paper','Model Paper','Pre-Board'];
+  const defaults = isComp
+    ? ['Tier 1','Tier 2','Pre','Mains']
+    : ['Previous Year','Sample Papers','Model Papers','Pre-Board'];
+  const saved = (window.pyqHomeConfig && window.pyqHomeConfig[curBoard]) || [];
+  const names = values.map((value,i)=>String(saved[i] || defaults[i]));
   if(label) label.textContent = isComp ? '📝 Exam Stage' : '📝 Paper Type';
   let html=`<div class="pyq-seg-btn ${pyqExamFilter==='all'?'active':''}" onclick="filterPYQExam('all',this)">सभी</div>`;
-  types.forEach(t=>{ html+=`<div class="pyq-seg-btn ${pyqExamFilter===t?'active':''}" onclick="filterPYQExam('${t}',this)">${t}</div>`; });
+  values.forEach((value,i)=>{
+    html+=`<div class="pyq-seg-btn ${pyqExamFilter===value?'active':''}" onclick="filterPYQExam('${value}',this)">${ES.sanitize(names[i])}</div>`;
+  });
   document.getElementById('pyqExamTabs').innerHTML = html;
 }
 
