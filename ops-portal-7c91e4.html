@@ -419,7 +419,7 @@ button,input,select,textarea{max-width:100%}
           <option value="BSER-10">BSER Class 10</option><option value="CBSE-10">CBSE Class 10</option>
           <option value="CBSE-12">CBSE Class 12</option><option value="BSER-12">BSER Class 12</option>
           <option value="SSC-CHSL">SSC CHSL</option><option value="SSC-CGL">SSC CGL</option>
-          <option value="BSTC">BSTC / D.El.Ed</option><option value="REET">REET</option>
+          <option value="BSTC">BSTC / D.El.Ed</option><option value="REET">REET</option><option value="UOR-BSC">UoR B.Sc</option><option value="UOR-BCA">UoR BCA</option>
         </select>
         <label>Card 1 title</label><input id="pyqHomeName1" maxlength="35" placeholder="Previous Year">
         <label>Card 2 title</label><input id="pyqHomeName2" maxlength="35" placeholder="Sample Papers">
@@ -437,6 +437,7 @@ button,input,select,textarea{max-width:100%}
         <option value="SSC-CGL">SSC CGL</option>
         <option value="BSTC">BSTC / D.El.Ed</option>
         <option value="REET">REET</option>
+        <option value="UOR-BSC">UoR B.Sc</option><option value="UOR-BCA">UoR BCA</option>
       </select>
       <label>Subject</label>
       <select id="pyqSubjAdmin"></select>
@@ -1098,10 +1099,12 @@ function updatePYQSubj(){
 // Tier 1/Tier 2/Pre/Mains bana do — baaki (CBSE/BSER) boards ke liye
 // pehle wale Board Exam/Pre-Board/Sample Paper/Model Paper hi rahenge
 const COMPETITION_BOARDS_ADMIN = ['SSC-CHSL','SSC-CGL','BSTC','REET'];
+const UNIVERSITY_BOARDS_ADMIN = ['UOR-BSC','UOR-BCA'];
 function updatePYQExamType(){
   const board = document.getElementById('pyqBoardAdmin') ?
     document.getElementById('pyqBoardAdmin').value : 'BSER-10';
   const isComp = COMPETITION_BOARDS_ADMIN.includes(board);
+  const isUniversity = UNIVERSITY_BOARDS_ADMIN.includes(board);
   const label = document.getElementById('pyqExamTypeLabel');
   const select = document.getElementById('pyqExamType');
   if(label) label.textContent = isComp ? 'Exam Stage' : 'Exam Type';
@@ -1111,7 +1114,7 @@ function updatePYQExamType(){
   // Keep the stored examType values unchanged so existing PYQs continue to work.
   const values = isComp
     ? ['Tier 1','Tier 2','Pre','Mains']
-    : ['Board Exam','Sample Paper','Model Paper','Pre-Board'];
+    : (isUniversity ? ['University Exam','Sample Paper','Model Paper','Pre-Board'] : ['Board Exam','Sample Paper','Model Paper','Pre-Board']);
   const defaults = isComp
     ? ['Tier 1','Tier 2','Pre','Mains']
     : ['Previous Year','Sample Papers','Model Papers','Pre-Board'];
