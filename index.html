@@ -2691,6 +2691,13 @@ let curBoard = localStorage.getItem('es_board')||'BSER-10';
 // "Paper Type" filter Board Exam wale se alag (Tier 1/Tier 2/Pre/Mains) hota hai
 const COMPETITION_BOARDS = ['SSC-CHSL','SSC-CGL','BSTC','REET'];
 function isCompetitionBoard(board){ return COMPETITION_BOARDS.includes(board); }
+const UNIVERSITY_PYQ_BOARDS = ['UOR-BSC','UOR-BCA'];
+function isUniversityPYQBoard(board){ return UNIVERSITY_PYQ_BOARDS.includes(board); }
+function displayPYQExamType(p){
+  const type=String(p.examType || '').trim();
+  if(isUniversityPYQBoard(curBoard) && (!type || type==='Board Exam')) return 'University Exam';
+  return type;
+}
 let curSubject = null, curType = 'all';
 let allContent = [], allQuizzes = [], allPYQ = [];
 let curQuiz=null, curQ=0, score=0, answered=false;
@@ -3261,7 +3268,7 @@ function pyqSearchCardHTML(p, subData){
     <div class="pyq-card-title">${ES.sanitize(p.title||'Untitled PYQ')}</div>
     <div class="pyq-card-meta">
       ${sub?`<span class="pyq-meta-tag">${sub.name}</span>`:''}
-      ${p.examType?`<span class="pyq-meta-tag">${ES.sanitize(p.examType)}</span>`:''}
+      ${(displayPYQExamType(p) || p.examType)?`<span class="pyq-meta-tag">${ES.sanitize(displayPYQExamType(p) || p.examType)}</span>`:''}
     </div>
     <div class="pyq-card-foot">
       ${u?`<button class="pyq-dl2" data-u="${ES.escAttr(u)}" onclick="openContentLink(this,'link')">📥 Download</button>`:`<button class="pyq-dl2" onclick="navTo('pyq')">देखें →</button>`}
@@ -3346,9 +3353,10 @@ function buildPYQExamTabs(){
   const isComp = isCompetitionBoard(curBoard);
   // Saved Home PYQ card names are also the visible labels of the student-side
   // Paper Type filters. Keep canonical values unchanged for old PYQ records.
+  const isUniversity = isUniversityPYQBoard(curBoard);
   const values = isComp
     ? ['Tier 1','Tier 2','Pre','Mains']
-    : ['Board Exam','Sample Paper','Model Paper','Pre-Board'];
+    : (isUniversity ? ['University Exam','Sample Paper','Model Paper','Pre-Board'] : ['Board Exam','Sample Paper','Model Paper','Pre-Board']);
   const defaults = isComp
     ? ['Tier 1','Tier 2','Pre','Mains']
     : ['Previous Year','Sample Papers','Model Papers','Pre-Board'];
@@ -3374,12 +3382,17 @@ function renderPYQHomeCards(){
         {ic:'📝', nm:'Pre',     ct:'Exam Papers', ex:'Pre',    c:'sc-purple'},
         {ic:'🎯', nm:'Mains',   ct:'Exam Papers', ex:'Mains',  c:'sc-teal'}
       ]
-    : [
+    : (isUniversityPYQBoard(curBoard) ? [
+        {ic:'📜', nm:'Previous Year', ct:'University Papers', ex:'University Exam', c:'sc-orange'},
+        {ic:'📋', nm:'Sample Papers', ct:'Practice Papers', ex:'Sample Paper', c:'sc-red'},
+        {ic:'📝', nm:'Model Papers',  ct:'Practice Set', ex:'Model Paper', c:'sc-purple'},
+        {ic:'🎯', nm:'Other Papers',  ct:'University Papers', ex:'Pre-Board', c:'sc-teal'}
+      ] : [
         {ic:'📜', nm:'Previous Year', ct:'Questions',     ex:'Board Exam',   c:'sc-orange'},
         {ic:'📋', nm:'Sample Papers', ct:'Board Pattern', ex:'Sample Paper', c:'sc-red'},
         {ic:'📝', nm:'Model Papers',  ct:'Practice Set',  ex:'Model Paper',  c:'sc-purple'},
         {ic:'🎯', nm:'Pre-Board',     ct:'Exam Papers',   ex:'Pre-Board',    c:'sc-teal'}
-      ];
+      ]);
   cards.forEach((c,i)=>{ if(customTitles[i]) c.nm=customTitles[i]; });
   box.innerHTML = cards.map(c=>`
     <div class="subj-card ${c.c}" onclick="openPYQFromHome('${c.ex}')">
@@ -3420,7 +3433,10 @@ let items = allPYQ.filter(
 );
   if(pyqYearFilter!=='all') items = items.filter(p=>String(p.year)===pyqYearFilter);
   if(pyqSubjFilter!=='all') items = items.filter(p=>p.subject===pyqSubjFilter||p.subject==='all');
-  if(pyqExamFilter!=='all') items = items.filter(p=>(p.examType || (isCompetitionBoard(curBoard)?'':'Board Exam'))===pyqExamFilter);
+  if(pyqExamFilter!=='all') items = items.filter(p=>{
+    const storedType=String(p.examType || (isCompetitionBoard(curBoard)?'':(isUniversityPYQBoard(curBoard)?'University Exam':'Board Exam')));
+    return storedType===pyqExamFilter || (isUniversityPYQBoard(curBoard) && pyqExamFilter==='University Exam' && storedType==='Board Exam');
+  });
   const subData = SUBJECTS[curBoard]||[];
 
   if(document.getElementById('pyqCount'))
@@ -3428,7 +3444,7 @@ let items = allPYQ.filter(
   if(document.getElementById('pyqBoard'))
     document.getElementById('pyqBoard').textContent = curBoard.replace('-',' Class ');
 
-  const examColors={'Board Exam':'var(--saffron)','Pre-Board':'var(--blue)','Sample Paper':'var(--teal)','Model Paper':'var(--purple)','Tier 1':'var(--blue)','Tier 2':'var(--purple)','Pre':'var(--teal)','Mains':'var(--saffron)'};
+  const examColors={'University Exam':'var(--saffron)','Board Exam':'var(--saffron)','Pre-Board':'var(--blue)','Sample Paper':'var(--teal)','Model Paper':'var(--purple)','Tier 1':'var(--blue)','Tier 2':'var(--purple)','Pre':'var(--teal)','Mains':'var(--saffron)'};
 
   const listEl = document.getElementById('pyqFilteredList');
   if(!listEl) return;
@@ -3446,7 +3462,7 @@ let items = allPYQ.filter(
           <div class="pyq-card-title">${ES.sanitize(p.title || 'Untitled PYQ')}</div>
           <div class="pyq-card-meta">
             ${sub?`<span class="pyq-meta-tag">${sub.name}</span>`:(isAllSubj?`<span class="pyq-meta-tag">All Subjects</span>`:'')}
-            <span class="pyq-meta-tag" style="color:${accent};">${ES.sanitize(p.examType||'Board Exam')}</span>
+            <span class="pyq-meta-tag" style="color:${accent};">${ES.sanitize(displayPYQExamType(p) || 'Board Exam')}</span>
             ${p.desc?`<span class="pyq-meta-tag">${ES.sanitize(p.desc)}</span>`:''}
           </div>
           <div class="pyq-card-foot">
