@@ -103,6 +103,23 @@ body{font-family:'Poppins',sans-serif;background:var(--g50);color:var(--g800);mi
   #navScrim.open{display:block;}
 }
 .af{background:var(--white);border-radius:16px;padding:16px;box-shadow:0 4px 24px rgba(15,27,53,.08);}
+
+.pyq-home-editor{border:1px solid #cfe0ff;border-radius:13px;background:linear-gradient(135deg,#f8fbff,#eef5ff);margin:0 0 12px;overflow:hidden}
+.pyq-home-editor summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:9px 12px;cursor:pointer;color:var(--navy)}
+.pyq-home-editor summary::-webkit-details-marker{display:none}
+.pyq-home-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#dbeafe;font-size:17px;flex-shrink:0}
+.pyq-home-copy{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.pyq-home-copy b{font-size:13px;font-weight:800}
+.pyq-home-copy small{font-size:10px;color:var(--g600)}
+.pyq-home-chevron{font-size:22px;font-weight:700;line-height:1;transition:transform .2s}
+.pyq-home-editor[open] .pyq-home-chevron{transform:rotate(180deg)}
+.pyq-home-body{padding:0 12px 12px;border-top:1px solid #dbeafe}
+.pyq-home-body .hint{margin:10px 0}
+.pyq-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.pyq-home-grid>div{min-width:0}
+.pyq-home-body .add-btn{margin:2px 0 0;padding:10px;font-size:13px}
+@media(max-width:420px){.pyq-home-grid{gap:0 7px}.pyq-home-editor summary{min-height:44px;padding:7px 9px}}
+
 .af label{font-size:12px;font-weight:600;color:var(--g600);display:block;margin-bottom:5px;}
 .af input,.af select,.af textarea{width:100%;border:1.5px solid var(--g200);border-radius:var(--rsm);padding:10px 13px;font-size:13px;font-family:inherit;background:var(--white);color:var(--g800);outline:none;margin-bottom:10px;}
 .af textarea{height:80px;resize:none;}
@@ -411,22 +428,26 @@ button,input,select,textarea{max-width:100%}
 
   <div id="aTab_pyq" style="display:none;">
     <div class="af">
-      <div style="border:1px solid var(--g200);border-radius:12px;padding:12px;margin-bottom:16px;background:var(--g50);">
-        <div style="font-weight:800;color:var(--navy);margin-bottom:5px;">🏠 Home Page — PYQ Cards के नाम</div>
-        <div class="hint">चुने हुए Board के Home Page पर दिखने वाले चार PYQ card titles यहाँ से बदलें।</div>
-        <label>Board / Course</label>
-        <select id="pyqHomeBoard">
-          <option value="BSER-10">BSER Class 10</option><option value="CBSE-10">CBSE Class 10</option>
-          <option value="CBSE-12">CBSE Class 12</option><option value="BSER-12">BSER Class 12</option>
-          <option value="SSC-CHSL">SSC CHSL</option><option value="SSC-CGL">SSC CGL</option>
-          <option value="BSTC">BSTC / D.El.Ed</option><option value="REET">REET</option><option value="UOR-BSC">UoR B.Sc</option><option value="UOR-BCA">UoR BCA</option>
-        </select>
-        <label>Card 1 title</label><input id="pyqHomeName1" maxlength="35" placeholder="Previous Year">
-        <label>Card 2 title</label><input id="pyqHomeName2" maxlength="35" placeholder="Sample Papers">
-        <label>Card 3 title</label><input id="pyqHomeName3" maxlength="35" placeholder="Model Papers">
-        <label>Card 4 title</label><input id="pyqHomeName4" maxlength="35" placeholder="Pre-Board">
-        <button class="add-btn" type="button" onclick="savePYQHomeNames()">💾 Home PYQ Names Save करें</button>
-      </div>
+      <details class="pyq-home-editor">
+        <summary><span class="pyq-home-icon">🏠</span><span class="pyq-home-copy"><b>Home Page – PYQ Cards</b><small>Click to manage card names</small></span><span class="pyq-home-chevron">⌄</span></summary>
+        <div class="pyq-home-body">
+          <div class="hint">चुने हुए Board के Home Page पर दिखने वाले चार PYQ card titles यहाँ से बदलें।</div>
+          <label>Board / Course</label>
+          <select id="pyqHomeBoard">
+            <option value="BSER-10">BSER Class 10</option><option value="CBSE-10">CBSE Class 10</option>
+            <option value="CBSE-12">CBSE Class 12</option><option value="BSER-12">BSER Class 12</option>
+            <option value="SSC-CHSL">SSC CHSL</option><option value="SSC-CGL">SSC CGL</option>
+            <option value="BSTC">BSTC / D.El.Ed</option><option value="REET">REET</option><option value="UOR-BSC">UoR B.Sc</option><option value="UOR-BCA">UoR BCA</option>
+          </select>
+          <div class="pyq-home-grid">
+            <div><label>Card 1 title</label><input id="pyqHomeName1" maxlength="35" placeholder="Previous Year"></div>
+            <div><label>Card 3 title</label><input id="pyqHomeName3" maxlength="35" placeholder="Model Papers"></div>
+            <div><label>Card 2 title</label><input id="pyqHomeName2" maxlength="35" placeholder="Sample Papers"></div>
+            <div><label>Card 4 title</label><input id="pyqHomeName4" maxlength="35" placeholder="Pre-Board"></div>
+          </div>
+          <button class="add-btn" type="button" onclick="savePYQHomeNames()">💾 Save Card Names</button>
+        </div>
+      </details>
       <label>Board & Class</label>
       <select id="pyqBoardAdmin" onchange="updatePYQSubj();updatePYQExamType();">
         <option value="BSER-10">BSER Class 10</option>
@@ -1533,11 +1554,13 @@ async function editPYQ(id){
     const yearText = prompt('Year बदलें:', String(p.year || new Date().getFullYear())); if(yearText === null) return;
     const year = Number(yearText);
     if(!Number.isInteger(year) || year < 1900 || year > 2100){ showToast('❌ सही year डालें (1900–2100)'); return; }
+    const subject = prompt('Subject बदलें:', p.subject || ''); if(subject === null) return;
+    if(!subject.trim()){ showToast('❌ Subject खाली नहीं हो सकता'); return; }
     const desc = prompt('Description बदलें:', p.desc || ''); if(desc === null) return;
     const link = prompt('PDF / Paper link बदलें:', p.link || ''); if(link === null) return;
     if(link.trim() && !/^https:\/\//i.test(link.trim())){ showToast('❌ Link https:// से शुरू होना चाहिए'); return; }
-    await ref.update({title:title.trim().slice(0,150), year:year, desc:desc.trim().slice(0,500), link:link.trim()});
-    showToast('✅ पुराना paper update हो गया'); renderPYQManage();
+    await ref.update({title:title.trim().slice(0,150), year:year, subject:subject.trim().slice(0,100), desc:desc.trim().slice(0,500), link:link.trim()});
+    showToast('✅ PYQ का title, year और subject update हो गए'); renderPYQManage();
   }catch(e){ showToast('❌ Update नहीं हुआ: '+e.message); }
 }
 
