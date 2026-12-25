@@ -108,7 +108,7 @@ loadThirdParty();
  {"@type":"WebApplication","name":"EduSpark – Board Study App","url":"https://eduspark.live/","applicationCategory":"EducationalApplication","operatingSystem":"Any (Web, installable PWA)","inLanguage":["hi-IN","en-IN"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://eduspark.live/#org"}}
 ]}
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 
 <!-- Firebase v9 compat SDKs - loaded synchronously before any script -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -5606,6 +5606,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .espC{display:block;box-sizing:border-box;width:100%;margin:7px 0;padding:12px;border-radius:16px;border:1px solid #fff3;background:#ffffff12;color:inherit;font-family:inherit;font-size:16px;text-align:left}.espC.on{background:#ffb547;color:#1c1300}
 .espF{position:fixed;right:14px;z-index:900;width:56px;height:56px;border-radius:20px;border:1px solid #ffffffa8;background:linear-gradient(145deg,#6d8cff,#5145e5 55%,#7c3aed);color:#fff;font-size:27px;box-shadow:0 8px 26px #3949ab66,0 0 0 5px #637dff20;display:grid;place-items:center}.espF:active{transform:scale(.92)}.espF:after{content:'';position:absolute;inset:4px;border:1px solid #ffffff75;border-radius:16px;pointer-events:none}
 .espP{position:fixed;left:3%;right:3%;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:94%;max-width:1000px;margin:0 auto;height:min(76vh,1000px);height:min(76dvh,1000px);z-index:901;display:flex;flex-direction:column;gap:0;background:#020d2c;color:#f8faff;border:2px solid transparent;border-radius:34px;padding:0;overflow:hidden;box-shadow:0 0 0 1px #44dfff,0 0 23px #00c8ffb8,0 0 34px #873dff9c,0 18px 55px #050b20a8;animation:espIn .25s}
+/* Reliable multilingual typography for EduSpark AI */
+.espP,.espP *{font-family:'Noto Sans Devanagari','Noto Sans','Poppins',Arial,sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+.espP-heading{font-family:'Poppins','Noto Sans Devanagari','Noto Sans',Arial,sans-serif}
+.espP-welcome,.espP-msg{font-size:17px;line-height:1.8;letter-spacing:0;word-break:normal;overflow-wrap:anywhere;hyphens:none}
+.espP-input{font-family:'Noto Sans Devanagari','Noto Sans','Poppins',Arial,sans-serif;font-size:17px;line-height:1.5;letter-spacing:0}
+.espP-subtitle{font-family:'Noto Sans','Noto Sans Devanagari','Poppins',Arial,sans-serif}
 .espP-head{min-height:132px;display:flex;align-items:center;justify-content:space-between;padding:17px 34px;background:#061333;border-bottom:2px solid #03c9ff9c}
 .espP-brand{display:flex;align-items:center;gap:25px;min-width:0}
 .espP-mark{width:126px;height:126px;flex:0 0 126px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#1a3c91 0%,#091b51 65%,#10133d 68%);border:3px solid #7666ff;box-shadow:0 0 0 3px #1ecaff66,0 0 18px #8c4dffb8;color:#fff}
@@ -5631,7 +5637,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .espP-send{height:90px;width:90px;flex:0 0 90px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#8b2cff,#5c19e9);color:#fff;box-shadow:0 0 22px #7b32ffad;cursor:pointer}
 .espP-send svg{width:42px;height:42px}.espP-send:disabled{opacity:.55;cursor:wait}
 .espP a{color:#aebeff;display:block;padding:6px 18px}
-@media(max-width:600px){.espP{left:3%;right:3%;width:94%;bottom:calc(82px + env(safe-area-inset-bottom,0px));height:min(76vh,850px);height:min(76dvh,850px);border-radius:26px}.espP-head{min-height:88px;padding:12px 16px}.espP-brand{gap:13px}.espP-mark{width:62px;height:62px;flex-basis:62px}.espP-heading{font-size:23px;letter-spacing:-.4px}.espP-subtitle{font-size:14px;margin-top:4px}.espP-head-actions{gap:12px}.espP-head-spark{font-size:24px}.espP-close{width:42px;height:42px;font-size:31px}#espM{padding:20px 15px 18px}.espP-welcome-row{gap:10px}.espP-usericon{width:48px;height:48px;flex-basis:48px}.espP-usericon svg{width:31px;height:31px}.espP-welcome{padding:14px 16px;border-radius:22px;font-size:18px;line-height:1.5}.espP-msg{font-size:15px;padding:11px 14px}.espP-msg.assistant{margin-left:58px}.espP-compose{gap:8px;margin:0 10px 14px;padding:6px 7px 6px 14px;border-width:2px}.espP-input{height:56px;font-size:16px;padding:0 4px}.espP-input-spark{font-size:25px}.espP-send{height:58px;width:58px;flex-basis:58px}.espP-send svg{width:28px;height:28px}}
+@media(max-width:600px){.espP{left:3%;right:3%;width:94%;bottom:calc(82px + env(safe-area-inset-bottom,0px));height:min(76vh,850px);height:min(76dvh,850px);border-radius:26px}.espP-head{min-height:88px;padding:12px 16px}.espP-brand{gap:13px}.espP-mark{width:62px;height:62px;flex-basis:62px}.espP-heading{font-size:23px;letter-spacing:-.4px}.espP-subtitle{font-size:14px;margin-top:4px}.espP-head-actions{gap:12px}.espP-head-spark{font-size:24px}.espP-close{width:42px;height:42px;font-size:31px}#espM{padding:20px 15px 18px}.espP-welcome-row{gap:10px}.espP-usericon{width:48px;height:48px;flex-basis:48px}.espP-usericon svg{width:31px;height:31px}.espP-welcome{padding:14px 16px;border-radius:22px;font-size:16px;line-height:1.75}.espP-msg{font-size:15.5px;line-height:1.75;letter-spacing:0}.espP-input{font-size:16px;line-height:1.5}.espP-msg{font-size:15px;padding:11px 14px}.espP-msg.assistant{margin-left:58px}.espP-compose{gap:8px;margin:0 10px 14px;padding:6px 7px 6px 14px;border-width:2px}.espP-input{height:56px;font-size:16px;padding:0 4px}.espP-input-spark{font-size:25px}.espP-send{height:58px;width:58px;flex-basis:58px}.espP-send svg{width:28px;height:28px}}
 @media(max-width:360px){.espP-heading{font-size:20px}.espP-subtitle{font-size:12px}.espP-mark{width:54px;height:54px;flex-basis:54px}.espP-head{min-height:80px}.espP-head-spark{font-size:20px}.espP-close{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){.espB,.espP{animation:none}}
 </style>`);
@@ -5684,10 +5690,10 @@ $('espClose').onclick=()=>{$('espCp').hidden=true};
 document.addEventListener('pointerdown',e=>{const p=$('espCp'),b=$('espCb');if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))p.hidden=true;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('espCp').hidden)$('espCp').hidden=true;});
 $('espQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('espS').click();}});
-const say=t=>{const e=document.createElement('p');e.className='espP-msg '+(t.indexOf('आप: ')===0?'user':'assistant');e.textContent=t;$('espM').append(e);e.scrollIntoView({block:'end'});return e};
+const renderChatText=(el,value)=>{el.replaceChildren();String(value??'').split(/(\\*\\*[^*]+\\*\\*|\\n)/g).forEach(part=>{if(part==='\\n')el.append(document.createElement('br'));else if(part.startsWith('**')&&part.endsWith('**')){const strong=document.createElement('strong');strong.textContent=part.slice(2,-2);el.append(strong)}else el.append(document.createTextNode(part))})};const say=t=>{const e=document.createElement('p');e.className='espP-msg '+(t.indexOf('आप: ')===0?'user':'assistant');renderChatText(e,t);$('espM').append(e);e.scrollIntoView({block:'end'});return e};
 let busy;$('espS').onclick=async()=>{const q=$('espQ').value.trim();if(!q||busy)return;if(!auth.currentUser){say('AI से पूछने के लिए पहले Sign In करें।');return googleSignIn()}
  busy=1;$('espQ').value='';say('आप: '+q);const r=say('सोच रहा हूँ…');
- try{const d=await ES.aiRequest(AI_WORKER_URL,{idToken:await auth.currentUser.getIdToken(),question:q,board:curBoard,subject:'',topic:''});r.textContent=d.answer}catch(e){r.textContent='जवाब नहीं मिला, दोबारा कोशिश करें।'}busy=0};
+ try{const d=await ES.aiRequest(AI_WORKER_URL,{idToken:await auth.currentUser.getIdToken(),question:q,board:curBoard,subject:'',topic:''});renderChatText(r,d.answer)}catch(e){r.textContent='जवाब नहीं मिला, दोबारा कोशिश करें।'}busy=0};
 })();
 })();
 </script>
