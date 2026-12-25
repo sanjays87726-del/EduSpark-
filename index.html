@@ -3260,6 +3260,8 @@ function doSearch(){
 function pyqSearchCardHTML(p, subData){
   const sub=subData.find(s=>s.id===p.subject);
   const u=ES.safeUrl(p.link);
+  const storedExamType=String(p.examType || '').trim();
+  const displayExamType=(typeof isUniversityPYQBoard==='function' && typeof curBoard!=='undefined' && isUniversityPYQBoard(curBoard) && (!storedExamType || storedExamType==='Board Exam')) ? 'University Exam' : storedExamType;
   return `<div class="pyq-card">
     <div class="pyq-card-top">
       <span class="pyq-yr-badge">${ES.sanitize(p.year||'')}</span>
@@ -3268,7 +3270,7 @@ function pyqSearchCardHTML(p, subData){
     <div class="pyq-card-title">${ES.sanitize(p.title||'Untitled PYQ')}</div>
     <div class="pyq-card-meta">
       ${sub?`<span class="pyq-meta-tag">${sub.name}</span>`:''}
-      ${(displayPYQExamType(p) || p.examType)?`<span class="pyq-meta-tag">${ES.sanitize(displayPYQExamType(p) || p.examType)}</span>`:''}
+      ${displayExamType?`<span class="pyq-meta-tag">${ES.sanitize(displayExamType)}</span>`:''}
     </div>
     <div class="pyq-card-foot">
       ${u?`<button class="pyq-dl2" data-u="${ES.escAttr(u)}" onclick="openContentLink(this,'link')">📥 Download</button>`:`<button class="pyq-dl2" onclick="navTo('pyq')">देखें →</button>`}
