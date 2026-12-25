@@ -3040,6 +3040,9 @@ function listenPYQHomeConfig(){
   db.collection('_config').doc('pyqHome').onSnapshot(doc=>{
     window.pyqHomeConfig = doc.exists ? (doc.data()||{}) : {};
     if(typeof renderHome==='function') renderPYQHomeCards();
+    // If the student is already on the PYQ page, update its filter labels too.
+    const pyqPage=document.getElementById('pagePyq');
+    if(pyqPage && pyqPage.classList.contains('active')) buildPYQExamTabs();
   },()=>{});
 }
 function updateBoardPill(){
