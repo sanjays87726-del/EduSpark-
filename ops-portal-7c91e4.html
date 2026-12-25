@@ -1103,11 +1103,33 @@ function updatePYQExamType(){
     document.getElementById('pyqBoardAdmin').value : 'BSER-10';
   const isComp = COMPETITION_BOARDS_ADMIN.includes(board);
   const label = document.getElementById('pyqExamTypeLabel');
+  const select = document.getElementById('pyqExamType');
   if(label) label.textContent = isComp ? 'Exam Stage' : 'Exam Type';
-  const types = isComp
+  if(!select) return;
+
+  // Home PYQ card names are also the editable labels for this dropdown.
+  // Keep the stored examType values unchanged so existing PYQs continue to work.
+  const values = isComp
     ? ['Tier 1','Tier 2','Pre','Mains']
-    : ['Board Exam','Pre-Board','Sample Paper','Model Paper'];
-  document.getElementById('pyqExamType').innerHTML = types.map(t=>`<option value="${t}">${t}</option>`).join('');
+    : ['Board Exam','Sample Paper','Model Paper','Pre-Board'];
+  const defaults = isComp
+    ? ['Tier 1','Tier 2','Pre','Mains']
+    : ['Previous Year','Sample Papers','Model Papers','Pre-Board'];
+  select.innerHTML = values.map((value,i)=>
+    `<option value="${value}">${defaults[i]}</option>`
+  ).join('');
+
+  db.collection('_config').doc('pyqHome').get().then(doc=>{
+    // Ignore a late response if the admin has already selected another board.
+    if(document.getElementById('pyqBoardAdmin').value !== board) return;
+    const data = doc.exists ? (doc.data() || {}) : {};
+    const names = Array.isArray(data[board]) ? data[board] : defaults;
+    select.innerHTML = values.map((value,i)=>{
+      const name = String(names[i] || defaults[i]).trim();
+      const safeName = name.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      return `<option value="${value}">${safeName}</option>`;
+    }).join('');
+  }).catch(e=>console.warn('PYQ exam type names load failed:',e));
 }
 
 // ══════════════════════════════════════════
