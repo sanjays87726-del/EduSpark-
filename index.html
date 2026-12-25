@@ -5601,36 +5601,38 @@ try{cfg=JSON.parse(L.es_rc||'{}')}catch(e){}
 espApply(cfg,1);
 document.head.insertAdjacentHTML('beforeend',`<style>
 #espW{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at 85% 5%,#263b68 0,transparent 34%),#0F1B35;color:#fff;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}
-#espW[hidden],.espP[hidden]{display:none!important}
-.espB{max-width:420px;margin:auto;animation:espIn .3s ease}
-.espB h2{font-size:21px;line-height:1.25;margin:8px 0 12px}
-.espB p{font-size:12px;line-height:1.5;opacity:.75;margin:5px 0 10px}
+#espW[hidden],.espP[hidden]{display:none!important}.espB{max-width:420px;margin:auto;animation:espIn .3s ease}.espB h2{font-size:21px;line-height:1.25;margin:8px 0 12px}.espB p{font-size:12px;line-height:1.5;opacity:.75;margin:5px 0 10px}
 @keyframes espIn{from{opacity:0;transform:translateX(24px)}}
-.espC{display:block;box-sizing:border-box;width:100%;margin:7px 0;padding:12px;border-radius:16px;border:1px solid #fff3;background:#ffffff12;color:inherit;font-family:inherit;font-size:16px;text-align:left}
-.espC.on{background:#ffb547;color:#1c1300}
-.espF{position:fixed;right:14px;z-index:900;width:56px;height:56px;border-radius:20px;border:1px solid #ffffffa8;background:linear-gradient(145deg,#6d8cff 0%,#5145e5 55%,#7c3aed 100%);color:#fff;font-size:27px;box-shadow:0 8px 26px #3949ab66,0 0 0 5px #637dff20;display:grid;place-items:center;transition:transform .2s,box-shadow .2s}
-.espF:active{transform:scale(.92)}
-.espF:after{content:'';position:absolute;inset:4px;border:1px solid #ffffff75;border-radius:16px;pointer-events:none}
-.espP{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:calc(100vw - 24px);max-width:680px;margin:0 auto;height:min(60vh,900px);height:min(60dvh,900px);z-index:901;display:flex;flex-direction:column;gap:0;background:linear-gradient(155deg,#111d42 0%,#101a3a 58%,#11183a 100%);color:#f8faff;border:1px solid #8199ff42;border-radius:26px;padding:0;overflow:hidden;box-shadow:0 18px 55px #050b20a8,0 0 0 1px #ffffff0c inset;animation:espIn .25s}
-.espP-head{min-height:76px;display:flex;align-items:center;justify-content:space-between;padding:15px 20px;background:linear-gradient(105deg,#202e65 0%,#283b83 55%,#4736a0 100%);border-bottom:1px solid #a9baff2e}
-.espP-brand{display:flex;align-items:center;gap:12px;min-width:0}
-.espP-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#7fa5ff,#6948e9);box-shadow:0 5px 18px #5269ff66;font-size:24px;color:#fff}
-.espP-title{font-size:18px;font-weight:800;letter-spacing:.1px;line-height:1.25}
-.espP-subtitle{display:block;margin-top:3px;font-size:10px;font-weight:500;letter-spacing:.35px;color:#c5d2ff}
-.espP-close{width:36px;height:36px;display:grid;place-items:center;border:1px solid #ffffff24;border-radius:12px;background:#ffffff12;color:#fff;font-size:24px;line-height:1;cursor:pointer}
-#espM{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;padding:20px 18px 14px;scroll-behavior:smooth;overscroll-behavior:contain}
-.espP-welcome{max-width:94%;padding:14px 16px;border:1px solid #91a7ff30;border-radius:5px 18px 18px 18px;background:linear-gradient(135deg,#202f60,#1b2850);font-size:15px;line-height:1.75;color:#f4f6ff;box-shadow:0 7px 22px #050b2029}
-.espP-msg{width:fit-content;max-width:92%;margin:0 0 12px;padding:11px 14px;border-radius:16px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
-.espP-msg.assistant{margin-right:auto;background:linear-gradient(135deg,#202f60,#1b2850);border:1px solid #91a7ff30;border-top-left-radius:5px;color:#f4f6ff}
-.espP-msg.user{margin-left:auto;background:linear-gradient(120deg,#465fe5,#7448dc);border:1px solid #a9aaff66;border-top-right-radius:5px;color:#fff;box-shadow:0 5px 16px #3d42b855}
-.espP-compose{display:flex;align-items:center;gap:9px;padding:13px 15px calc(14px + env(safe-area-inset-bottom,0px));background:#0d1734;border-top:1px solid #8da2ff25}
-.espP-input{min-width:0;flex:1;height:54px;padding:0 18px;border:1px solid #dce4ff;border-radius:17px;outline:none;background:#fff;color:#17213d;font:500 14px Poppins,sans-serif;box-shadow:0 4px 16px #050b2026}
-.espP-input::placeholder{color:#8993a9}
-.espP-input:focus{border-color:#91a8ff;box-shadow:0 0 0 3px #647dff30}
-.espP-send{height:50px;min-width:54px;padding:0 15px;border:0;border-radius:15px;background:linear-gradient(135deg,#638cff,#5148e8 58%,#8148e8);color:#fff;font:700 13px Poppins,sans-serif;box-shadow:0 6px 18px #5148e866;cursor:pointer}
-.espP-send:disabled{opacity:.55;cursor:wait}
+.espC{display:block;box-sizing:border-box;width:100%;margin:7px 0;padding:12px;border-radius:16px;border:1px solid #fff3;background:#ffffff12;color:inherit;font-family:inherit;font-size:16px;text-align:left}.espC.on{background:#ffb547;color:#1c1300}
+.espF{position:fixed;right:14px;z-index:900;width:56px;height:56px;border-radius:20px;border:1px solid #ffffffa8;background:linear-gradient(145deg,#6d8cff,#5145e5 55%,#7c3aed);color:#fff;font-size:27px;box-shadow:0 8px 26px #3949ab66,0 0 0 5px #637dff20;display:grid;place-items:center}.espF:active{transform:scale(.92)}.espF:after{content:'';position:absolute;inset:4px;border:1px solid #ffffff75;border-radius:16px;pointer-events:none}
+.espP{position:fixed;left:3%;right:3%;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:94%;max-width:1000px;margin:0 auto;height:min(76vh,1000px);height:min(76dvh,1000px);z-index:901;display:flex;flex-direction:column;gap:0;background:#020d2c;color:#f8faff;border:2px solid transparent;border-radius:34px;padding:0;overflow:hidden;box-shadow:0 0 0 1px #44dfff,0 0 23px #00c8ffb8,0 0 34px #873dff9c,0 18px 55px #050b20a8;animation:espIn .25s}
+.espP-head{min-height:132px;display:flex;align-items:center;justify-content:space-between;padding:17px 34px;background:#061333;border-bottom:2px solid #03c9ff9c}
+.espP-brand{display:flex;align-items:center;gap:25px;min-width:0}
+.espP-mark{width:126px;height:126px;flex:0 0 126px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#1a3c91 0%,#091b51 65%,#10133d 68%);border:3px solid #7666ff;box-shadow:0 0 0 3px #1ecaff66,0 0 18px #8c4dffb8;color:#fff}
+.espP-mark svg{width:91%;height:91%;filter:drop-shadow(0 0 6px #20dfff)}
+.espP-heading{font-size:43px;font-weight:800;letter-spacing:-1px;line-height:1.15;color:#fff}.espP-heading .espP-gold{color:#ffb900}
+.espP-subtitle{display:block;margin-top:8px;font-size:26px;font-weight:500;letter-spacing:.1px;color:#b9c8ed}
+.espP-head-actions{display:flex;align-items:center;gap:24px}
+.espP-head-spark{color:#08d7ff;font-size:38px;text-shadow:0 0 14px #00cfff}
+.espP-close{width:66px;height:66px;display:grid;place-items:center;border:0;border-radius:50%;background:#13244a;color:#fff;font-size:48px;line-height:1;cursor:pointer}
+#espM{position:relative;flex:1;min-height:0;overflow:auto;white-space:pre-wrap;padding:30px 42px 25px;scroll-behavior:smooth;overscroll-behavior:contain;background:radial-gradient(ellipse at 8% 115%,#082c78 0%,transparent 32%),radial-gradient(ellipse at 100% 115%,#32117d 0%,transparent 32%),#020d2c}
+#espM:after{content:'';position:absolute;pointer-events:none;left:-8%;right:-8%;bottom:-45px;height:115px;border-radius:50% 50% 0 0/65% 65% 0 0;background:linear-gradient(90deg,#063caa55,#172c8a55,#5013a555);z-index:0}
+.espP-welcome-row{position:relative;z-index:1;display:flex;align-items:flex-start;gap:26px;max-width:100%}
+.espP-usericon{width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:grid;place-items:center;background:#1c2d56;color:#dce7ff}
+.espP-usericon svg{width:49px;height:49px}
+.espP-welcome{flex:1;max-width:850px;padding:22px 26px;border:1px solid #ffffff08;border-radius:34px;background:linear-gradient(110deg,#1c2e58,#192b54);font-size:34px;line-height:1.45;color:#f4f6ff;box-shadow:0 7px 22px #050b2029}
+.espP-msg{position:relative;z-index:1;width:fit-content;max-width:88%;margin:18px 0 12px;padding:15px 22px;border-radius:22px;font-size:20px;line-height:1.6;overflow-wrap:anywhere}
+.espP-msg.assistant{margin-left:102px;margin-right:auto;background:linear-gradient(110deg,#1c2e58,#192b54);border:1px solid #91a7ff30;border-top-left-radius:6px;color:#f4f6ff}
+.espP-msg.user{margin-left:auto;background:linear-gradient(120deg,#465fe5,#7448dc);border:1px solid #a9aaff66;border-top-right-radius:6px;color:#fff;box-shadow:0 5px 16px #3d42b855}
+.espP-compose{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin:0 26px 26px;padding:10px 10px 10px 32px;border:3px solid #6c9bff;border-radius:60px;background:#0a173b;box-shadow:0 0 0 1px #1b4eb9 inset}
+.espP-input{min-width:0;flex:1;height:84px;padding:0 8px;border:0;outline:none;background:transparent;color:#fff;font:500 29px Poppins,sans-serif}
+.espP-input::placeholder{color:#aab9df}.espP-input:focus{box-shadow:none}
+.espP-input-spark{color:#09d5ff;font-size:40px;line-height:1}
+.espP-send{height:90px;width:90px;flex:0 0 90px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#8b2cff,#5c19e9);color:#fff;box-shadow:0 0 22px #7b32ffad;cursor:pointer}
+.espP-send svg{width:42px;height:42px}.espP-send:disabled{opacity:.55;cursor:wait}
 .espP a{color:#aebeff;display:block;padding:6px 18px}
-@media(max-width:380px){.espP{left:8px;right:8px;width:calc(100vw - 16px);border-radius:22px}.espP-head{padding:12px 15px}.espP-title{font-size:16px}.espP-compose{padding:10px}.espP-input{height:49px;padding:0 13px}.espP-send{height:47px;min-width:48px;padding:0 12px}}
+@media(max-width:600px){.espP{left:3%;right:3%;width:94%;bottom:calc(82px + env(safe-area-inset-bottom,0px));height:min(76vh,850px);height:min(76dvh,850px);border-radius:26px}.espP-head{min-height:88px;padding:12px 16px}.espP-brand{gap:13px}.espP-mark{width:62px;height:62px;flex-basis:62px}.espP-heading{font-size:23px;letter-spacing:-.4px}.espP-subtitle{font-size:14px;margin-top:4px}.espP-head-actions{gap:12px}.espP-head-spark{font-size:24px}.espP-close{width:42px;height:42px;font-size:31px}#espM{padding:20px 15px 18px}.espP-welcome-row{gap:10px}.espP-usericon{width:48px;height:48px;flex-basis:48px}.espP-usericon svg{width:31px;height:31px}.espP-welcome{padding:14px 16px;border-radius:22px;font-size:18px;line-height:1.5}.espP-msg{font-size:15px;padding:11px 14px}.espP-msg.assistant{margin-left:58px}.espP-compose{gap:8px;margin:0 10px 14px;padding:6px 7px 6px 14px;border-width:2px}.espP-input{height:56px;font-size:16px;padding:0 4px}.espP-input-spark{font-size:25px}.espP-send{height:58px;width:58px;flex-basis:58px}.espP-send svg{width:28px;height:28px}}
+@media(max-width:360px){.espP-heading{font-size:20px}.espP-subtitle{font-size:12px}.espP-mark{width:54px;height:54px;flex-basis:54px}.espP-head{min-height:80px}.espP-head-spark{font-size:20px}.espP-close{width:38px;height:38px}}
 @media(prefers-reduced-motion:reduce){.espB,.espP{animation:none}}
 </style>`);
 const W=document.createElement('div');W.id='espW';W.hidden=true;document.body.append(W);
@@ -5661,7 +5663,7 @@ function gate(){if(auth.currentUser||!window._esAuthSettled)return;
  if(Date.now()-L.es_guest_since>2*DAY&&Date.now()-(L.es_nudge||0)>DAY&&W.hidden)nudge()}
 auth.onAuthStateChanged(u=>{if(!u)return gate();L.removeItem('es_guest_since');if(!W.hidden){W.hidden=true;if(st.c)selBoard(st.c.id)}});
 db.collection('_config').doc('app').onSnapshot(d=>{cfg=d.data()||{};espApply(cfg,1);gate()},()=>{});
-document.body.insertAdjacentHTML('beforeend','<button class="espF" id="espCb" style="bottom:90px" aria-label="EduSpark AI chatbot"><span aria-hidden="true">✦</span></button><div class="espP" id="espCp" hidden><div class="espP-head"><div class="espP-brand"><span class="espP-mark" aria-hidden="true">✦</span><div><div class="espP-title">EduSpark AI</div><small class="espP-subtitle">आपका AI study साथी</small></div></div><button type="button" class="espP-close" id="espClose" aria-label="Close chatbot">×</button></div><div id="espM"><div class="espP-welcome">नमस्ते! आपका स्वागत है। पढ़ाई से जुड़ा कोई भी सवाल पूछें।</div></div><div class="espP-compose"><input class="espP-input" id="espQ" aria-label="अपना सवाल लिखें" placeholder="अपना सवाल लिखें…"><button type="button" class="espP-send" id="espS">भेजें</button></div></div>');
+document.body.insertAdjacentHTML('beforeend','<button class="espF" id="espCb" style="bottom:90px" aria-label="EduSpark AI chatbot"><span aria-hidden="true">✦</span></button><div class="espP" id="espCp" hidden><div class="espP-head"><div class="espP-brand"><span class="espP-mark" aria-hidden="true"><svg viewBox="0 0 100 100" fill="none"><path d="M50 8v13" stroke="#23e6ff" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="7" r="5" fill="#23e6ff"/><path d="M24 38c0-17 11-27 26-27s26 10 26 27v28c0 17-11 26-26 26S24 83 24 66V38Z" fill="#e9f5ff" stroke="#8caeff" stroke-width="4"/><rect x="13" y="36" width="74" height="43" rx="19" fill="#152d70" stroke="#a4d7ff" stroke-width="5"/><rect x="20" y="42" width="60" height="30" rx="14" fill="#071637"/><circle cx="39" cy="57" r="5" fill="#13e5ff"/><circle cx="61" cy="57" r="5" fill="#13e5ff"/><path d="M34 82c7 7 25 7 32 0" stroke="#9fdfff" stroke-width="5" stroke-linecap="round"/></svg></span><div><div class="espP-heading">Edu<span class="espP-gold">Spark</span> AI</div><small class="espP-subtitle">Ask anything • Learn better</small></div></div><div class="espP-head-actions"><span class="espP-head-spark" aria-hidden="true">✦</span><button type="button" class="espP-close" id="espClose" aria-label="Close chatbot">×</button></div></div><div id="espM"><div class="espP-welcome-row"><span class="espP-usericon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="15" r="9"/><path d="M7 42c0-10 7-16 17-16s17 6 17 16v2H7v-2Z"/></svg></span><div class="espP-welcome">नमस्ते! आपका स्वागत है। पढ़ाई से जुड़ा कोई भी सवाल पूछें।</div></div></div><div class="espP-compose"><span class="espP-input-spark" aria-hidden="true">✦</span><input class="espP-input" id="espQ" aria-label="अपना सवाल लिखें" placeholder="अपना सवाल लिखें…"><button type="button" class="espP-send" id="espS" aria-label="भेजें"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.4 3.2 22 11.4c.9.4.9 1.7 0 2.1L2.4 21.8c-.9.4-1.8-.5-1.4-1.4l3.2-6.9 9-1.1-9-1.1L1 4.6c-.4-.9.5-1.8 1.4-1.4Z"/></svg></button></div></div>');
 $('espCb').onclick=()=>{
  if(!auth.currentUser){
    let ov=$('espSignInPrompt');
