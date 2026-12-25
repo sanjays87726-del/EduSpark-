@@ -1321,7 +1321,11 @@ function savePYQHomeNames(){
   const titles=[1,2,3,4].map(i=>document.getElementById('pyqHomeName'+i).value.trim());
   if(titles.some(x=>!x)){showToast('❌ चारों card names भरें।');return;}
   db.collection('_config').doc('pyqHome').set({[board]:titles},{merge:true})
-    .then(()=>showToast('✅ Home PYQ card names update हो गए!'))
+    .then(()=>{
+      showToast('✅ Home PYQ card names update हो गए!');
+      // If this is the board currently selected in Add PYQ, refresh its dropdown immediately.
+      if(document.getElementById('pyqBoardAdmin').value === board) updatePYQExamType();
+    })
     .catch(e=>showToast('❌ Save error: '+e.message));
 }
 document.getElementById('pyqHomeBoard').addEventListener('change',loadPYQHomeNames);
