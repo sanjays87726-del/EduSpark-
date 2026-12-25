@@ -1109,12 +1109,42 @@ function toggleContentTypeUI(){
 }
 // PYQ tab ka Subject dropdown — normal subjects + ek "All Subjects" option
 // (jaise combined/sample paper jo ek se zyada subject cover kare)
+// Subject options ka single source: same SUBJECTS IDs as the app, plus University course subjects.
+const UNIVERSITY_PYQ_SUBJECTS = {
+  'UOR-BSC': [
+    {id:'physics',name:'Physics',icon:'⚡'},
+    {id:'chemistry',name:'Chemistry',icon:'🧪'},
+    {id:'mathematics',name:'Mathematics',icon:'📐'},
+    {id:'botany',name:'Botany',icon:'🌿'},
+    {id:'zoology',name:'Zoology',icon:'🧬'},
+    {id:'computer-science',name:'Computer Science',icon:'💻'},
+    {id:'environmental-studies',name:'Environmental Studies',icon:'🌱'},
+    {id:'general-english',name:'General English',icon:'📗'},
+    {id:'general-hindi',name:'General Hindi',icon:'🇮🇳'}
+  ],
+  'UOR-BCA': [
+    {id:'c-programming',name:'C Programming',icon:'💻'},
+    {id:'data-structures',name:'Data Structures',icon:'🧩'},
+    {id:'dbms',name:'DBMS',icon:'🗄️'},
+    {id:'operating-system',name:'Operating System',icon:'⚙️'},
+    {id:'computer-networks',name:'Computer Networks',icon:'🌐'},
+    {id:'java',name:'Java',icon:'☕'},
+    {id:'python',name:'Python',icon:'🐍'},
+    {id:'web-technology',name:'Web Technology',icon:'🌍'},
+    {id:'software-engineering',name:'Software Engineering',icon:'🛠️'},
+    {id:'discrete-mathematics',name:'Discrete Mathematics',icon:'📐'}
+  ]
+};
+function getPYQSubjectOptions(board){
+  return SUBJECTS[board] || UNIVERSITY_PYQ_SUBJECTS[board] || [];
+}
 function updatePYQSubj(){
-  const board = document.getElementById('pyqBoardAdmin') ?
-    document.getElementById('pyqBoardAdmin').value : 'BSER-10';
-  const subs = SUBJECTS[board]||[];
-  document.getElementById('pyqSubjAdmin').innerHTML = subs.map(s=>`<option value="${s.id}">${s.icon} ${s.name}</option>`).join('')
-    + `<option value="all">🗂 All Subjects</option>`;
+  const board = document.getElementById('pyqBoardAdmin') ? document.getElementById('pyqBoardAdmin').value : 'BSER-10';
+  const select = document.getElementById('pyqSubjAdmin');
+  if(!select) return;
+  const subs = getPYQSubjectOptions(board);
+  select.innerHTML = subs.map(s=>'<option value="'+esc(s.id)+'">'+esc((s.icon ? s.icon+' ' : '')+s.name)+'</option>').join('')
+    + '<option value="all">🗂 All Subjects</option>';
 }
 // Competition exam boards (SSC/BSTC/REET) ke liye Exam Type dropdown ko
 // Tier 1/Tier 2/Pre/Mains bana do — baaki (CBSE/BSER) boards ke liye
@@ -1552,36 +1582,45 @@ async function editPYQ(id){
     const modal = document.getElementById('v2Modal');
     const body = document.getElementById('v2ModalBody');
     if(!modal || !body){ showToast('❌ Edit window उपलब्ध नहीं है'); return; }
+    const subjectOptions = getPYQSubjectOptions(p.board || '');
+    let subjectHtml = subjectOptions.map(s=>'<option value="'+esc(s.id)+'">'+esc((s.icon ? s.icon+' ' : '')+s.name)+'</option>').join('');
+    subjectHtml += '<option value="all">🗂 All Subjects</option>';
+    // Keep legacy/custom values visible so editing another field never silently changes the subject.
+    const currentSubject = String(p.subject || '');
+    if(currentSubject && !subjectOptions.some(s=>s.id===currentSubject) && currentSubject!=='all'){
+      subjectHtml += '<option value="'+esc(currentSubject)+'">'+esc(currentSubject)+' (existing value)</option>';
+    }
     body.innerHTML = '<h3>✏️ PYQ की जानकारी Edit करें</h3>'
-      + '<p>एक ही window में Year, Subject और Title सहित सभी जानकारी बदलें।</p>'
-      + '<label for="editPyqTitle">Paper Title</label><input id="editPyqTitle" maxlength="150" value="' + esc(p.title || '') + '" placeholder="Paper title">'
-      + '<label for="editPyqYear">Year</label><input id="editPyqYear" type="number" min="1900" max="2100" step="1" value="' + esc(String(p.year || new Date().getFullYear())) + '">'
-      + '<label for="editPyqSubject">Subject</label><input id="editPyqSubject" maxlength="100" value="' + esc(p.subject || '') + '" placeholder="Subject">'
-      + '<label for="editPyqExamType">Exam Type</label><input id="editPyqExamType" maxlength="100" value="' + esc(p.examType || '') + '" placeholder="Board Exam / University Exam">'
-      + '<label for="editPyqDesc">Description</label><textarea id="editPyqDesc" rows="2" maxlength="500" placeholder="Description">' + esc(p.desc || '') + '</textarea>'
-      + '<label for="editPyqLink">PDF Link (Google Drive)</label><input id="editPyqLink" type="url" value="' + esc(p.link || '') + '" placeholder="https://...">'
+      + '<p>Year, Subject और बाकी जानकारी यहाँ से बदलें।</p>'
+      + '<label for="editPyqTitle">Paper Title</label><input id="editPyqTitle" maxlength="150" value="'+esc(p.title || '')+'" placeholder="Paper title">'
+      + '<label for="editPyqYear">Year</label><input id="editPyqYear" type="number" min="1900" max="2100" step="1" value="'+esc(String(p.year || new Date().getFullYear()))+'">'
+      + '<label for="editPyqSubject">Subject</label><select id="editPyqSubject">'+subjectHtml+'</select>'
+      + '<label for="editPyqExamType">Exam Type</label><input id="editPyqExamType" maxlength="100" value="'+esc(p.examType || '')+'" placeholder="Board Exam / University Exam">'
+      + '<label for="editPyqDesc">Description</label><textarea id="editPyqDesc" rows="2" maxlength="500" placeholder="Description">'+esc(p.desc || '')+'</textarea>'
+      + '<label for="editPyqLink">PDF Link (Google Drive)</label><input id="editPyqLink" type="url" value="'+esc(p.link || '')+'" placeholder="https://...">'
       + '<div class="err" id="editPyqErr"></div>'
       + '<div class="mrow"><button class="mini" type="button" id="editPyqCancel">Cancel</button><button class="mini pri" type="button" id="editPyqSave">💾 Save Changes</button></div>';
+    const subjectSelect = document.getElementById('editPyqSubject');
+    subjectSelect.value = currentSubject;
     modal.classList.add('open');
     modal._onClose = null;
     document.getElementById('editPyqCancel').onclick = function(){ modal.classList.remove('open'); body.innerHTML=''; };
     document.getElementById('editPyqSave').onclick = async function(){
       const saveBtn = document.getElementById('editPyqSave');
       const title = document.getElementById('editPyqTitle').value.trim();
-      const yearText = document.getElementById('editPyqYear').value.trim();
-      const year = Number(yearText);
-      const subject = document.getElementById('editPyqSubject').value.trim();
+      const year = Number(document.getElementById('editPyqYear').value.trim());
+      const subject = document.getElementById('editPyqSubject').value;
       const examType = document.getElementById('editPyqExamType').value.trim();
       const desc = document.getElementById('editPyqDesc').value.trim();
       const link = document.getElementById('editPyqLink').value.trim();
       const err = document.getElementById('editPyqErr');
       if(!title){ err.textContent='❌ Title खाली नहीं हो सकता'; return; }
       if(!Number.isInteger(year) || year < 1900 || year > 2100){ err.textContent='❌ सही Year डालें (1900–2100)'; return; }
-      if(!subject){ err.textContent='❌ Subject खाली नहीं हो सकता'; return; }
+      if(!subject){ err.textContent='❌ Subject चुनें'; return; }
       if(link && !/^https:\/\//i.test(link)){ err.textContent='❌ PDF Link https:// से शुरू होना चाहिए'; return; }
       saveBtn.disabled=true; saveBtn.textContent='Saving...'; err.textContent='';
       try{
-        await ref.update({title:title.slice(0,150),year:year,subject:subject.slice(0,100),examType:examType.slice(0,100),desc:desc.slice(0,500),link:link});
+        await ref.update({title:title.slice(0,150),year:year,subject:subject,examType:examType.slice(0,100),desc:desc.slice(0,500),link:link});
         modal.classList.remove('open'); body.innerHTML='';
         showToast('✅ PYQ का Title, Year और Subject update हो गए');
         renderPYQManage();
@@ -1592,7 +1631,6 @@ async function editPYQ(id){
     };
   }catch(e){ showToast('❌ Edit नहीं खुला: '+e.message); }
 }
-
 function delPYQ(id){
   if(!confirm('क्या आप sure हैं? यह PYQ delete हो जाएगा!')) return;
   db.collection('pyq').doc(id).delete()
