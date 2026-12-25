@@ -1296,17 +1296,40 @@ html[data-theme="light"] .es-ai-answer{background:linear-gradient(160deg,#fff 0%
 html[data-theme="light"] .es-ai-answer-body h2,html[data-theme="light"] .es-ai-answer-body h3,html[data-theme="light"] .es-ai-answer-body strong{color:#12366b}
 html[data-theme="light"] .es-ai-answer-foot{border-color:#e2e8f0;color:#64748b}
 html[data-theme="light"] .es-ai-copy{background:#fff;color:#1d4ed8;border-color:#bfdbfe}
-.es-ai-history{margin-top:14px;padding:13px;border:1px solid var(--cardline);border-radius:14px;background:var(--white);color:var(--g800)}
-.es-ai-history h3{font-size:13px;color:var(--ink);margin-bottom:9px}
+.es-ai-history{margin:14px 18px 18px;padding:13px 12px 10px;border:1px solid #e4ddff;border-radius:15px;background:var(--white);color:var(--g800);box-shadow:0 3px 14px rgba(99,72,220,.07)}
+.es-ai-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.es-ai-history-title{display:flex;align-items:center;gap:9px;min-width:0}
+.es-ai-history-icon{font-size:22px;color:#7c3aed}
+.es-ai-history h3{font-size:14px;color:var(--ink);font-weight:800}
+.es-ai-history-sub{font-size:10px;color:var(--g600);margin-top:2px}
+.es-ai-history-view{border:0;border-radius:10px;background:#eee8ff;color:#5b21b6;font:700 10px inherit;padding:7px 10px;white-space:nowrap;cursor:pointer}
 .es-ai-history-item{padding:10px 0;border-top:1px solid var(--cardline)}
 .es-ai-history-item:first-of-type{border-top:0}
-.es-ai-history-item summary{font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.es-ai-history-item summary{display:flex;align-items:center;gap:8px;list-style:none;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.es-ai-history-item summary::-webkit-details-marker{display:none}
+.es-ai-history-item summary:after{content:'›';margin-left:auto;font-size:22px;line-height:14px;color:#334155}
 .es-ai-history-item p{font-size:12px;line-height:1.65;color:var(--g600);margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
-.es-ai-history-meta{font-size:10px;color:var(--g600);margin-top:4px}
+.es-ai-history-meta{font-size:10px;color:var(--g600);margin-top:4px;padding-left:30px}
+.es-ai-history-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:#eee8ff;color:#7c3aed;font-size:17px}
+.es-ai-history-status{margin-left:auto;border-radius:99px;padding:3px 7px;font-size:9px;font-weight:800;white-space:nowrap}
+.es-ai-history-status.answered{background:#dcfce7;color:#15803d}
+.es-ai-history-status.pending{background:#dbeafe;color:#2563eb}
+.es-ai-history-actions{display:flex;gap:8px;margin-top:8px}
+.es-ai-history-clear{width:100%;border:1px solid #e3d9ff;border-radius:9px;background:#f3efff;color:#6d28d9;padding:8px;font:700 11px inherit;cursor:pointer}
+html[data-theme="dark"] .es-ai-history{border-color:#3b315e}
+html[data-theme="dark"] .es-ai-history-view,html[data-theme="dark"] .es-ai-history-clear{background:#292044;color:#c4b5fd;border-color:#4c3b75}
 </style>
         <div id="aiAnswer" class="es-ai-answer" data-clarity-mask="True" style="display:none;" aria-live="polite"></div>
         <div id="aiDoubtHistory" class="es-ai-history" aria-live="polite"><h3>🗂️ आपके पुराने AI Doubts</h3><div class="es-ai-history-list">सवाल पूछने के बाद यहाँ सेव हुए जवाब दिखेंगे।</div></div>
       </div>
+      <section id="aiDoubtHistory" class="es-ai-history" aria-live="polite">
+        <div class="es-ai-history-head">
+          <div class="es-ai-history-title"><span class="es-ai-history-icon">◴</span><div><h3>Doubts History</h3><div class="es-ai-history-sub">आपके द्वारा पूछे गए पिछले doubts</div></div></div>
+          <button type="button" class="es-ai-history-view" id="doubtHistoryViewBtn" onclick="toggleDoubtHistory()">View All →</button>
+        </div>
+        <div class="es-ai-history-list">आपकी Doubts History यहाँ दिखेगी।</div>
+        <div class="es-ai-history-actions"><button type="button" class="es-ai-history-clear" onclick="clearDoubtHistory()">▤ Clear History</button></div>
+      </section>
       <div class="sec-t"><span>💬</span> सभी Doubts</div>
       <div style="padding:0 18px 18px;" id="doubtsList"></div>
     </div>
@@ -3574,6 +3597,7 @@ function renderDoubts(doubts){
     ((myUid && d.uid === myUid) || (!d.uid && d.deviceId === DEVICE_ID))
   );
 
+  renderUnifiedDoubtHistory();
   document.getElementById('doubtsList').innerHTML = filtered.length
     ? filtered.map(d => {
         const sub = subs.find(s => s.id === d.subject);
@@ -4201,22 +4225,53 @@ async function saveAIDoubt(question,answer,subject,topic){
   if(document.getElementById('pageDoubts')?.classList.contains('active')) loadAIDoubtHistory();
   return ref.id;
 }
-async function loadAIDoubtHistory(){
+let _aiHistoryDocs=[];
+let _doubtHistoryExpanded=false;
+function toggleDoubtHistory(){
+  _doubtHistoryExpanded=!_doubtHistoryExpanded;
+  renderUnifiedDoubtHistory();
+}
+function renderUnifiedDoubtHistory(){
   const root=document.getElementById('aiDoubtHistory');if(!root)return;
   const list=root.querySelector('.es-ai-history-list');if(!list)return;
-  const user=auth.currentUser;if(!user){list.textContent='AI Doubts देखने के लिए Google से Sign In करें।';return;}
+  const regular=(_studentDoubtsCache||[]).filter(d=>d.board===curBoard).map(d=>({
+    id:d.id,question:d.text||'',answer:d.answer||'',subject:subjDisplayName(curBoard,d.subject),
+    topic:d.topic||'',date:d.date||'',status:d.status==='answered'?'answered':'pending',kind:'student'
+  }));
+  const ai=(_aiHistoryDocs||[]).map(d=>({
+    id:d.id,question:d.question||'',answer:d.answer||'',subject:d.subject||'AI Doubt',
+    topic:d.topic||'',date:d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().toISOString():'',
+    status:'answered',kind:'ai'
+  }));
+  const docs=regular.concat(ai).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  if(!auth.currentUser){list.textContent='Doubts History देखने के लिए Google से Sign In करें।';return;}
+  if(!docs.length){list.innerHTML='<div style="text-align:center;padding:20px 8px;color:var(--g400);font-size:12px;">💬<br>अभी कोई doubt नहीं।</div>';return;}
+  const visible=_doubtHistoryExpanded?docs:docs.slice(0,4);
+  list.innerHTML=visible.map(d=>{
+    const date=d.date?new Date(d.date).toLocaleDateString('hi-IN',{day:'numeric',month:'short'}):'अभी-अभी';
+    const status=d.status==='answered'?'Answered':'Pending';
+    return '<details class="es-ai-history-item"><summary><span class="es-ai-history-avatar">'+(d.kind==='ai'?'✦':'?')+'</span><span style="min-width:0;flex:1">'+escHTML(d.question||'पुराना सवाल')+'</span><span class="es-ai-history-status '+d.status+'">'+(d.status==='answered'?'✓ ':'◷ ')+status+'</span></summary><div class="es-ai-history-meta">'+escHTML([d.subject,d.topic,date].filter(Boolean).join(' • '))+'</div><p>'+(d.answer?escHTML(d.answer):'जवाब अभी उपलब्ध नहीं है।')+'</p></details>';
+  }).join('');
+  const view=document.getElementById('doubtHistoryViewBtn');if(view){view.style.display=docs.length>4?'':'none';view.textContent=_doubtHistoryExpanded?'Show Less ↑':'View All →';}
+}
+async function loadAIDoubtHistory(){
+  const root=document.getElementById('aiDoubtHistory');if(!root)return;
+  const user=auth.currentUser;if(!user){_aiHistoryDocs=[];renderUnifiedDoubtHistory();return;}
   try{
     const snap=await db.collection('aiDoubts').where('uid','==',user.uid).limit(25).get();
-    const docs=snap.docs.map(doc=>({id:doc.id,...doc.data()})).sort((a,b)=>{
-      const at=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0;
-      const bt=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;return bt-at;
-    });
-    if(!docs.length){list.textContent='अभी कोई saved AI doubt नहीं है।';return;}
-    list.innerHTML=docs.map((d,i)=>{
-      const date=d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().toLocaleString('hi-IN'):'अभी-अभी';
-      return '<details class="es-ai-history-item"><summary>'+escHTML(d.question||'पुराना सवाल')+'</summary><div class="es-ai-history-meta">'+escHTML([d.subject,d.topic,date].filter(Boolean).join(' • '))+'</div><p>'+escHTML(d.answer||'')+'</p></details>';
-    }).join('');
-  }catch(e){list.textContent='Saved doubts अभी load नहीं हो पाए।';console.warn('AI doubt history load failed',e);}
+    _aiHistoryDocs=snap.docs.map(doc=>({id:doc.id,...doc.data()}));
+    renderUnifiedDoubtHistory();
+  }catch(e){renderUnifiedDoubtHistory();console.warn('AI doubt history load failed',e);}
+}
+async function clearDoubtHistory(){
+  const user=auth.currentUser;if(!user){showToast('पहले Google से Sign In करें');return;}
+  const own=(_studentDoubtsCache||[]).filter(d=>d.uid===user.uid);
+  if(!own.length){showToast('कोई submitted doubt clear करने के लिए नहीं है');return;}
+  if(!confirm('आपके submitted doubts की history हटाई जाए? AI answers सुरक्षित रहेंगे।'))return;
+  try{
+    const batch=db.batch();own.forEach(d=>batch.delete(db.collection('doubts').doc(d.id)));
+    await batch.commit();showToast('✅ Submitted doubts की history clear हो गई। AI answers सुरक्षित हैं।');
+  }catch(e){showToast('❌ History clear नहीं हो पाई');}
 }
 function copyAIAnswer(){
   const box=document.getElementById('aiAnswer');if(!box||!box.dataset.answer)return;
