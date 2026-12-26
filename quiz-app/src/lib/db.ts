@@ -33,7 +33,7 @@ export interface Sql {
   ): Promise<T[]>;
   query<T = Record<string, unknown>>(
     text: string,
-    params?: unknown[],
+    params: unknown[],
   ): Promise<T[]>;
 }
 
@@ -80,7 +80,7 @@ function toSql(run: Run): Sql {
     for (let i = 0; i < values.length; i += 1) text += `$${i + 1}${strings[i + 1]}`;
     return run<T>(text, values);
   }) as unknown as Sql;
-  sql.query = <T = Record<string, unknown>>(text: string, params: unknown[] = []) =>
+  sql.query = <T = Record<string, unknown>>(text: string, params: unknown[]) =>
     run<T>(text, params);
   return sql;
 }
