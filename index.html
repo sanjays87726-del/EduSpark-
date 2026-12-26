@@ -1123,7 +1123,7 @@ html.es-authed #googleLoginBtn{display:none !important;}
       <div class="search-wrap">
         <div class="search-box">
           <span>🔍</span>
-          <input type="text" id="searchInput" maxlength="100" autocomplete="off" placeholder="Chapter, topic, PYQ, quiz खोजें..." oninput="doSearch()" data-clarity-mask="True"/>
+          <input type="text" id="searchInput" maxlength="100" autocomplete="off" placeholder="Chapter, topic, PYQ, quiz खोजें..." oninput="queueSearch()" inputmode="search" data-clarity-mask="True"/>
         </div>
       </div>
       <div id="searchSec" style="display:none;">
@@ -3245,49 +3245,82 @@ function cHTML(c){
 // ══════════════════════════════════════════
 // SEARCH
 // ══════════════════════════════════════════
-function doSearch(){
-  // Search must never take down the whole app: guard DOM/data/rendering separately.
+// Typing ke har keystroke par poora database scan/render na ho.
+function queueSearch(){
   try {
-    const input=document.getElementById('searchInput');
-    const ss=document.getElementById('searchSec');
-    const browse=document.getElementById('homeBrowseSec');
-    const result=document.getElementById('searchRes');
-    if(!input || !ss || !result) return;
+    if(window.__eduSearchTimer) clearTimeout(window.__eduSearchTimer);
+    window.__eduSearchTimer=setTimeout(doSearch,180);
+  } catch(_) { doSearch(); }
+}
+function doSearch(){
+  const input=document.getElementById('searchInput');
+  const ss=document.getElementById('searchSec');
+  const browse=document.getElementById('homeBrowseSec');
+  const result=document.getElementById('searchRes');
+  if(!input || !ss || !result) return;
+  try {
     const raw=String(input.value || '').slice(0,100).trim().toLocaleLowerCase();
-    if(!raw){ ss.style.display='none'; if(browse) browse.style.display='block'; result.replaceChildren(); return; }
-    ss.style.display='block'; if(browse) browse.style.display='none';
-    const words=raw.split(/\s+/).filter(Boolean);
-    const asText=v=>v==null?'':(typeof v==='string'||typeof v==='number'?String(v):'');
-    const matches=hay=>{
-      const h=asText(hay).toLocaleLowerCase();
-      return words.every(w=>h.includes(w));
+    if(!raw){
+      ss.style.display='none';
+      if(browse) browse.style.display='block';
+      result.replaceChildren();
+      return;
+    }
+    ss.style.display='block';
+    if(browse) browse.style.display='none';
+
+    const words=raw.split(/\\s+/).filter(Boolean);
+    const asText=v => v==null ? '' : (typeof v==='string' || typeof v==='number' ? String(v) : '');
+    const matches=values=>{
+      const hay=values.map(asText).join(' ').toLocaleLowerCase();
+      return words.every(word=>hay.includes(word));
     };
-    const subData=Array.isArray(SUBJECTS && SUBJECTS[curBoard])?SUBJECTS[curBoard]:[];
-    const contents=Array.isArray(allContent)?allContent:[];
-    const papers=Array.isArray(allPYQ)?allPYQ:[];
-    const quizzes=Array.isArray(allQuizzes)?allQuizzes:[];
-    const cRes=contents.filter(c=>c && c.board===curBoard && matches([c.title,c.desc,c.chapter].map(asText).join(' '))).slice(0,80);
-    const pRes=papers.filter(p=>{
-      if(!p || asText(p.board).toLocaleLowerCase()!==asText(curBoard).toLocaleLowerCase()) return false;
-      const sub=subData.find(s=>s && s.id===p.subject);
-      return matches([p.title,p.year,p.examType,p.desc,sub?sub.name:''].map(asText).join(' '));
-    }).slice(0,40);
-    const qRes=quizzes.filter(q=>{
-      if(!q || q.board!==curBoard) return false;
-      let subject='';
-      try { subject=subjDisplayName(q.board,q.subject); } catch(_) {}
-      return matches([q.title,subject].map(asText).join(' '));
-    }).slice(0,40);
-    const safeMap=(items,render)=>items.map(item=>{try{return render(item);}catch(err){console.warn('Search result skipped:',err);return ''}}).join('');
+    const board=typeof curBoard!=='undefined' ? asText(curBoard) : '';
+    const subjectSource=typeof SUBJECTS!=='undefined' && SUBJECTS ? SUBJECTS[board] : [];
+    const subData=Array.isArray(subjectSource) ? subjectSource : [];
+    const subjectNames=new Map(subData.filter(s=>s && s.id!=null).map(s=>[String(s.id),asText(s.name)]));
+    const contentSource=typeof allContent!=='undefined' ? allContent : [];
+    const pyqSource=typeof allPYQ!=='undefined' ? allPYQ : [];
+    const quizSource=typeof allQuizzes!=='undefined' ? allQuizzes : [];
+    const contents=Array.isArray(contentSource) ? contentSource : [];
+    const papers=Array.isArray(pyqSource) ? pyqSource : [];
+    const quizzes=Array.isArray(quizSource) ? quizSource : [];
+
+    const cRes=[];
+    for(const c of contents){
+      if(cRes.length>=80) break;
+      if(!c || asText(c.board).toLocaleLowerCase()!==board.toLocaleLowerCase()) continue;
+      if(matches([c.title,c.desc,c.chapter,subjectNames.get(String(c.subject||'')),c.type])) cRes.push(c);
+    }
+    const pRes=[];
+    for(const p of papers){
+      if(pRes.length>=40) break;
+      if(!p || asText(p.board).toLocaleLowerCase()!==board.toLocaleLowerCase()) continue;
+      if(matches([p.title,p.year,p.examType,p.desc,subjectNames.get(String(p.subject||''))])) pRes.push(p);
+    }
+    const qRes=[];
+    for(const q of quizzes){
+      if(qRes.length>=40) break;
+      if(!q || asText(q.board).toLocaleLowerCase()!==board.toLocaleLowerCase()) continue;
+      let subject=subjectNames.get(String(q.subject||'')) || '';
+      if(!subject && typeof subjDisplayName==='function'){
+        try { subject=subjDisplayName(q.board,q.subject); } catch(_) {}
+      }
+      if(matches([q.title,subject])) qRes.push(q);
+    }
+
+    const safeMap=(items,render)=>items.map(item=>{
+      try { return render(item); }
+      catch(err){ console.warn('EduSpark: skipped one invalid search result',err); return ''; }
+    }).join('');
     let html='';
-    if(cRes.length) html += safeMap(cRes,cHTML);
-    if(pRes.length) html += `<div class="sec-t" style="margin-top:${cRes.length?'16px':'0'};"><span>📜</span> PYQ</div>` + safeMap(pRes,p=>pyqSearchCardHTML(p,subData));
-    if(qRes.length) html += `<div class="sec-t" style="margin-top:16px;"><span>🧩</span> Quiz</div>` + safeMap(qRes,quizSearchCardHTML);
+    if(cRes.length) html+=safeMap(cRes,cHTML);
+    if(pRes.length) html+=`<div class="sec-t" style="margin-top:${cRes.length?'16px':'0'};"><span>📜</span> PYQ</div>`+safeMap(pRes,p=>pyqSearchCardHTML(p,subData));
+    if(qRes.length) html+=`<div class="sec-t" style="margin-top:16px;"><span>🧩</span> Quiz</div>`+safeMap(qRes,quizSearchCardHTML);
     result.innerHTML=html || `<div class="empty"><div class="ei">🔍</div><p>"${escHTML(raw)}" के लिए कुछ नहीं मिला।</p></div>`;
   } catch(err) {
     console.error('EduSpark search error:',err);
-    const result=document.getElementById('searchRes');
-    if(result) result.innerHTML='<div class="empty"><div class="ei">🔍</div><p>Search में दिक्कत आई। कृपया दोबारा कोशिश करें।</p></div>';
+    result.innerHTML='<div class="empty"><div class="ei">🔍</div><p>Search में दिक्कत आई। कृपया दोबारा कोशिश करें।</p></div>';
   }
 }
 function pyqSearchCardHTML(p, subData){
