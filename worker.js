@@ -30,11 +30,11 @@ const busyUids = new Set(); // unknown key par JWKS dobara kheenchne ke beech ka
 function normalizeAIAnswer(value) {
   let s = String(value == null ? '' : value).trim();
   // Defense in depth: AI responses must never expose URLs or clickable hyperlinks.
-  s = s.replace(/<a\\b[^>]*>([\\s\\S]*?)<\\/a>/gi, '$1')
-       .replace(/\\[([^\\]]+)\\]\\((?:https?:\\/\\/|www\\.)[^)]+\\)/gi, '$1')
-       .replace(/(?:https?:\\/\\/|www\\.)[^\\s<>]+/gi, '')
-       .replace(/\\b(?:[a-z0-9-]+\\.)+(?:com|in|org|net|edu|gov|io|co)(?:\\/[^\\s]*)?/gi, '')
-       .replace(/[ \\t]{2,}/g, ' ').trim();
+  s = s.replace(/<a\b[^>]*>([\s\S]*?)<\/a>/gi, '$1')
+       .replace(/\[([^\]]+)\]\((?:https?:\/\/|www\.)[^)]+\)/gi, '$1')
+       .replace(/(?:https?:\/\/|www\.)[^\s<>]+/gi, '')
+       .replace(/\b(?:[a-z0-9-]+\.)+(?:com|in|org|net|edu|gov|io|co)(?:\/[^\s]*)?/gi, '')
+       .replace(/[ \t]{2,}/g, ' ').trim();
   // Remove the model's selected-subject disclaimer paragraph, but keep the actual answer.
   s = s.split(/\n\s*\n/).filter(part =>
     !(/आपने जो प्रश्न पूछा|selected subject|wrong subject/i.test(part) &&
