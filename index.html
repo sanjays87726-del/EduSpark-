@@ -3273,7 +3273,7 @@ async function doSearch(runId){
     // Pehle lightweight loading state; expensive DOM render scan complete hone par hoga.
     result.innerHTML='<div class="empty"><div class="ei">🔎</div><p>खोज रहे हैं...</p></div>';
 
-    const words=raw.split(/\\s+/).filter(Boolean);
+    const words=raw.split(/\s+/).filter(Boolean);
     const asText=v=>v==null?'':(typeof v==='string'||typeof v==='number'?String(v):'');
     const matches=values=>{
       const hay=values.map(asText).join(' ').toLocaleLowerCase();
