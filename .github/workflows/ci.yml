@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0              # CACHE_NAME check ko base branch ka history chahiye
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22.12.0'
       - name: Repo checks (syntax, links, version, rules email, CACHE_NAME)
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -37,6 +37,7 @@ jobs:
         run: npm test
       - name: Quiz app SQL security and application tests
         run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --prefix quiz-app
           npm ci --prefix quiz-app
           npm test --prefix quiz-app
 
