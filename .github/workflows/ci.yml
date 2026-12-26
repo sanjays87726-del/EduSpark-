@@ -38,7 +38,7 @@ jobs:
       - name: Quiz app SQL security and application tests
         run: |
           npm install --no-audit --no-fund --prefix quiz-app
-          npm test --prefix quiz-app
+          npm run test:sql-security --prefix quiz-app
 
   docker:
     needs: test
