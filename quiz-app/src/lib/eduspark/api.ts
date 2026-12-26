@@ -937,6 +937,7 @@ export const getDashboard = createServerFn({ method: "GET" })
       const dailyRows = await sql.query<QuizRow>(
         `select q.*, (select count(*)::int from quiz_questions qq where qq.quiz_id = q.id) as question_count
          from quizzes q where q.is_daily = true and q.status = 'published' limit 1`,
+        [],
       );
       let daily: DashboardData["daily"] = null;
       if (dailyRows[0]) {
