@@ -33,8 +33,12 @@ jobs:
           else
             node tools/check-repo.js
           fi
-      - name: Tests
+      - name: Root tests
         run: npm test
+      - name: Quiz app SQL security and application tests
+        run: |
+          npm ci --prefix quiz-app
+          npm test --prefix quiz-app
 
   docker:
     needs: test
