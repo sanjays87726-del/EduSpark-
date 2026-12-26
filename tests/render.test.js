@@ -6,6 +6,16 @@ function grab(name) {            // function declaration ko source se nikalo (br
   let d = 0, j = html.indexOf('{', i);
   for (let k = j; k < html.length; k++) { if (html[k] === '{') d++; if (html[k] === '}') { d--; if (d === 0) return html.slice(i, k + 1); } }
 }
+// Search typing must stay responsive with large Firestore collections.
+const searchStart = html.indexOf('function queueSearch(){');
+const searchEnd = html.indexOf('function pyqSearchCardHTML', searchStart);
+assert.ok(searchStart >= 0 && searchEnd > searchStart, 'search functions exist');
+const searchCode = html.slice(searchStart, searchEnd);
+assert.ok(searchCode.includes('window.__eduSearchRun'), 'new query cancels stale work');
+assert.ok(searchCode.includes('async function doSearch'), 'search scan is asynchronous');
+assert.ok(searchCode.includes('offset+=200'), 'search scans in bounded batches');
+assert.ok(searchCode.includes('await yieldToUI()'), 'search yields to browser between batches');
+assert.ok(searchCode.includes('if(!isCurrent()) return'), 'stale scans stop before rendering');
 const escHTML = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const code = ['cHTML', 'pyqSearchCardHTML'].map(grab).join('\n') + '\nreturn {cHTML, pyqSearchCardHTML};';
 const { cHTML, pyqSearchCardHTML } = new Function('ES', 'escHTML', code)(globalThis.ES, escHTML);
