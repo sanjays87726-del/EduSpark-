@@ -30,7 +30,7 @@ test("EduSpark SQL API rejects unsafe and dynamically-built SQL", async () => {
           if (!params || !ts.isArrayLiteralExpression(params)) {
             problems.push(`sql.query must pass an explicit parameter array at offset ${node.getStart(ast)}`);
           } else if (statement && (ts.isStringLiteral(statement) || ts.isNoSubstitutionTemplateLiteral(statement))) {
-            const placeholders = [...statement.text.matchAll(/\\$(\\d+)/g)].map((m) => Number(m[1]));
+            const placeholders = [...statement.text.matchAll(/\$(\d+)/g)].map((m) => Number(m[1]));
             const max = placeholders.length ? Math.max(...placeholders) : 0;
             if (max !== params.elements.length) {
               problems.push(`SQL placeholder count (${max}) does not match bound values (${params.elements.length}) at offset ${node.getStart(ast)}`);
@@ -48,8 +48,8 @@ test("EduSpark SQL API rejects unsafe and dynamically-built SQL", async () => {
 
 test("database adapter always sends values separately from SQL text", async () => {
   const source = await readFile(dbUrl, "utf8");
-  assert.match(source, /pool\\.query\\(text, params\\)/, "Neon must use node-postgres parameter binding");
-  assert.match(source, /pg\\.query<T>\\(text, params\\)/, "PGlite must use parameter binding");
-  assert.match(source, /text \\+= `\\$\\$\\{i \\+ 1\\}\\$\\{strings\\[i \\+ 1\\]\\}`/, "tagged SQL values must become positional parameters");
-  assert.match(source, /params: unknown\\[\\]/, "raw query API must require an explicit parameter array");
+  assert.ok(source.includes("pool.query(text, params)"), "Neon must use node-postgres parameter binding");
+  assert.ok(source.includes("pg.query<T>(text, params)"), "PGlite must use parameter binding");
+  assert.ok(source.includes("text += `${i + 1}${strings[i + 1]}`"), "tagged SQL values must become positional parameters");
+  assert.ok(source.includes("params: unknown[]"), "raw query API must require an explicit parameter array");
 });
