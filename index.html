@@ -3269,7 +3269,7 @@ function doSearch(){
     ss.style.display='block';
     if(browse) browse.style.display='none';
 
-    const words=raw.split(/\\s+/).filter(Boolean);
+    const words=raw.split(/\s+/).filter(Boolean);
     const asText=v => v==null ? '' : (typeof v==='string' || typeof v==='number' ? String(v) : '');
     const matches=values=>{
       const hay=values.map(asText).join(' ').toLocaleLowerCase();
