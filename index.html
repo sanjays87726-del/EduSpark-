@@ -5667,7 +5667,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>
 (()=>{
-const U='University of Rajasthan',S='School & Competitive';
+const U='University of Rajasthan',S='Education';
 const espBase=[...['BSER-10','BSER-12','CBSE-10','CBSE-12','SSC-CGL','SSC-CHSL','BSTC','REET'].map(i=>({id:i,group:S,name:i.replace('-',' ')})),
 {id:'UOR-BSC',group:U,name:'B.Sc',subjects:['Physics','Chemistry','Mathematics','Botany','Zoology','Computer Science','Environmental Studies','General English','General Hindi']},
 {id:'UOR-BCA',group:U,name:'BCA',subjects:['C Programming','Data Structures','DBMS','Operating System','Computer Networks','Java','Python','Web Technology','Software Engineering','Discrete Mathematics']}];
@@ -5682,7 +5682,7 @@ function espApply(cfg,filter){espAll(cfg).forEach(c=>{
   document.querySelectorAll('select option[value="BSER-10"]').forEach(o=>{const s=o.parentNode;if(![...s.options].some(x=>x.value===c.id))s.add(new Option(c.name,c.id))})}})}
 (()=>{const L=localStorage,DAY=864e5,$=i=>document.getElementById(i);let cfg={},st={},mode,nStep=1;
 try{cfg=JSON.parse(L.es_rc||'{}')}catch(e){}
-espApply(cfg,1);
+espApply(cfg,0);
 document.head.insertAdjacentHTML('beforeend',`<style>
 #espW{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at 85% 5%,#263b68 0,transparent 34%),#0F1B35;color:#fff;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}
 #espW[hidden],.espP[hidden]{display:none!important}.espB{max-width:420px;margin:auto;animation:espIn .3s ease}.espB h2{font-size:21px;line-height:1.25;margin:8px 0 12px}.espB p{font-size:12px;line-height:1.5;opacity:.75;margin:5px 0 10px}
@@ -5729,9 +5729,9 @@ const W=document.createElement('div');W.id='espW';W.hidden=true;document.body.ap
 const btn=(t,k,v)=>`<button class="espC" data-${k}="${esc(v)}">${t}</button>`;
 function view(h,back){W.hidden=false;W.innerHTML=`<div class="espB">${back?btn('← पीछे','back',back):''}${h}</div>`}
 function step(n){nStep=n;const all=espAll(cfg);
- if(n==1)view('<h2>आप किसकी तैयारी कर रहे हैं?</h2>'+[...new Set(all.map(c=>c.group))].map(g=>btn(esc(g),'g',g)).join('')+(mode=='switch'?btn('बंद करें','x',1):''));
+ if(n==1){const groups=[...new Set(all.map(c=>c.group))].sort((a,b)=>a===U?-1:b===U?1:0);view('<h2>आप किसकी तैयारी कर रहे हैं?</h2>'+groups.map(g=>btn(esc(g),'g',g)).join('')+(mode=='switch'?btn('बंद करें','x',1):''));}
  if(n==2)view('<h2>अपना course चुनें</h2>'+all.filter(c=>c.group==st.g).map(c=>btn(esc(c.name),'c',c.id)).join(''),1);
- if(n==3){st.s=[];view('<h2>अपने subjects चुनें</h2><p>कुछ न चुनें तो सब दिखेंगे।</p>'+st.c.subjects.map(s=>btn(esc(s),'s',s)).join('')+btn('<b>आगे बढ़ें</b>','next',1),2)}
+
  if(n==4){curBoard=L.es_board=st.c.id;L['es_subj_'+curBoard]=JSON.stringify(st.s||[]);espApply(cfg,1);
   if(mode=='switch'||auth.currentUser)return done();
   view('<h2>आखिरी कदम</h2><div id="espG"></div>'+(cfg.guestOn!==false?'<input class="espC" id="espN" placeholder="आपका नाम">'+btn('Guest की तरह शुरू करें','guest',1):'<p>आगे बढ़ने के लिए Sign In ज़रूरी है।</p>'),2);
@@ -5739,7 +5739,7 @@ function step(n){nStep=n;const all=espAll(cfg);
 function done(name){const p=JSON.parse(L.es_student||'null')||{name:name||'Student',photo:null,date:new Date().toISOString()};p.board=st.c.id;L.es_student=JSON.stringify(p);W.hidden=true;selBoard(st.c.id);updateTopbarAvatar()}
 function open(m){if(!W.hidden)return;mode=m;st={};step(1)}
 W.onclick=e=>{const b=e.target.closest('button.espC');if(!b)return;const d=b.dataset;
- if(d.g){st.g=d.g;step(2)}else if(d.c){st.c=espAll(cfg).find(c=>c.id==d.c);st.s=[];step(st.c.subjects?3:4)}
+ if(d.g){st.g=d.g;step(2)}else if(d.c){st.c=espAll(cfg).find(c=>c.id==d.c);st.s=st.c&&st.c.subjects?[...st.c.subjects]:[];step(4)}
  else if(d.s){b.classList.toggle('on');st.s=[...W.querySelectorAll('.on')].map(x=>x.dataset.s)}
  else if(d.next)step(4);else if(d.back)step(+d.back);else if(d.x)W.hidden=true;
  else if(d.guest){if(needConsent())return shakeConsent('esp');L.es_guest_since=L.es_guest_since||Date.now();done($('espN').value.trim()||'Guest');requestNotificationPermission()}};
