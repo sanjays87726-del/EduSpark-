@@ -50,6 +50,6 @@ test("database adapter always sends values separately from SQL text", async () =
   const source = await readFile(dbUrl, "utf8");
   assert.ok(source.includes("pool.query(text, params)"), "Neon must use node-postgres parameter binding");
   assert.ok(source.includes("pg.query<T>(text, params)"), "PGlite must use parameter binding");
-  assert.ok(source.includes("text += `${i + 1}${strings[i + 1]}`"), "tagged SQL values must become positional parameters");
+  assert.ok(source.includes("text += `$${i + 1}${strings[i + 1]}`"), "tagged SQL values must become positional parameters");
   assert.ok(source.includes("params: unknown[]"), "raw query API must require an explicit parameter array");
 });
