@@ -228,17 +228,18 @@ function PracticeBody() {
   const navigate = useNavigate();
   const taxonomy = useQuery({ queryKey: ["taxonomy"], queryFn: () => getTaxonomy() });
   const [catalog, setCatalog] = useState("");
+  const [subject, setSubject] = useState("");
   const [chapter, setChapter] = useState("");
   const [topic, setTopic] = useState("");
   const [difficulty, setDifficulty] = useState("");
   const [busy, setBusy] = useState(false);
   const chapters = useMemo(
-    () => (taxonomy.data?.chapters ?? []).filter((item) => !catalog || !item.catalogId || item.catalogId === catalog),
-    [taxonomy.data, catalog],
+    () => (taxonomy.data?.chapters ?? []).filter((item) => (!subject || item.subjectId === subject) && (!catalog || !item.catalogId || item.catalogId === catalog)),
+    [taxonomy.data, subject, catalog],
   );
   const topics = useMemo(
-    () => (taxonomy.data?.topics ?? []).filter((item) => !chapter || item.chapterId === chapter),
-    [taxonomy.data, chapter],
+    () => (taxonomy.data?.topics ?? []).filter((item) => (!subject || item.subjectId === subject) && (!chapter || item.chapterId === chapter)),
+    [taxonomy.data, subject, chapter],
   );
 
   async function go(mode: "practice" | "revision") {
@@ -248,6 +249,7 @@ function PracticeBody() {
         data: {
           mode,
           catalogId: catalog || undefined,
+          subjectId: subject || undefined,
           chapterId: chapter || undefined,
           topicId: topic || undefined,
           difficulty: difficulty === "easy" || difficulty === "medium" || difficulty === "hard" ? difficulty : undefined,
@@ -271,7 +273,10 @@ function PracticeBody() {
         <option value="">{bi("सभी श्रेणियाँ", "All categories")}</option>
         {taxonomy.data.catalogs.map((item) => <option key={item.id} value={item.id}>{tx(lang, item.nameHi, item.nameEn)}</option>)}
       </select>
-      <p className="text-xs text-muted">{bi("चुने गए कोर्स के सभी विषय अपने-आप शामिल होंगे।", "All subjects for the selected course are included automatically.")}</p>
+      <select className={inputClass} value={subject} onChange={(e) => { setSubject(e.target.value); setChapter(""); setTopic(""); }} aria-label={bi("विषय", "Subject")}>
+        <option value="">{bi("सभी विषय", "All subjects")}</option>
+        {taxonomy.data.subjects.map((item) => <option key={item.id} value={item.id}>{tx(lang, item.nameHi, item.nameEn)}</option>)}
+      </select>
       <select className={inputClass} value={chapter} onChange={(e) => { setChapter(e.target.value); setTopic(""); }} aria-label={bi("अध्याय", "Chapter")}>
         <option value="">{bi("सभी अध्याय", "All chapters")}</option>
         {chapters.map((item) => <option key={item.id} value={item.id}>{tx(lang, item.nameHi, item.nameEn)}</option>)}
