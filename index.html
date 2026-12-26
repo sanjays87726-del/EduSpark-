@@ -5668,7 +5668,7 @@ if('serviceWorker' in navigator){
 <script>
 (()=>{
 const U='University of Rajasthan',S='Education';
-const espBase=[...['BSER-10','BSER-12','CBSE-10','CBSE-12','SSC-CGL','SSC-CHSL','BSTC','REET'].map(i=>({id:i,group:S,name:i.replace('-',' ')})),
+const espBase=[...['BSER-10','BSER-12','CBSE-10','CBSE-12','SSC-CGL','SSC-CHSL','BSTC','REET'].map(i=>({id:i,group:S,name:({'BSER-10':'BSER Class 10','BSER-12':'BSER Class 12','CBSE-10':'CBSE Class 10','CBSE-12':'CBSE Class 12','SSC-CGL':'SSC CGL','SSC-CHSL':'SSC CHSL','BSTC':'BSTC / D.El.Ed','REET':'REET'})[i]})),
 {id:'UOR-BSC',group:U,name:'B.Sc',subjects:['Physics','Chemistry','Mathematics','Botany','Zoology','Computer Science','Environmental Studies','General English','General Hindi']},
 {id:'UOR-BCA',group:U,name:'BCA',subjects:['C Programming','Data Structures','DBMS','Operating System','Computer Networks','Java','Python','Web Technology','Software Engineering','Discrete Mathematics']}];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -5737,7 +5737,7 @@ function step(n){nStep=n;const all=espAll(cfg);
   view('<h2>आखिरी कदम</h2><div id="espG"></div>'+(cfg.guestOn!==false?'<input class="espC" id="espN" placeholder="आपका नाम">'+btn('Guest की तरह शुरू करें','guest',1):'<p>आगे बढ़ने के लिए Sign In ज़रूरी है।</p>'),2);
   mountGoogleLogin($('espG'),'esp',true)}}
 function done(name){const p=JSON.parse(L.es_student||'null')||{name:name||'Student',photo:null,date:new Date().toISOString()};p.board=st.c.id;L.es_student=JSON.stringify(p);W.hidden=true;selBoard(st.c.id);updateTopbarAvatar()}
-function open(m){if(!W.hidden)return;mode=m;st={};step(1)}
+function open(m){if(!W.hidden)return;mode=m;st={g:U};step(2)}
 W.onclick=e=>{const b=e.target.closest('button.espC');if(!b)return;const d=b.dataset;
  if(d.g){st.g=d.g;step(2)}else if(d.c){st.c=espAll(cfg).find(c=>c.id==d.c);st.s=st.c&&st.c.subjects?[...st.c.subjects]:[];step(4)}
  else if(d.s){b.classList.toggle('on');st.s=[...W.querySelectorAll('.on')].map(x=>x.dataset.s)}
