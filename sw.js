@@ -16,7 +16,7 @@ const CDN_HOSTS = ["www.gstatic.com", "fonts.gstatic.com", "fonts.googleapis.com
 
 // Admin portal kabhi cache se nahi: stale-while-revalidate se purana ops-portal JS naye Worker/rules ke saath
 // mismatch karke "Session verify nahi hua / expired" dikhata tha. Ye pages hamesha network se (no-cache revalidate).
-const NO_CACHE_PATH = /^\/(ops-portal[^/]*|admin[^/]*)\.html$/;
+const NO_CACHE_PATH = /^\/(ops-portal[^/]*|admin[^/]*|about)\.html$/;
 
 const API_HOSTS = [
   "firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com",
