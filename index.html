@@ -5780,41 +5780,5 @@ const renderChatText=(el,value)=>{el.replaceChildren();const inline=(parent,line
 })();
 })();
 </script>
-<style id="es-redesign">
-#espW{background:#07062b!important}
-.espB h2{padding:22px 18px;border-radius:18px;background:linear-gradient(120deg,#2414a8,#6a1fd0);border:1px solid #7b5cff}
-.espB .espC{display:flex;align-items:center;gap:14px;border-radius:14px;background:#100f45;border-color:#2d2a80}
-.espB .espC.on{background:#27178a;border-color:#8b6bff;color:#fff}
-.espC[data-ic]::before{content:attr(data-ic);width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;background:#1d1a66;color:#4fc3ff;font-weight:700}
-.espC[data-ic]::after{content:"›";margin-left:auto;color:#aeb0e6;font-size:22px}
-.espC.on[data-ic]::after{content:"✓";color:#fff}
-#uorCard{display:none}
-body.es-uor,body.es-uor #app,body.es-uor #pageHome{background:#07062b!important;color:#fff}
-body.es-uor .topbar,body.es-uor .bnav{background:#0b0a38!important;border-color:#2d2a80!important}
-body.es-uor #pageHome .hero{background:linear-gradient(120deg,#2414a8,#6a1fd0)!important;border:1px solid #7b5cff;border-radius:18px;margin:12px}
-body.es-uor #pageHome :is(.stat-card,.search-box){background:#100f45!important;border:1px solid #2d2a80!important}
-body.es-uor #pageHome :is(.stat-val,.stat-label,.sec-t,input){color:#fff!important}
-body.es-uor #uorCard{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;width:calc(100% - 24px);min-height:150px;margin:12px;padding:16px;border-radius:18px;border:1px solid #7b5cff;color:#fff;text-align:left;font-family:inherit;cursor:pointer;
-background:linear-gradient(90deg,#1b1068 30%,#1b106855 75%,transparent),url(uor.jpg) center/cover,url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20400%20180%27%20preserveAspectRatio%3D%27xMaxYMax%20slice%27%3E%3Crect%20width%3D%27400%27%20height%3D%27180%27%20fill%3D%27%2324146e%27/%3E%3Ccircle%20cx%3D%27340%27%20cy%3D%2735%27%20r%3D%2718%27%20fill%3D%27%23ffd27a%27/%3E%3Cg%20fill%3D%27%23c9785a%27%3E%3Cpath%20d%3D%27M150%20180V95h250v85z%27/%3E%3Cpath%20d%3D%27M235%2095V65h80v30z%27/%3E%3Cpath%20d%3D%27M245%2065q30-45%2060%200zM160%2095q18-28%2036%200zM350%2095q18-28%2036%200z%27/%3E%3C/g%3E%3Cg%20fill%3D%27%234a1f45%27%3E%3Cpath%20d%3D%27M165%20165v-30q10-18%2020%200v30z%27/%3E%3Cpath%20d%3D%27M197%20165v-30q10-18%2020%200v30z%27/%3E%3Cpath%20d%3D%27M229%20165v-30q10-18%2020%200v30z%27/%3E%3Cpath%20d%3D%27M261%20165v-30q10-18%2020%200v30z%27/%3E%3Cpath%20d%3D%27M293%20165v-30q10-18%2020%200v30z%27/%3E%3Cpath%20d%3D%27M325%20165v-30q10-18%2020%200v30z%27/%3E%3Cpath%20d%3D%27M357%20165v-30q10-18%2020%200v30z%27/%3E%3Cpath%20d%3D%27M389%20165v-30q10-18%2020%200v30z%27/%3E%3C/g%3E%3C/svg%3E") right bottom/cover}
-#uorCard b{font-size:18px;max-width:65%}#uorCard span{font-size:12px;margin-top:6px;max-width:60%}
-</style>
-<script>
-(()=>{
-const icons={'School & Competitive':'📚','University of Rajasthan':'🏛️','B.Sc':'🧪','BCA':'💻','Physics':'⚛️','Chemistry':'⚗️','Mathematics':'√x','Botany':'🌿','Zoology':'🐾','Computer Science':'</>','Environmental Studies':'🌍','General English':'A','General Hindi':'अ','C Programming':'C','Data Structures':'🌳','DBMS':'🗄️','Operating System':'⚙️','Computer Networks':'🌐','Java':'☕','Python':'🐍','Web Technology':'</>','Software Engineering':'🛠️','Discrete Mathematics':'∑'};
-const home=document.getElementById('pageHome');
-const card=document.createElement('button');
-card.id='uorCard';card.type='button';
-card.innerHTML='<b>University of Rajasthan</b><span>Explore courses, subjects and PYQs ›</span>';
-card.onclick=()=>openCategorySel();
-if(home)home.prepend(card);
-function apply(){
-  document.querySelectorAll('#espW .espC').forEach(b=>{const i=icons[b.textContent.trim()];if(i&&b.dataset.ic!==i)b.dataset.ic=i});
-  let id='';try{id=String(curBoard||'')}catch(e){}
-  document.body.classList.toggle('es-uor',!!id&&!/^(BSER|CBSE|SSC|BSTC|REET)/i.test(id));
-}
-new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});
-setInterval(apply,800);apply();
-})();
-</script>
 </body>
 </html>
