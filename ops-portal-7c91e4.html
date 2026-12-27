@@ -327,6 +327,8 @@ button,input,select,textarea{max-width:100%}
         <option value="SSC-CGL">SSC CGL</option>
         <option value="BSTC">BSTC / D.El.Ed</option>
         <option value="REET">REET</option>
+        <option value="UOR-BSC">UoR B.Sc</option>
+        <option value="UOR-BCA">UoR BCA</option>
       </select>
       <label>Subject</label><select id="aSubj"></select>
       <label>Additional courses (optional — same file multiple courses में दिखेगी)</label>
@@ -392,6 +394,8 @@ button,input,select,textarea{max-width:100%}
         <option value="SSC-CGL">SSC CGL</option>
         <option value="BSTC">BSTC / D.El.Ed</option>
         <option value="REET">REET</option>
+        <option value="UOR-BSC">UoR B.Sc</option>
+        <option value="UOR-BCA">UoR BCA</option>
       </select>
       <label>Subject</label><select id="qSubj"></select>
       <label>Additional courses (optional — quiz multiple courses में दिखेगी)</label>
@@ -905,6 +909,34 @@ const SUBJECTS = {
     {id:"math",name:"Mathematics",icon:"📐"},
     {id:"science",name:"Science",icon:"🔬"}
   ]
+},
+
+  "UOR-BSC":[
+    {id:"physics",name:"Physics",icon:"⚡"},
+    {id:"chemistry",name:"Chemistry",icon:"🧪"},
+    {id:"mathematics",name:"Mathematics",icon:"📐"},
+    {id:"botany",name:"Botany",icon:"🌿"},
+    {id:"zoology",name:"Zoology",icon:"🧬"},
+    {id:"computer-science",name:"Computer Science",icon:"💻"},
+    {id:"environmental-studies",name:"Environmental Studies",icon:"🌱"},
+    {id:"general-english",name:"General English",icon:"📗"},
+    {id:"general-hindi",name:"General Hindi",icon:"🇮🇳"},
+    {id:"geography",name:"Geography",icon:"🌍"},
+    {id:"geology",name:"Geology",icon:"🪨"},
+    {id:"statistics",name:"Statistics",icon:"📊"}
+  ],
+  "UOR-BCA":[
+    {id:"c-programming",name:"C Programming",icon:"💻"},
+    {id:"data-structures",name:"Data Structures",icon:"🧩"},
+    {id:"dbms",name:"DBMS",icon:"🗄️"},
+    {id:"operating-system",name:"Operating System",icon:"⚙️"},
+    {id:"computer-networks",name:"Computer Networks",icon:"🌐"},
+    {id:"java",name:"Java",icon:"☕"},
+    {id:"python",name:"Python",icon:"🐍"},
+    {id:"web-technology",name:"Web Technology",icon:"🌍"},
+    {id:"software-engineering",name:"Software Engineering",icon:"🛠️"},
+    {id:"discrete-mathematics",name:"Discrete Mathematics",icon:"📐"}
+  ]
 };
 
 function showToast(msg){
@@ -1164,39 +1196,9 @@ function toggleContentTypeUI(){
   document.getElementById('aQuizWrap').style.display = isQuiz ? 'block':'none';
   document.getElementById('aLinkWrap').style.display = isQuiz ? 'none':'block';
 }
-// PYQ tab ka Subject dropdown — normal subjects + ek "All Subjects" option
-// (jaise combined/sample paper jo ek se zyada subject cover kare)
-// Subject options ka single source: same SUBJECTS IDs as the app, plus University course subjects.
-const UNIVERSITY_PYQ_SUBJECTS = {
-  'UOR-BSC': [
-    {id:'physics',name:'Physics',icon:'⚡'},
-    {id:'chemistry',name:'Chemistry',icon:'🧪'},
-    {id:'mathematics',name:'Mathematics',icon:'📐'},
-    {id:'botany',name:'Botany',icon:'🌿'},
-    {id:'zoology',name:'Zoology',icon:'🧬'},
-    {id:'computer-science',name:'Computer Science',icon:'💻'},
-    {id:'environmental-studies',name:'Environmental Studies',icon:'🌱'},
-    {id:'general-english',name:'General English',icon:'📗'},
-    {id:'general-hindi',name:'General Hindi',icon:'🇮🇳'},
-    {id:'geography',name:'Geography',icon:'🌍'},
-    {id:'geology',name:'Geology',icon:'🪨'},
-    {id:'statistics',name:'Statistics',icon:'📊'}
-  ],
-  'UOR-BCA': [
-    {id:'c-programming',name:'C Programming',icon:'💻'},
-    {id:'data-structures',name:'Data Structures',icon:'🧩'},
-    {id:'dbms',name:'DBMS',icon:'🗄️'},
-    {id:'operating-system',name:'Operating System',icon:'⚙️'},
-    {id:'computer-networks',name:'Computer Networks',icon:'🌐'},
-    {id:'java',name:'Java',icon:'☕'},
-    {id:'python',name:'Python',icon:'🐍'},
-    {id:'web-technology',name:'Web Technology',icon:'🌍'},
-    {id:'software-engineering',name:'Software Engineering',icon:'🛠️'},
-    {id:'discrete-mathematics',name:'Discrete Mathematics',icon:'📐'}
-  ]
-};
+// PYQ, PDF/Notes/DPP aur Quiz sab ek hi SUBJECTS catalogue use karte hain.
 function getPYQSubjectOptions(board){
-  return SUBJECTS[board] || UNIVERSITY_PYQ_SUBJECTS[board] || [];
+  return SUBJECTS[board] || [];
 }
 function updatePYQSubj(){
   const board = document.getElementById('pyqBoardAdmin') ? document.getElementById('pyqBoardAdmin').value : 'BSER-10';
@@ -1211,8 +1213,6 @@ function updatePYQSubj(){
 // pehle wale Board Exam/Pre-Board/Sample Paper/Model Paper hi rahenge
 const COMPETITION_BOARDS_ADMIN = ['SSC-CHSL','SSC-CGL','BSTC','REET'];
 const UNIVERSITY_BOARDS_ADMIN = ['UOR-BSC','UOR-BCA'];
-SUBJECTS['UOR-BSC'] = UNIVERSITY_PYQ_SUBJECTS['UOR-BSC'].slice();
-SUBJECTS['UOR-BCA'] = UNIVERSITY_PYQ_SUBJECTS['UOR-BCA'].slice();
 function updatePYQExamType(){
   const board = document.getElementById('pyqBoardAdmin') ?
     document.getElementById('pyqBoardAdmin').value : 'BSER-10';
