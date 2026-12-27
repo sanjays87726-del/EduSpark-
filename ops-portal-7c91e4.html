@@ -727,7 +727,7 @@ button,input,select,textarea{max-width:100%}
 
   <div id="aTab_staff" style="display:none;"><div class="af">
     <div class="h2">🛡️ Staff, Teachers & Roles</div>
-    <div class="hint">Staff अपने Google account से login करता है (email यहाँ जुड़ा होना चाहिए) और उसे <b>Staff panel password</b> (Worker secret <code>PASS_STAFF</code>) पता होना चाहिए। हर role के अधिकार नीचे table में हैं और Firebase rules से भी लागू होते हैं।</div>
+    <div class="hint">Staff अपने Google account से login करता है (email यहाँ जुड़ा होना चाहिए) और उसे <b>Staff master password</b> (Worker secret <code>PASS_STAFF</code>) पता होना चाहिए। इसी से panel और उसके role वाले सभी sections खुलते हैं। हर role के अधिकार नीचे table में हैं और Firebase rules से भी लागू होते हैं।</div>
     <label>Staff का Gmail</label><input id="sfEmail" type="email" placeholder="teacher@gmail.com" autocomplete="off">
     <label>Role</label><select id="sfRole"><option value="editor">✏️ Editor</option><option value="teacher">👩‍🏫 Teacher</option><option value="notifier">🔔 Notifier</option></select>
     <label>नाम / नोट (वैकल्पिक)</label><input id="sfName" maxlength="60" placeholder="जैसे: Ramesh Sir – Maths">
@@ -1875,6 +1875,8 @@ function canAccess(role, tab){
   if(role === 'super') return true;
   return m.roles === '*' || (Array.isArray(m.roles) && m.roles.indexOf(role) !== -1);
 }
+// Is role ke apne password-wale sections (staff master password inhi ko kholta hai)
+function roleHasSec(role, sec){ return Object.keys(TABS).some(function(k){ return TABS[k].sec === sec && canAccess(role, k); }); }
 function parseTarget(target){ const p = String(target || 'dash').split(':'); return { tab: p[0], arg: p.slice(1).join(':') }; }
 function secOf(target){ const p = parseTarget(target); if(p.tab === 'soon') return (SOON[p.arg] && SOON[p.arg].sec) || null; return TABS[p.tab] ? TABS[p.tab].sec : null; }
 function itemVisible(role, target){
@@ -2030,7 +2032,7 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
       console.warn('EduSpark admin session verification network error', e);
       return;
     }
-    MASTER_UNLOCKED = ROLE === 'super' && GATE_SCOPE === 'master';
+    MASTER_UNLOCKED = ROLE === 'super' ? GATE_SCOPE === 'master' : true;   // staff ne gate par PASS_STAFF hi diya hai (upar verify ho chuka)
     $('gateLoading').style.display = 'none'; $('gate').style.display = 'none'; $('adminApp').style.display = 'block';
     $('tbEmail').textContent = user.email; $('tbRole').textContent = ROLES[ROLE];
     installAuditLog(); startIdleWatch();
@@ -2083,15 +2085,16 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
   }
 
   // ───────────── Section password locks ─────────────
-  function lockStateNow(sec){ if(ROLE === 'super' && MASTER_UNLOCKED) return 'unlocked'; return secLockState(SEC_STATUS, SEC_TOK, sec, Date.now()); }
+  function masterOpens(sec){ return MASTER_UNLOCKED && (ROLE === 'super' || roleHasSec(ROLE, sec)); }
+  function lockStateNow(sec){ if(masterOpens(sec)) return 'unlocked'; return secLockState(SEC_STATUS, SEC_TOK, sec, Date.now()); }
   function saveSec(){ try{ sessionStorage.setItem('adm_sec', JSON.stringify(SEC_TOK)); }catch(e){} }
   function lockAll(why){
-    if(!Object.keys(SEC_TOK).length && !(ROLE === 'super' && MASTER_UNLOCKED)) return false;
+    if(!Object.keys(SEC_TOK).length && !MASTER_UNLOCKED) return false;
     MASTER_UNLOCKED = false; SEC_TOK = {}; VERIFIED = {}; saveSec(); logAct('lock', 'system', '', why || 'manual');
     if(navBuilt) buildNav(); return true;
   }
   async function verifySec(sec){
-    if(ROLE === 'super' && MASTER_UNLOCKED) return true;
+    if(masterOpens(sec)) return true;
     // Status fetch fail ho sakta hai; signed section token ko /admin-verify se phir bhi check karo.
     if(VERIFIED[sec] && Date.now() - VERIFIED[sec] < 120000) return true;
     try{
@@ -2105,7 +2108,7 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
     return new Promise(function(resolve){
       let done = false;
       const finish = function(ok){ if(done) return; done = true; closeModal(); resolve(ok); };
-      openModal('<h3>🔒 ' + esc(SEC_NAMES[sec] || sec) + '</h3><p>इस section का password डालें। (सभी sections के लिए SUPER_ADMIN_PASS या सिर्फ़ इसी section का PASS_<SECTION> डालें।)'
+      openModal('<h3>🔒 ' + esc(SEC_NAMES[sec] || sec) + '</h3><p>इस section का password डालें। ' + (ROLE === 'super' ? '(सभी sections के लिए SUPER_ADMIN_PASS या सिर्फ़ इसी section का PASS_&lt;SECTION&gt; डालें।)' : '(अपना Staff master password, या इसी section का password डालें।)') + ''
         + (SEC_STATUS === null ? '<br><b>⚠️ Worker से status नहीं मिला — अभी SUPER_ADMIN_PASS से unlock होगा।</b>' : '') + '</p>'
         + '<input type="password" id="secPw" autocomplete="off" placeholder="Password"><div class="err" id="secErr"></div>'
         + '<div class="mrow"><button class="mini" id="secCancel">रद्द करें</button><button class="mini pri" id="secGo">🔓 Unlock</button></div>', function(){ finish(false); });
@@ -2113,11 +2116,11 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
       const submit = async function(){
         if(!pw.value) return; go2.disabled = true; err.textContent = '';
         try{
-          const r = await fetch(IK_WORKER + '/admin-gate', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password: pw.value, section: sec }) });
+          const r = await fetch(IK_WORKER + '/admin-gate', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password: pw.value, section: sec, staff: ROLE !== 'super' }) });
           const j = await r.json().catch(function(){ return {}; });
           if(j.open){ if(SEC_STATUS) SEC_STATUS[sec] = false; finish(true); return; }
           if(!r.ok || !j.gate) throw new Error(j.error || 'Password गलत है');
-          SEC_TOK[sec] = j.gate; VERIFIED[sec] = Date.now(); saveSec(); logAct('unlock', sec, '', ''); buildNav(); finish(true);
+          SEC_TOK[sec] = j.gate; VERIFIED[sec] = Date.now(); if(j.staffMaster && ROLE !== 'super') MASTER_UNLOCKED = true; saveSec(); logAct('unlock', sec, '', ''); buildNav(); finish(true);
         }catch(e){ err.textContent = '❌ ' + e.message; pw.value = ''; go2.disabled = false; pw.focus(); }
       };
       go2.onclick = submit; $('secCancel').onclick = function(){ finish(false); };

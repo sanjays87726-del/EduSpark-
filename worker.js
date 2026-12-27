@@ -150,6 +150,8 @@ export default {
 // ADMIN_PASS -> panel only; SUPER_ADMIN_PASS -> all sections; PASS_STAFF -> staff;
 // PASS_<SECTION> -> that section only. Tokens are signed by the credential that issued them.
 const SECTIONS = ['users', 'academic', 'courses', 'questions', 'exams', 'results', 'finance', 'comms', 'media', 'support', 'system', 'reports'];
+// PASS_STAFF = authorised staff ka master password: sirf inhi sections par chalta hai (ops-portal TABS ke staff roles wale).
+const STAFF_SECTIONS = ['academic', 'courses', 'questions', 'exams', 'comms', 'support'];
 const sectionSecret = (env, sec) => SECTIONS.includes(sec) ? env['PASS_' + sec.toUpperCase()] : undefined;
 function sectionStatus(env) { const o = {}; for (const k of SECTIONS) o[k] = !!sectionSecret(env, k); return o; }
 async function hmacHex(secret, msg) {
@@ -164,7 +166,7 @@ async function gateWhy(env, gate, scope = 'master') {
   const [exp, sig] = String(gate || '').split('.');
   if (!sig || !exp || !Number.isFinite(+exp)) return 'format';
   if (!(+exp > Date.now())) return 'expired';
-  const keys = scope === 'master' ? [env.SUPER_ADMIN_PASS] : scope === 'panel' ? [env.ADMIN_PASS] : scope === 'staff' ? [env.PASS_STAFF] : SECTIONS.includes(scope) ? [sectionSecret(env, scope), env.SUPER_ADMIN_PASS] : [];
+  const keys = scope === 'master' ? [env.SUPER_ADMIN_PASS] : scope === 'panel' ? [env.ADMIN_PASS] : scope === 'staff' ? [env.PASS_STAFF] : SECTIONS.includes(scope) ? [sectionSecret(env, scope), env.SUPER_ADMIN_PASS, STAFF_SECTIONS.includes(scope) ? env.PASS_STAFF : undefined] : [];
   if (!keys.some(Boolean)) return 'not_configured';
   for (const key of keys) if (key && (await hmacHex(key, gateMsg(scope, exp))) === sig) return '';
   return 'bad_signature';
@@ -193,10 +195,11 @@ async function adminGate(request, env, reply) {
   const fails = env.RATE ? (parseInt(await env.RATE.get(fk)) || 0) : 0;
   if (fails >= 5) return reply(429, { error: 'बहुत ज़्यादा गलत कोशिशें — कल दोबारा try करें' });
   const pw = body.password;
-  let scope = '', signingSecret = '';
+  let scope = '', signingSecret = '', staffMaster = false;
   if (section) {
     if (await sameSecret(pw, env.SUPER_ADMIN_PASS)) { scope = section; signingSecret = env.SUPER_ADMIN_PASS; }
     else if (await sameSecret(pw, sectionSecret(env, section))) { scope = section; signingSecret = sectionSecret(env, section); }
+    else if (body.staff === true && STAFF_SECTIONS.includes(section) && await sameSecret(pw, env.PASS_STAFF)) { scope = section; signingSecret = env.PASS_STAFF; staffMaster = true; }
   } else {
     // Entry passwords must be unique. If two roles share one value, choosing the
     // first match silently issues a token for the wrong scope (e.g. staff -> panel).
@@ -216,7 +219,7 @@ async function adminGate(request, env, reply) {
     return reply(401, { error: 'गलत password' });
   }
   const exp = Date.now() + 12 * 3600e3;
-  return reply(200, { gate: await signGate(env, scope, exp, signingSecret), scope, exp });
+  return reply(200, { gate: await signGate(env, scope, exp, signingSecret), scope, exp, ...(staffMaster && { staffMaster }) });
 }
 async function adminVerify(request, env, reply) {
   let body;
