@@ -2833,23 +2833,36 @@ function syncBoardListeners(){
   listenContent(); listenQuizzes(); listenPYQ();
 }
 
+function listenBoardCollection(collectionName, legacyQuery, callback){
+  let legacySnap=null, multiSnap=null, stopped=false;
+  const emit=()=>{
+    if(stopped)return;
+    const docs=new Map();
+    [legacySnap,multiSnap].forEach(snap=>(snap&&snap.docs||[]).forEach(d=>docs.set(d.id,d)));
+    const merged=Array.from(docs.values());
+    callback({docs:merged,size:merged.length});
+  };
+  const a=legacyQuery.onSnapshot(s=>{legacySnap=s;emit();},e=>console.warn(collectionName+' legacy listener',e));
+  const b=db.collection(collectionName).where('boards','array-contains',curBoard).onSnapshot(s=>{multiSnap=s;emit();},e=>console.warn(collectionName+' multi-course listener',e));
+  return function(){stopped=true;try{a();}catch(e){}try{b();}catch(e){}};
+}
 function listenContent(){
   _listenBoard = curBoard;
   _unsubContent = _unsub(_unsubContent);
-  _unsubContent = db.collection('content').where('board','==',curBoard).onSnapshot(snap=>{
+  _unsubContent = listenBoardCollection('content',db.collection('content').where('board','==',curBoard),snap=>{
     ES.countReads('content',snap);
     allContent = snap.docs.map(d=>({id:d.id,...d.data()})).filter(_isPublished).sort(_byDateDesc);
     renderHome();
     const activePage=document.querySelector('.page.active');
     if(curSubject) loadSubjectContent(curType);
     else if(activePage?.id==='pageSubject') showAllSubjects();
-  }, ()=>{ renderHome(); });
+  });
 }
 
 function listenQuizzes(){
   _listenBoard = curBoard;
   _unsubQuizzes = _unsub(_unsubQuizzes);
-  _unsubQuizzes = db.collection('quizzes').where('board','==',curBoard).onSnapshot(snap=>{
+  _unsubQuizzes = listenBoardCollection('quizzes',db.collection('quizzes').where('board','==',curBoard),snap=>{
     ES.countReads('quizzes',snap);
     allQuizzes = snap.docs.map(d=>({id:d.id,...d.data()})).filter(_isPublished).sort(_byDateDesc);
     const page=document.getElementById('pageQuiz');
@@ -2857,7 +2870,7 @@ function listenQuizzes(){
     const result=document.getElementById('quizResult');
     // List ko live refresh karo, lekin chal raha test/result kabhi reset mat karo.
     if(page?.classList.contains('active') && (!active || active.style.display==='none') && (!result || result.style.display!=='block')) renderQuizList();
-  }, err=>{ console.warn('Quiz refresh failed',err); });
+  });
 }
 
 let doubtsUnsub = null;
@@ -2883,15 +2896,14 @@ function listenDoubts(){
 function listenPYQ(){
   _listenBoard = curBoard;
   _unsubPYQ = _unsub(_unsubPYQ);
-  // PYQ me board ka case alag ho sakta hai (app lowercase se compare karta hai), isliye 3 variants
+  // Legacy single-board papers + new multi-course papers ko merge karo.
   const q = db.collection('pyq').where('board','in',_boardVariants(curBoard));
-  const apply = snap=>{
+  _unsubPYQ = listenBoardCollection('pyq',q,snap=>{
     ES.countReads('pyq',snap);
     allPYQ = snap.docs.map(d=>({id:d.id,...d.data()})).filter(_isPublished).sort(_byYearDesc);
     refreshPYQUI();
     notifyNewPYQ(allPYQ);
-  };
-  _unsubPYQ = q.onSnapshot(apply, err=>{ q.get().then(apply).catch(()=>{}); });
+  });
 }
 
 // ══════════════════════════════════════════
