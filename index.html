@@ -3125,7 +3125,7 @@ if(document.getElementById('heroGreeting')){
       subText.textContent='CBSE & BSER • Class 10 & 12 • Free Content';
     }
   }
-  const bc=allContent.filter(c=>c.board===curBoard);
+  const bc=allContent.filter(c=>(c.board===curBoard||(Array.isArray(c.boards)&&c.boards.includes(curBoard))));
   document.getElementById('stPdf').textContent=bc.filter(c=>c.type==='pdf').length;
   document.getElementById('stVid').textContent=bc.filter(c=>c.type==='video').length;
   document.getElementById('stQz').textContent=allQuizzes.filter(q=>q.board===curBoard).length;
@@ -3171,8 +3171,8 @@ function showAllSubjects(){
   document.getElementById('typeTabs').innerHTML='';
   document.getElementById('subjContent').innerHTML=(SUBJECTS[curBoard]||[]).map(s=>{
     const cnt = homeTypeFilter
-      ? allContent.filter(c=>c.board===curBoard&&(c.subject===s.id||c.subject==='all')&&c.type===homeTypeFilter).length
-      : allContent.filter(c=>c.board===curBoard&&(c.subject===s.id||c.subject==='all')).length;
+      ? allContent.filter(c=>(c.board===curBoard||(Array.isArray(c.boards)&&c.boards.includes(curBoard)))&&(c.subject===s.id||c.subject==='all')&&c.type===homeTypeFilter).length
+      : allContent.filter(c=>(c.board===curBoard||(Array.isArray(c.boards)&&c.boards.includes(curBoard)))&&(c.subject===s.id||c.subject==='all')).length;
     return `
     <div class="cnt-item" onclick="openSubjHome('${s.id}')">
       <div class="cnt-ic" style="font-size:24px;background:rgba(59,130,246,.1);">${s.icon}</div>
@@ -3194,7 +3194,7 @@ function loadSubjectContent(type){
   document.getElementById('subjBoard').textContent=curBoard.replace('-',' Class ');
   document.getElementById('subjTitle').textContent=sub.icon+' '+sub.name;
 
-  let items=allContent.filter(c=>c.board===curBoard&&(c.subject===curSubject||c.subject==='all'));
+  let items=allContent.filter(c=>(c.board===curBoard||(Array.isArray(c.boards)&&c.boards.includes(curBoard)))&&(c.subject===curSubject||c.subject==='all'));
   if(type!=='all') items=items.filter(c=>c.type===type);
   items.sort((x,y)=>{ const xo=x.sortOrder===null||x.sortOrder===undefined||x.sortOrder===''?NaN:Number(x.sortOrder), yo=y.sortOrder===null||y.sortOrder===undefined||y.sortOrder===''?NaN:Number(y.sortOrder); if(Number.isFinite(xo)&&Number.isFinite(yo)&&xo!==yo) return xo-yo; if(Number.isFinite(xo)!==Number.isFinite(yo)) return Number.isFinite(xo)?-1:1; return String(y.date||'').localeCompare(String(x.date||'')); });
   document.getElementById('subjCount').textContent=items.length+' items';
@@ -5825,5 +5825,5 @@ const renderChatText=(el,value)=>{el.replaceChildren();const inline=(parent,line
 })();
 })();
 </script>
-</body>
+<script id="es-live-subject-catalog">(function(){try{if(typeof db==='undefined'||typeof SUBJECTS==='undefined')return;db.collection('_config').doc('app').onSnapshot(function(snap){var cat=(snap.data()||{}).subjectCatalog||{};Object.keys(cat).forEach(function(b){if(Array.isArray(cat[b]))SUBJECTS[b]=cat[b].map(function(s){return {id:String(s.id),name:String(s.name),icon:s.icon||'📘',color:s.color||'sc-blue'};});});if(typeof renderHome==='function')renderHome();if(typeof updateBoardPill==='function')updateBoardPill();},function(e){console.warn('Subject catalog sync',e&&e.message);});}catch(e){console.warn('Subject catalog init',e);}})();</script></body>
 </html>
