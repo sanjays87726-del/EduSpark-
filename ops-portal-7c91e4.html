@@ -329,6 +329,14 @@ button,input,select,textarea{max-width:100%}
         <option value="REET">REET</option>
       </select>
       <label>Subject</label><select id="aSubj"></select>
+      <label>Additional courses (optional — same file multiple courses में दिखेगी)</label>
+      <select id="aExtraBoards" multiple size="4" style="width:100%;min-height:92px;">
+        <option value="CBSE-10">CBSE Class 10</option><option value="CBSE-12">CBSE Class 12</option>
+        <option value="BSER-10">BSER Class 10</option><option value="BSER-12">BSER Class 12</option>
+        <option value="SSC-CHSL">SSC CHSL</option><option value="SSC-CGL">SSC CGL</option>
+        <option value="BSTC">BSTC / D.El.Ed</option><option value="REET">REET</option>
+        <option value="UOR-BSC">UoR B.Sc</option><option value="UOR-BCA">UoR BCA</option>
+      </select><small class="hint">Main course ऊपर चुनें; अतिरिक्त courses यहाँ चुनें।</small>
       <label>Type</label>
       <select id="aType" onchange="toggleContentTypeUI()">
         <option value="pdf">📄 PDF (Link)</option>
@@ -1293,8 +1301,11 @@ function addContent(){
   const type=document.getElementById('aType').value;
   const btn=document.getElementById('addBtn');
 
+  const primaryBoard=document.getElementById('aBoard').value;
+  const extraBoards=Array.from(document.getElementById('aExtraBoards').selectedOptions).map(o=>o.value).filter(b=>b!==primaryBoard);
   const payload = {
-    board:document.getElementById('aBoard').value,
+    board:primaryBoard,
+    boards:[primaryBoard].concat(extraBoards),
     subject:document.getElementById('aSubj').value,
     type,
     title, desc:document.getElementById('aDesc').value.trim(),
@@ -2698,5 +2709,5 @@ render();ref.onSnapshot(d=>{cfg=d.data()||{};render()},()=>{});
 })();
 })();
 </script>
-</body>
+<script id="es-subject-manager">(function(){var ref=db.collection('_config').doc('app');function applyCatalog(data){var c=(data||{}).subjectCatalog||{};Object.keys(c).forEach(function(b){if(Array.isArray(c[b]))SUBJECTS[b]=c[b];});}ref.get().then(function(s){applyCatalog(s.data());if(typeof updateASubj==='function')updateASubj();if(typeof renderAcademic==='function')renderAcademic();}).catch(function(){});ref.onSnapshot(function(s){applyCatalog(s.data());if(typeof updateASubj==='function')updateASubj();});var timer=setInterval(function(){var host=document.getElementById('acBody');if(!host||document.getElementById('esSubjectManager'))return;var box=document.createElement('div');box.id='esSubjectManager';box.style.cssText='border:1px solid #dbe3ef;border-radius:12px;padding:12px;margin:12px 0';box.innerHTML='<h3>➕ Manage subjects</h3><p class="hint">यहाँ जो subject जोड़ेंगे, वह Student App में भी live दिखाई देगा।</p><select id="esSubBoard" style="width:100%;padding:10px;margin:6px 0"></select><input id="esSubName" placeholder="Subject name" maxlength="60" style="width:100%;padding:10px;margin:6px 0"><button type="button" id="esSubAdd" class="mini pri">＋ Add subject</button>';host.prepend(box);var sel=box.querySelector('#esSubBoard');Object.keys(SUBJECTS).forEach(function(b){var o=document.createElement('option');o.value=b;o.textContent=b;sel.appendChild(o);});box.querySelector('#esSubAdd').onclick=async function(){var b=sel.value,n=box.querySelector('#esSubName').value.trim();if(!n)return showToast('Subject name लिखें');var id=n.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');var list=(SUBJECTS[b]||[]).slice();if(list.some(function(x){return x.id===id||x.name.toLowerCase()===n.toLowerCase();}))return showToast('Subject पहले से मौजूद है');list.push({id:id||('subject-'+Date.now()),name:n,icon:'📘',color:'sc-blue'});var snap=await ref.get(),catalog=(snap.data()||{}).subjectCatalog||{};catalog[b]=list;try{await ref.set({subjectCatalog:catalog},{merge:true});SUBJECTS[b]=list;box.querySelector('#esSubName').value='';if(typeof updateASubj==='function')updateASubj();showToast('✅ Subject app में add हो गया');}catch(e){showToast('❌ '+e.message);}};clearInterval(timer);},700);})();</script></body>
 </html>
