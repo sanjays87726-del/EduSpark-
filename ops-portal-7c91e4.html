@@ -1161,7 +1161,10 @@ const UNIVERSITY_PYQ_SUBJECTS = {
     {id:'computer-science',name:'Computer Science',icon:'💻'},
     {id:'environmental-studies',name:'Environmental Studies',icon:'🌱'},
     {id:'general-english',name:'General English',icon:'📗'},
-    {id:'general-hindi',name:'General Hindi',icon:'🇮🇳'}
+    {id:'general-hindi',name:'General Hindi',icon:'🇮🇳'},
+    {id:'geography',name:'Geography',icon:'🌍'},
+    {id:'geology',name:'Geology',icon:'🪨'},
+    {id:'statistics',name:'Statistics',icon:'📊'}
   ],
   'UOR-BCA': [
     {id:'c-programming',name:'C Programming',icon:'💻'},
@@ -1192,6 +1195,8 @@ function updatePYQSubj(){
 // pehle wale Board Exam/Pre-Board/Sample Paper/Model Paper hi rahenge
 const COMPETITION_BOARDS_ADMIN = ['SSC-CHSL','SSC-CGL','BSTC','REET'];
 const UNIVERSITY_BOARDS_ADMIN = ['UOR-BSC','UOR-BCA'];
+SUBJECTS['UOR-BSC'] = UNIVERSITY_PYQ_SUBJECTS['UOR-BSC'].slice();
+SUBJECTS['UOR-BCA'] = UNIVERSITY_PYQ_SUBJECTS['UOR-BCA'].slice();
 function updatePYQExamType(){
   const board = document.getElementById('pyqBoardAdmin') ?
     document.getElementById('pyqBoardAdmin').value : 'BSER-10';
