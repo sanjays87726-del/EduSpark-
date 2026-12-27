@@ -117,6 +117,44 @@ a:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:2
   </div>
   <svg class="fc-foot" viewBox="0 0 680 60" preserveAspectRatio="none" aria-hidden="true"><path d="M300 60Q530 48 680 4V60z" fill="#ffb31a"/><path d="M370 60Q560 54 680 20V60z" fill="#0a2475"/></svg>
 </section>
+<h2>Teachers &amp; Notifiers</h2>
+<style>
+.tc-slot{overflow:hidden;margin:0 0 20px}
+.tc{margin:0;text-align:center}
+.tc img{display:block;width:100%;height:auto;border-radius:14px}
+.tc figcaption{font-size:14.5px;margin-top:6px}
+.anim .tc{opacity:0;transform:translateX(-100%);transition:transform .8s ease,opacity .8s}
+.anim.from-right .tc{transform:translateX(100%)}
+.anim.show .tc{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.anim .tc{transition:none}}
+</style>
+
+<div class="tc-slot">
+  <figure class="tc">
+    <img src="/assets/teacher-hemsingh.jpg" alt="Hemsingh, Teacher and Notifier, Maths and Reasoning" width="887" height="591" loading="lazy">
+    <figcaption><a href="https://www.instagram.com/hemsingh_guneshwal_rj34/" target="_blank" rel="noopener">Instagram</a> · <a href="mailto:hemsinghguneshwal@gmail.com">Email</a></figcaption>
+  </figure>
+</div>
+<div class="tc-slot from-right">
+  <figure class="tc">
+    <img src="/assets/teacher-mithlesh.jpg" alt="Mithlesh Kumar Jha, Teacher and Notifier, Graduation and NEET" width="887" height="591" loading="lazy">
+    <figcaption><a href="https://www.youtube.com/@Rajasthanibabakagyan" target="_blank" rel="noopener">YouTube</a> · <a href="mailto:mithleshsir41@gmail.com">Email</a></figcaption>
+  </figure>
+</div>
+
+<script>
+(function(){
+  if(!('IntersectionObserver' in window))return;
+  // slot ko observe karte hain, kyunki card shuru me screen ke bahar hota hai
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target);}
+    });
+  },{threshold:.2});
+  document.querySelectorAll('.tc-slot').forEach(function(s){s.classList.add('anim');io.observe(s);});
+})();
+</script>
+
 <h2>How we create and check content</h2>
 <ul>
 <li>Quizzes and explanations are prepared from textbooks, official syllabi and previous year papers, then checked before they are published. The admin panel rejects malformed quiz files so that broken questions do not reach students.</li>
