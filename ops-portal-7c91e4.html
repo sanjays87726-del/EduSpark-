@@ -394,6 +394,14 @@ button,input,select,textarea{max-width:100%}
         <option value="REET">REET</option>
       </select>
       <label>Subject</label><select id="qSubj"></select>
+      <label>Additional courses (optional — quiz multiple courses में दिखेगी)</label>
+      <select id="qExtraBoards" multiple size="4" style="width:100%;min-height:92px;">
+        <option value="CBSE-10">CBSE Class 10</option><option value="CBSE-12">CBSE Class 12</option>
+        <option value="BSER-10">BSER Class 10</option><option value="BSER-12">BSER Class 12</option>
+        <option value="SSC-CHSL">SSC CHSL</option><option value="SSC-CGL">SSC CGL</option>
+        <option value="BSTC">BSTC / D.El.Ed</option><option value="REET">REET</option>
+        <option value="UOR-BSC">UoR B.Sc</option><option value="UOR-BCA">UoR BCA</option>
+      </select>
       <div style="background:var(--blue-l);border-radius:8px;padding:8px 10px;margin:-4px 0 10px;font-size:11px;color:var(--blue);">
         📌 पूरे syllabus की Mock Test बनानी हो to Subject में "🎯 Full Mock (All Subjects)" चुनें।
       </div>
@@ -503,6 +511,14 @@ button,input,select,textarea{max-width:100%}
       </select>
       <label>Subject</label>
       <select id="pyqSubjAdmin"></select>
+      <label>Additional courses (optional — PYQ multiple courses में दिखेगा)</label>
+      <select id="pyqExtraBoards" multiple size="4" style="width:100%;min-height:92px;">
+        <option value="CBSE-10">CBSE Class 10</option><option value="CBSE-12">CBSE Class 12</option>
+        <option value="BSER-10">BSER Class 10</option><option value="BSER-12">BSER Class 12</option>
+        <option value="SSC-CHSL">SSC CHSL</option><option value="SSC-CGL">SSC CGL</option>
+        <option value="BSTC">BSTC / D.El.Ed</option><option value="REET">REET</option>
+        <option value="UOR-BSC">UoR B.Sc</option><option value="UOR-BCA">UoR BCA</option>
+      </select>
       <label>Year</label>
       <select id="pyqYear">
         <option value="2030">2030</option>
@@ -1362,6 +1378,7 @@ function addQuiz(){
   const quizData = {
     title,
     board: document.getElementById('qBoard').value,
+    boards: [document.getElementById('qBoard').value].concat(Array.from(document.getElementById('qExtraBoards').selectedOptions).map(o=>o.value).filter(b=>b!==document.getElementById('qBoard').value)),
     subject: document.getElementById('qSubj').value,
     type: document.getElementById('qType').value,
     category: document.getElementById('qCategory').value || document.getElementById('qType').value,
@@ -1398,6 +1415,7 @@ function addQuiz(){
   Object.assign(quizData, readScoring('q'));
   db.collection('quizzes').add(quizData).then(()=>{
     document.getElementById('qTitle').value='';
+    Array.from(document.getElementById('qExtraBoards').options).forEach(o=>o.selected=false);
     document.getElementById('qCategory').value=document.getElementById('qType').value;
     document.getElementById('qQs').value='';
     document.getElementById('qSectionsJson').value='';
@@ -1440,8 +1458,11 @@ function addPYQ(){
   if(!title){ showToast('❌ Title खाली है!'); return; }
   const btn = document.getElementById('pyqAddBtn');
   btn.disabled=true; btn.textContent='Adding...';
+  const primaryBoard = document.getElementById('pyqBoardAdmin').value;
+  const extraBoards = Array.from(document.getElementById('pyqExtraBoards').selectedOptions).map(o=>o.value).filter(b=>b!==primaryBoard);
   db.collection('pyq').add({
-    board:    document.getElementById('pyqBoardAdmin').value,
+    board:    primaryBoard,
+    boards:   [primaryBoard].concat(extraBoards),
     subject:  document.getElementById('pyqSubjAdmin').value,
     year:     parseInt(document.getElementById('pyqYear').value),
     examType: document.getElementById('pyqExamType').value,
@@ -1452,6 +1473,7 @@ function addPYQ(){
     schema:   SCHEMA_VERSION
   }).then(()=>{
     document.getElementById('pyqTitle').value='';
+    Array.from(document.getElementById('pyqExtraBoards').options).forEach(o=>o.selected=false);
     document.getElementById('pyqDesc').value='';
     document.getElementById('pyqLink').value='';
     btn.disabled=false; btn.textContent='✅ PYQ Add करें';
@@ -1644,6 +1666,9 @@ async function editPYQ(id){
       + '<label for="editPyqTitle">Paper Title</label><input id="editPyqTitle" maxlength="150" value="'+esc(p.title || '')+'" placeholder="Paper title">'
       + '<label for="editPyqYear">Year</label><input id="editPyqYear" type="number" min="1900" max="2100" step="1" value="'+esc(String(p.year || new Date().getFullYear()))+'">'
       + '<label for="editPyqSubject">Subject</label><select id="editPyqSubject">'+subjectHtml+'</select>'
+      + '<label for="editPyqBoards">Also show in these courses (optional)</label><select id="editPyqBoards" multiple size="5" style="width:100%;min-height:110px;">'
+      + ['BSER-10','BSER-12','CBSE-10','CBSE-12','SSC-CHSL','SSC-CGL','BSTC','REET','UOR-BSC','UOR-BCA'].map(function(b){return '<option value="'+b+'">'+b+'</option>';}).join('')
+      + '</select>'
       + '<label for="editPyqExamType">Exam Type</label><input id="editPyqExamType" maxlength="100" value="'+esc(p.examType || '')+'" placeholder="Board Exam / University Exam">'
       + '<label for="editPyqDesc">Description</label><textarea id="editPyqDesc" rows="2" maxlength="500" placeholder="Description">'+esc(p.desc || '')+'</textarea>'
       + '<label for="editPyqLink">PDF Link (Google Drive)</label><input id="editPyqLink" type="url" value="'+esc(p.link || '')+'" placeholder="https://...">'
@@ -1651,6 +1676,9 @@ async function editPYQ(id){
       + '<div class="mrow"><button class="mini" type="button" id="editPyqCancel">Cancel</button><button class="mini pri" type="button" id="editPyqSave">💾 Save Changes</button></div>';
     const subjectSelect = document.getElementById('editPyqSubject');
     subjectSelect.value = currentSubject;
+    const editBoardsSelect = document.getElementById('editPyqBoards');
+    const existingBoards = Array.isArray(p.boards) && p.boards.length ? p.boards : [p.board || ''];
+    Array.from(editBoardsSelect.options).forEach(function(o){o.selected=existingBoards.includes(o.value) && o.value!==(p.board||'');});
     modal.classList.add('open');
     modal._onClose = null;
     document.getElementById('editPyqCancel').onclick = function(){ modal.classList.remove('open'); body.innerHTML=''; };
@@ -1659,6 +1687,8 @@ async function editPYQ(id){
       const title = document.getElementById('editPyqTitle').value.trim();
       const year = Number(document.getElementById('editPyqYear').value.trim());
       const subject = document.getElementById('editPyqSubject').value;
+      const primaryBoard = p.board || '';
+      const boards = [primaryBoard].concat(Array.from(document.getElementById('editPyqBoards').selectedOptions).map(o=>o.value).filter(b=>b!==primaryBoard));
       const examType = document.getElementById('editPyqExamType').value.trim();
       const desc = document.getElementById('editPyqDesc').value.trim();
       const link = document.getElementById('editPyqLink').value.trim();
@@ -1669,9 +1699,9 @@ async function editPYQ(id){
       if(link && !/^https:\/\//i.test(link)){ err.textContent='❌ PDF Link https:// से शुरू होना चाहिए'; return; }
       saveBtn.disabled=true; saveBtn.textContent='Saving...'; err.textContent='';
       try{
-        await ref.update({title:title.slice(0,150),year:year,subject:subject,examType:examType.slice(0,100),desc:desc.slice(0,500),link:link});
+        await ref.update({title:title.slice(0,150),year:year,subject:subject,boards:boards,examType:examType.slice(0,100),desc:desc.slice(0,500),link:link});
         modal.classList.remove('open'); body.innerHTML='';
-        showToast('✅ PYQ का Title, Year और Subject update हो गए');
+        showToast('✅ PYQ का Title, Year, Subject और Courses update हो गए');
         renderPYQManage();
       }catch(e){
         err.textContent='❌ Update नहीं हुआ: '+e.message;
