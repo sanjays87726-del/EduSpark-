@@ -2711,7 +2711,7 @@ function toggleGatePassword(){
 (()=>{
 const U='University of Rajasthan',S='School & Competitive';
 const espBase=[...['BSER-10','BSER-12','CBSE-10','CBSE-12','SSC-CGL','SSC-CHSL','BSTC','REET'].map(i=>({id:i,group:S,name:i.replace('-',' ')})),
-{id:'UOR-BSC',group:U,name:'B.Sc',subjects:['Physics','Chemistry','Mathematics','Botany','Zoology','Computer Science','Environmental Studies','General English','General Hindi']},
+{id:'UOR-BSC',group:U,name:'B.Sc',subjects:['Physics','Chemistry','Mathematics','Botany','Zoology','Computer Science','Environmental Studies','General English','General Hindi','Geography','Geology','Statistics']},
 {id:'UOR-BCA',group:U,name:'BCA',subjects:['C Programming','Data Structures','DBMS','Operating System','Computer Networks','Java','Python','Web Technology','Software Engineering','Discrete Mathematics']}];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function espAll(cfg){const m={};espBase.concat(cfg.courses||[]).forEach(c=>m[c.id]=c);return Object.values(m)}
