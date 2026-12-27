@@ -3418,7 +3418,7 @@ function scrollPYQActiveChips(){
 }
 
 function buildPYQSubjTabs(){
-  const subs = [...new Set(allPYQ.filter(p=>p.board===curBoard).map(p=>p.subject))];
+  const subs = [...new Set(allPYQ.filter(p=>p.board===curBoard||(Array.isArray(p.boards)&&p.boards.includes(curBoard))).map(p=>p.subject))];
   const subData = SUBJECTS[curBoard]||[];
   let html = `<div class="pyq-chip ${pyqSubjFilter==='all'?'active':''}" onclick="filterPYQSubj('all',this)">सभी Subjects</div>`;
   subs.forEach(sid=>{
@@ -3510,7 +3510,7 @@ function filterPYQSubj(subj, el){
 function renderPYQ(){
 
 let items = allPYQ.filter(
-  p => String(p.board).toLowerCase() === String(curBoard).toLowerCase()
+  p => String(p.board).toLowerCase() === String(curBoard).toLowerCase() || (Array.isArray(p.boards) && p.boards.some(x=>String(x).toLowerCase()===String(curBoard).toLowerCase()))
 );
   if(pyqYearFilter!=='all') items = items.filter(p=>String(p.year)===pyqYearFilter);
   if(pyqSubjFilter!=='all') items = items.filter(p=>p.subject===pyqSubjFilter||p.subject==='all');
@@ -5250,7 +5250,7 @@ function notifyNewPYQ(list){
     try{ known = JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
     const ids = list.map(x=>x.id);
     if(!known || !known.length){ if(ids.length) localStorage.setItem(KEY, JSON.stringify(ids)); return; } // pehli baar: sirf yaad rakho
-    const fresh = list.filter(x=>known.indexOf(x.id)===-1 && x.board===curBoard);
+    const fresh = list.filter(x=>known.indexOf(x.id)===-1 && (x.board===curBoard||(Array.isArray(x.boards)&&x.boards.includes(curBoard))));
     localStorage.setItem(KEY, JSON.stringify(ids));
     if(!fresh.length) return;
     if(fresh.length <= 3){
