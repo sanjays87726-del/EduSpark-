@@ -2703,6 +2703,32 @@ const SUBJECTS = {
   {id:"science",name:"Science",icon:"🔬",color:"sc-teal"},
   {id:"sst",name:"Social Studies",icon:"🌏",color:"sc-indigo"}
 ]
+,"UOR-BSC":[
+  {id:"physics",name:"Physics",icon:"⚡",color:"sc-blue"},
+  {id:"chemistry",name:"Chemistry",icon:"🧪",color:"sc-green"},
+  {id:"mathematics",name:"Mathematics",icon:"📐",color:"sc-orange"},
+  {id:"botany",name:"Botany",icon:"🌿",color:"sc-teal"},
+  {id:"zoology",name:"Zoology",icon:"🧬",color:"sc-green"},
+  {id:"computer-science",name:"Computer Science",icon:"💻",color:"sc-blue"},
+  {id:"environmental-studies",name:"Environmental Studies",icon:"🌱",color:"sc-green"},
+  {id:"general-english",name:"General English",icon:"📗",color:"sc-purple"},
+  {id:"general-hindi",name:"General Hindi",icon:"🇮🇳",color:"sc-red"},
+  {id:"geography",name:"Geography",icon:"🌍",color:"sc-orange"},
+  {id:"geology",name:"Geology",icon:"🪨",color:"sc-teal"},
+  {id:"statistics",name:"Statistics",icon:"📊",color:"sc-indigo"}
+]
+,"UOR-BCA":[
+  {id:"c-programming",name:"C Programming",icon:"💻",color:"sc-blue"},
+  {id:"data-structures",name:"Data Structures",icon:"🧩",color:"sc-purple"},
+  {id:"dbms",name:"DBMS",icon:"🗄️",color:"sc-green"},
+  {id:"operating-system",name:"Operating System",icon:"⚙️",color:"sc-orange"},
+  {id:"computer-networks",name:"Computer Networks",icon:"🌐",color:"sc-blue"},
+  {id:"java",name:"Java",icon:"☕",color:"sc-orange"},
+  {id:"python",name:"Python",icon:"🐍",color:"sc-green"},
+  {id:"web-technology",name:"Web Technology",icon:"🌍",color:"sc-teal"},
+  {id:"software-engineering",name:"Software Engineering",icon:"🛠️",color:"sc-purple"},
+  {id:"discrete-mathematics",name:"Discrete Mathematics",icon:"📐",color:"sc-orange"}
+]
 };
 
 // ══════════════════════════════════════════
@@ -3418,12 +3444,13 @@ function scrollPYQActiveChips(){
 }
 
 function buildPYQSubjTabs(){
-  const subs = [...new Set(allPYQ.filter(p=>p.board===curBoard||(Array.isArray(p.boards)&&p.boards.includes(curBoard))).map(p=>p.subject))];
+  // Show the complete subject catalogue, even before the first paper is uploaded.
+  // This lets students see Geography, Geology and Statistics as available PYQ categories.
   const subData = SUBJECTS[curBoard]||[];
   let html = `<div class="pyq-chip ${pyqSubjFilter==='all'?'active':''}" onclick="filterPYQSubj('all',this)">सभी Subjects</div>`;
-  subs.forEach(sid=>{
-    const s = subData.find(x=>x.id===sid);
-    if(s) html += `<div class="pyq-chip ${pyqSubjFilter===sid?'active':''}" onclick="filterPYQSubj('${sid}',this)">${s.icon} ${s.name}</div>`;
+  subData.forEach(subject=>{
+    const sid = subject.id;
+    html += `<div class="pyq-chip ${pyqSubjFilter===sid?'active':''}" onclick="filterPYQSubj('${sid}',this)">${subject.icon||'📘'} ${subject.name}</div>`;
   });
   document.getElementById('pyqSubjTabs').innerHTML = html;
 }
