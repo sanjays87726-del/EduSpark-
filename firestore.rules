@@ -137,6 +137,20 @@ service cloud.firestore {
       allow list, write: if isAdmin();
     }
 
+    // Usage analytics: authenticated student events only; admin-only read.
+    match /analyticsEvents/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['type','board','contentType','contentId','at'])
+        && request.resource.data.keys().hasAll(['type','board','contentType','contentId','at'])
+        && request.resource.data.type in ['content_open','quiz_start','quiz_complete']
+        && request.resource.data.board is string && request.resource.data.board.size() <= 40
+        && request.resource.data.contentType is string && request.resource.data.contentType.size() <= 20
+        && request.resource.data.contentId is string && request.resource.data.contentId.size() <= 100
+        && request.resource.data.at == request.time;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
     // Activity log: har admin/staff action. Likhna: super admin ya koi bhi active staff (apne hi email ke naam se);
     // padhna: sirf super admin. Koi bhi purana log badal/delete nahi kar sakta (append-only).
     match /adminLogs/{id} {
