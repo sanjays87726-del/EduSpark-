@@ -2223,6 +2223,15 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
       J.new1 = ['students', [['createdAt', '>=', istDayStart(0, now)]]]; J.new7 = ['students', [['createdAt', '>=', istDayStart(6, now)]]]; J.new30 = ['students', [['createdAt', '>=', istDayStart(29, now)]]];
       J.act1 = ['students', [['lastActive', '>=', new Date(now - DAY)]]]; J.act7 = ['students', [['lastActive', '>=', new Date(now - 7 * DAY)]]]; J.act30 = ['students', [['lastActive', '>=', new Date(now - 30 * DAY)]]];
       J.dPending = ['doubts', [['status', '==', 'pending']]]; J.qPending = ['notificationQueue', [['status', '==', 'pending']]]; J.qDead = ['notificationQueue', [['status', '==', 'dead']]];
+      J.evContent = ['analyticsEvents', [['type', '==', 'content_open']]];
+      J.evQuizStart = ['analyticsEvents', [['type', '==', 'quiz_start']]];
+      J.evQuizDone = ['analyticsEvents', [['type', '==', 'quiz_complete']]];
+      J.evContent24 = ['analyticsEvents', [['type', '==', 'content_open'], ['at', '>=', new Date(now - DAY)]]];
+      J.evQuiz24 = ['analyticsEvents', [['type', '==', 'quiz_start'], ['at', '>=', new Date(now - DAY)]]];
+      J.evContent7 = ['analyticsEvents', [['type', '==', 'content_open'], ['at', '>=', new Date(now - 7 * DAY)]]];
+      J.evQuiz7 = ['analyticsEvents', [['type', '==', 'quiz_start'], ['at', '>=', new Date(now - 7 * DAY)]]];
+      J.evContent30 = ['analyticsEvents', [['type', '==', 'content_open'], ['at', '>=', new Date(now - 30 * DAY)]]];
+      J.evQuiz30 = ['analyticsEvents', [['type', '==', 'quiz_start'], ['at', '>=', new Date(now - 30 * DAY)]]];
       for(let i = 0; i < 7; i++) J['d' + i] = ['students', [['createdAt', '>=', istDayStart(i, now)], ['createdAt', '<', istDayStart(i - 1, now)]]];
     }
     const keys = Object.keys(J);
@@ -2238,12 +2247,17 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
     if(su){
       const pct = v.students && v.tokens && v.students.n ? Math.round(v.tokens.n * 100 / v.students.n) + '% students' : '';
       h += card('👥', 'कुल विद्यार्थी', 'students') + card('🆕', 'आज के नए', 'new1', 'IST आज') + card('🟢', 'Active (24 घंटे)', 'act1') + card('📅', 'Active (7 दिन)', 'act7') + card('🗓️', 'Active (30 दिन)', 'act30')
-         + card('🔔', 'Notification on', 'tokens', pct) + card('🚫', 'Blocked', 'blocked') + card('💬', 'Pending doubts', 'dPending') + card('✉️', 'Queue pending', 'qPending') + card('☠️', 'Queue dead', 'qDead') + card('🎁', 'Offers', 'offers');
+         + card('🔔', 'Notification on', 'tokens', pct) + card('🚫', 'Blocked', 'blocked') + card('💬', 'Pending doubts', 'dPending') + card('✉️', 'Queue pending', 'qPending') + card('☠️', 'Queue dead', 'qDead') + card('🎁', 'Offers', 'offers') + card('📖', 'Content opens (all)', 'evContent') + card('🧩', 'Quiz starts (all)', 'evQuizStart') + card('🏁', 'Quiz completed (all)', 'evQuizDone');
     }
     h += card('📚', 'कुल content (course)', 'content') + card('🧩', 'Quizzes', 'quizzes') + card('📜', 'PYQ', 'pyq');
     $('dashCards').innerHTML = h;
     let b = '<div class="h2" style="margin-top:6px;">📚 Content type के हिसाब से</div><div class="cards">' + ['pdf', 'note', 'video', 'dpp', 'quiz'].map(function(t){ return card({ pdf:'📄', note:'🗒️', video:'🎥', dpp:'📗', quiz:'🧩' }[t], t.toUpperCase(), 't_' + t); }).join('') + '</div>';
     if(su){
+      b += '<div class="h2">📊 App usage (signed-in students only)</div><div class="tbl-wrap"><table class="tbl"><tr><th>अवधि</th><th>Content opens</th><th>Quiz starts</th></tr>'
+         + '<tr><td>पिछले 24 घंटे</td><td>' + n('evContent24') + '</td><td>' + n('evQuiz24') + '</td></tr>'
+         + '<tr><td>पिछले 7 दिन</td><td>' + n('evContent7') + '</td><td>' + n('evQuiz7') + '</td></tr>'
+         + '<tr><td>पिछले 30 दिन</td><td>' + n('evContent30') + '</td><td>' + n('evQuiz30') + '</td></tr></table></div>'
+         + '<div class="hint">Content opens = PDF / notes / DPP / video item पर click; वास्तविक file download completion नहीं। Guest sessions analytics में शामिल नहीं हैं।</div>';
       b += '<div class="h2">🗒️ Daily / Weekly / Monthly Report</div><div class="tbl-wrap"><table class="tbl"><tr><th>अवधि</th><th>नए students</th><th>Active students</th></tr>'
          + '<tr><td>आज / 24 घंटे</td><td>' + n('new1') + '</td><td>' + n('act1') + '</td></tr>'
          + '<tr><td>पिछले 7 दिन</td><td>' + n('new7') + '</td><td>' + n('act7') + '</td></tr>'
