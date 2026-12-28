@@ -3252,8 +3252,17 @@ function loadSubjectContent(type){
 // CONTENT HTML
 // ══════════════════════════════════════════
 // Link kholna — URL data-u attribute se aata hai (ES.safeUrl se check hua), inline JS string me nahi
+// Signed-in usage events only; no personal identifiers are collected.
+function trackEduEvent(type, meta){
+  try{
+    if(!auth.currentUser || !db || !['content_open','quiz_start','quiz_complete'].includes(type)) return;
+    const m=meta||{};
+    db.collection('analyticsEvents').add({type:type,board:String(curBoard||'').slice(0,40),contentType:String(m.contentType||'').slice(0,20),contentId:String(m.contentId||'').slice(0,100),at:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});
+  }catch(_){}
+}
 function openContentLink(el, kind){
   const u = el && el.getAttribute('data-u'); if(!u) return;
+  trackEduEvent('content_open',{contentType:kind||'link'});
   if(kind==='video') playVideo(u); else window.open(u,'_blank');
 }
 function cHTML(c){
@@ -3834,6 +3843,7 @@ function confirmAppExit(){
   setTimeout(function(){ window._esExiting=false; armBackGuard(); }, 900);
 }
 function beginQuiz(){
+  trackEduEvent('quiz_start',{contentType:'quiz',contentId:curQuiz&&curQuiz.id||curQuiz&&curQuiz.title||''});
   quizSections=normalizeQuiz(curQuiz); curSection=0; curQ=0; score=0; answered=false;
   qTimeSpent=[]; _qCurGi=0; _qShownAt=0; _histSaved=false;
   userAnswers=new Array(quizSections.reduce((a,s)=>a+s.questions.length,0)).fill(null);
@@ -4209,6 +4219,7 @@ function renderQuizAnalytics(st){
 }
 
 function showResult(){
+  trackEduEvent('quiz_complete',{contentType:'quiz',contentId:curQuiz&&curQuiz.id||curQuiz&&curQuiz.title||''});
   commitQTime();if(sscCbtMode){restoreQuizTheme();}
 
   clearAllTimers();
