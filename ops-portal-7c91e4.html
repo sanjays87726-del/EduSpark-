@@ -1773,8 +1773,8 @@ function renderADoubtsFiltered(){
       '<div style="width:100%;"><div class="mgmt-nm">❓ '+esc(d.text||'')+'</div>'+
       '<div class="mgmt-sb">'+esc(d.name||'Student')+' • '+esc(d.board||'Exam not set')+' • '+esc(d.subject||'Subject not set')+(d.topic?' • '+esc(d.topic):'')+(date?' • '+esc(date):'')+'</div>'+
       '<div class="mgmt-sb" style="margin-top:4px;">'+(d.status==='answered'?'✅ Answered':'⏳ Pending')+'</div></div>'+
-      (d.status==='answered'?'<div class="d-ans" style="width:100%;">✅ '+(d.answerHtml?sanitizeDoubtHtml(d.answerHtml):esc(d.answer||''))+'</div>':'<div class="doubt-editor-wrap" style="width:100%;"><div class="doubt-editor-tools"><select aria-label="Font" data-editor-cmd="fontName"><option value="Poppins">Poppins</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Verdana">Verdana</option><option value="Noto Sans Devanagari">Noto Sans Devanagari</option></select><select aria-label="Font size" data-editor-cmd="fontSize"><option value="2">Small</option><option value="3" selected>Normal</option><option value="4">Large</option><option value="5">Extra large</option></select><button type="button" data-editor-cmd="formatBlock" data-editor-value="h2">H2</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="h3">H3</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="p">¶</button><button type="button" data-editor-cmd="bold"><b>B</b></button><button type="button" data-editor-cmd="italic"><i>I</i></button><button type="button" data-editor-cmd="underline"><u>U</u></button><button type="button" data-editor-cmd="insertUnorderedList">• List</button><button type="button" data-editor-cmd="insertOrderedList">1. List</button></div><div id="ans_'+esc(d.id)+'" class="doubt-rich-editor" contenteditable="true" data-placeholder="जवाब लिखें..."></div><div class="doubt-editor-actions"><button class="rply-btn" data-act="replyDoubt" data-id="'+esc(d.id)+'">✅ जवाब Publish करें</button><button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑</button></div></div>')+
-      (d.status==='answered'?'<div style="width:100%;text-align:right;"><button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑 Delete</button></div>':'')+
+      (d.status==='answered'?'<div class="d-ans" style="width:100%;">✅ '+(d.answerHtml?sanitizeDoubtHtml(d.answerHtml):esc(d.answer||''))+'</div><div style="width:100%;text-align:right;"><button class="rply-btn" data-act="editDoubt" data-id="'+esc(d.id)+'">✏️ Edit Answer</button> <button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑 Delete</button></div>':'<div class="doubt-editor-wrap" style="width:100%;"><div class="doubt-editor-tools"><select aria-label="Font" data-editor-cmd="fontName"><option value="Poppins">Poppins</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Verdana">Verdana</option><option value="Noto Sans Devanagari">Noto Sans Devanagari</option></select><select aria-label="Font size" data-editor-cmd="fontSize"><option value="2">Small</option><option value="3" selected>Normal</option><option value="4">Large</option><option value="5">Extra large</option></select><button type="button" data-editor-cmd="formatBlock" data-editor-value="h2">H2</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="h3">H3</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="p">¶</button><button type="button" data-editor-cmd="bold"><b>B</b></button><button type="button" data-editor-cmd="italic"><i>I</i></button><button type="button" data-editor-cmd="underline"><u>U</u></button><button type="button" data-editor-cmd="insertUnorderedList">• List</button><button type="button" data-editor-cmd="insertOrderedList">1. List</button></div><div id="ans_'+esc(d.id)+'" class="doubt-rich-editor" contenteditable="true" data-placeholder="जवाब लिखें..."></div><div class="doubt-editor-actions"><button class="rply-btn" data-act="replyDoubt" data-id="'+esc(d.id)+'">✅ जवाब Publish करें</button><button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑</button></div></div>')+
+      
       '</div>';
   }).join(''):'<div class="empty"><div class="ei">💬</div><p>इस filter में कोई doubt नहीं मिला।</p></div>';
 }
@@ -1807,6 +1807,23 @@ function replyDoubt(id){
     });
 }
 
+
+function editDoubt(id){
+  const d=_adminDoubtsCache.find(x=>x.id===id);if(!d)return;
+  const btn=document.querySelector('[data-act="editDoubt"][data-id="'+id+'"]');
+  const card=btn&&btn.closest('.mgmt-item');if(!card)return;
+  card.innerHTML='<div class="mgmt-nm">✏️ जवाब Edit करें</div><div class="doubt-editor-wrap" style="width:100%;"><div class="doubt-editor-tools"><select aria-label="Font" data-editor-cmd="fontName"><option value="Poppins">Poppins</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Verdana">Verdana</option><option value="Noto Sans Devanagari">Noto Sans Devanagari</option></select><select aria-label="Font size" data-editor-cmd="fontSize"><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">Extra large</option></select><button type="button" data-editor-cmd="formatBlock" data-editor-value="h2">H2</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="h3">H3</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="p">¶</button><button type="button" data-editor-cmd="bold"><b>B</b></button><button type="button" data-editor-cmd="italic"><i>I</i></button><button type="button" data-editor-cmd="underline"><u>U</u></button><button type="button" data-editor-cmd="insertUnorderedList">• List</button><button type="button" data-editor-cmd="insertOrderedList">1. List</button></div><div id="editAns_'+esc(id)+'" class="doubt-rich-editor" contenteditable="true">'+(d.answerHtml?sanitizeDoubtHtml(d.answerHtml):esc(d.answer||''))+'</div><div class="doubt-editor-actions"><button class="rply-btn" data-act="saveDoubtEdit" data-id="'+esc(id)+'">💾 Update Answer</button><button class="del-btn" data-act="cancelDoubtEdit" data-id="'+esc(id)+'">Cancel</button></div></div>';
+}
+function cancelDoubtEdit(id){renderADoubtsFiltered();}
+function saveDoubtEdit(id){
+  const editor=document.getElementById('editAns_'+id);if(!editor)return;
+  const answerHtml=sanitizeDoubtHtml(editor.innerHTML),answer=editor.innerText.trim();
+  if(!answer){showToast('❌ जवाब खाली है!');return;}
+  db.collection('doubts').doc(id).update({answer,answerHtml,updatedAt:new Date().toISOString()})
+    .then(()=>{showToast('✅ Answer update हो गया!');logAct('update:doubts','support','doubts/'+id,'edit answer');renderADoubts();})
+    .catch(e=>showToast('❌ Error: '+e.message));
+}
+
 function delDoubt(id){
   if(!confirm('क्या आप sure हैं? यह Doubt delete हो जाएगा!')) return;
   db.collection('doubts').doc(id).delete()
@@ -1819,7 +1836,7 @@ document.addEventListener('click',function(e){const b=e.target.closest('[data-ed
 document.addEventListener('change',function(e){const s=e.target.closest('[data-editor-cmd]');if(!s)return;const wrap=s.closest('.doubt-editor-wrap'),ed=wrap&&wrap.querySelector('.doubt-rich-editor');if(ed){ed.focus();document.execCommand(s.getAttribute('data-editor-cmd'),false,s.value);}});
 \n// ── Safe click handler: doc ID kabhi inline JS/HTML me nahi jaata — data-id attribute se aata hai ──
 (function(){
-  const ACT = { delPYQ, editPYQ, delContent, delQuiz, replyDoubt, delDoubt, editOffer, toggleOffer, delOffer, reloadDoubts: renderADoubts };
+  const ACT = { delPYQ, editPYQ, delContent, delQuiz, replyDoubt, editDoubt, saveDoubtEdit, cancelDoubtEdit, delDoubt, editOffer, toggleOffer, delOffer, reloadDoubts: renderADoubts };
   document.addEventListener('click', function(e){
     const b = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
     if(!b) return;
