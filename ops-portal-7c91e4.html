@@ -142,6 +142,7 @@ body{font-family:'Poppins',sans-serif;background:var(--g50);color:var(--g800);mi
 .hint.ok{background:#DCFCE7;color:#166534;}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px;}
 .cd{background:var(--g100);border-radius:12px;padding:12px;}
+.cd[role="button"]{cursor:pointer;transition:background .18s,transform .18s,box-shadow .18s;outline:none}.cd[role="button"]:hover{background:var(--blue-l);box-shadow:0 3px 12px rgba(59,130,246,.12);transform:translateY(-1px)}.cd[role="button"]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.cd[role="button"]:active{transform:scale(.98)}
 .cd b{display:block;font-size:22px;color:var(--navy);line-height:1.1;}
 .cd span{font-size:11px;color:var(--g600);font-weight:600;}
 .cd i{font-style:normal;font-size:10px;color:var(--g400);display:block;margin-top:2px;}
@@ -2291,7 +2292,7 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
   function renderDash(){
     const v = DASH.v, su = ROLE === 'super';
     const n = function(k){ const x = v[k]; return x ? (x.n + (x.approx ? '+' : '')) : '—'; };
-    const card = function(ic, label, k, sub){ return '<div class="cd"><b>' + n(k) + '</b><span>' + ic + ' ' + esc(label) + '</span>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>'; };
+    const DASH_TARGETS = { students:'students', new1:'students', act1:'students', act7:'students', act30:'students', tokens:'students', blocked:'students:blocked', dPending:'doubts', qPending:'notify', qDead:'notify', offers:'offers', evContent:'courses', evQuizStart:'manage', evQuizDone:'manage', content:'courses', quizzes:'manage', pyq:'pyq', t_pdf:'courses', t_note:'courses', t_video:'courses', t_dpp:'courses', t_quiz:'manage' };\n    const card = function(ic, label, k, sub){ const target = DASH_TARGETS[k] || 'reports'; return '<div class="cd" role="button" tabindex="0" aria-label="' + esc(label + ' खोलें') + '" data-go="' + target + '"><b>' + n(k) + '</b><span>' + ic + ' ' + esc(label) + '</span>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '<i>खोलने के लिए टैप करें ↗</i></div>'; };
     let h = '';
     if(su){
       const pct = v.students && v.tokens && v.students.n ? Math.round(v.tokens.n * 100 / v.students.n) + '% students' : '';
@@ -2750,7 +2751,7 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
     if(typeof fn === 'function') fn(parts.length > 1 ? parts.slice(1).join(':') : b.getAttribute('data-id'), b);
   });
   document.addEventListener('keydown', function(e){
-    if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('ni')){ e.preventDefault(); go(e.target.getAttribute('data-go')); }
+    if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.hasAttribute('data-go')){ e.preventDefault(); go(e.target.getAttribute('data-go')); }
   });
   document.addEventListener('change', function(e){
     const b = e.target && e.target.closest ? e.target.closest('[data-v2c]') : null; if(!b) return;
