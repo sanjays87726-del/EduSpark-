@@ -111,6 +111,7 @@ loadThirdParty();
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 
 <!-- Firebase v9 compat SDKs - loaded synchronously before any script -->
+<script src="/es-rich.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -283,6 +284,13 @@ body{font-family:'Poppins',sans-serif;background:var(--g50);color:var(--g800);mi
 .doubt-item{background:var(--white);border-radius:var(--rsm);padding:13px;margin-bottom:10px;box-shadow:var(--shsm);border-left:3px solid var(--purple);}
 .d-meta{font-size:10px;color:var(--g400);margin-bottom:4px;}
 .d-q{font-size:13px;font-weight:600;color:var(--ink);}
+/* Formatted answers (heading, bold, list, table) */
+.es-rich{overflow-wrap:anywhere;white-space:normal}
+.es-rich h2{font-size:1.3em;font-weight:800;margin:10px 0 6px}.es-rich h3{font-size:1.15em;font-weight:700;margin:8px 0 5px}
+.es-rich p{margin:6px 0}.es-rich strong,.es-rich b{font-weight:700}
+.es-rich ul,.es-rich ol{margin:6px 0;padding-left:20px}.es-rich li{margin:3px 0}
+.es-rich table{border-collapse:collapse;display:block;max-width:100%;overflow-x:auto;margin:6px 0}.es-rich th,.es-rich td{border:1px solid #94a3b8;padding:4px 7px;text-align:left}
+.es-rich pre{white-space:pre-wrap;margin:6px 0}
 .d-ans{margin-top:8px;padding:8px 10px;background:var(--purple-l);border-radius:8px;font-size:12px;color:#4F46E5;}
 .d-st{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;display:inline-block;margin-top:5px;}
 .st-p{background:#FEF3C7;color:#92400E;}
@@ -1308,7 +1316,7 @@ html[data-theme="light"] .es-ai-copy{background:#fff;color:#1d4ed8;border-color:
 .es-ai-history-item summary{display:flex;align-items:center;gap:8px;list-style:none;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
 .es-ai-history-item summary::-webkit-details-marker{display:none}
 .es-ai-history-item summary:after{content:'›';margin-left:auto;font-size:22px;line-height:14px;color:#334155}
-.es-ai-history-item p{font-size:12px;line-height:1.65;color:var(--g600);margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.es-hist-ans{font-size:12px;line-height:1.65;color:var(--g600);margin-top:8px}
 .es-ai-history-meta{font-size:10px;color:var(--g600);margin-top:4px;padding-left:30px}
 .es-ai-history-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;background:#eee8ff;color:#7c3aed;font-size:17px}
 .es-ai-history-status{margin-left:auto;border-radius:99px;padding:3px 7px;font-size:9px;font-weight:800;white-space:nowrap}
@@ -2808,6 +2816,11 @@ function armBackGuard(){
 window.addEventListener('pageshow', function(){ if(_bgTouched) armBackGuard(); });
 document.addEventListener('visibilitychange', function(){ if(!document.hidden && _bgTouched) armBackGuard(); });
 function performBack(){
+  // AI chatbot sabse upar hai — back par pehle wahi band ho
+  const aiAsk = document.getElementById('espSignInPrompt');
+  if(aiAsk){ aiAsk.remove(); return true; }
+  const aiChat = document.getElementById('espCp');
+  if(aiChat && !aiChat.hidden){ aiChat.hidden = true; return true; }
   const legalO = document.getElementById('legalOverlay');
   if(legalO && legalO.style.display==='flex'){ closeLegal(); return true; }
   if(isDonateOpen()){ closeDonate(); return true; }       // Donate screen / 3-bar menu bhi back se band hon
@@ -3730,7 +3743,7 @@ function renderDoubts(doubts){
             ${sub ? sub.name : '?'} • ${escHTML(d.topic || 'General')} • ${escHTML(d.name)}
           </div>
           <div class="d-q">❓ ${escHTML(d.text)}</div>
-          ${d.answer ? `<div class="d-ans">✅ ${d.answerHtml ? renderDoubtAnswerHtml(d.answerHtml) : escHTML(d.answer)}</div>` : ''}
+          ${d.answer ? `<div class="d-ans es-rich">✅ ${d.answerHtml ? renderDoubtAnswerHtml(d.answerHtml) : escHTML(d.answer)}</div>` : ''}
           <span class="d-st ${d.status === 'answered' ? 'st-a' : 'st-p'}">
             ${d.status === 'answered' ? '✅ Answered' : '⏳ Pending'}
           </span>
@@ -4292,49 +4305,13 @@ function normalizeAIMath(value){
   let s=cleanAI(value);
   // Remove common AI disclaimers when it says the selected subject differs from the question.
   s=s.split(/\r?\n/).filter(line=>!(/आपने जो प्रश्न पूछा|selected subject|wrong subject/i.test(line) && /विषय|subject|चुना|selected/i.test(line))).join('\n');
-  // Strip common LaTeX wrappers and convert formula notation to readable Unicode.
-  s=s.replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g,'$1');
-  s=s.replace(/\\(?:left|right)\b/g,'');
-  s=s.replace(/\\(?:cdot|times)\b/g,' × ')
-     .replace(/\\(?:rightarrow|to)\b/g,' → ')
-     .replace(/\\(?:leq|le)\b/g,' ≤ ')
-     .replace(/\\(?:geq|ge)\b/g,' ≥ ')
-     .replace(/\\neq\b/g,' ≠ ')
-     .replace(/\\approx\b/g,' ≈ ');
-  // Convert common labelled reaction arrows, including photosynthesis conditions.
-  s=s.replace(/\\xrightarrow(?:\[([^\]]*)\])?\{([^{}]*)\}/g,(_,below,above)=>' —('+[above,below].filter(Boolean).join('; ')+')→ ');
-  s=s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1/$2');
-  const sub={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋'};
-  const sup={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻'};
-  s=s.replace(/_\{?([0-9+-]+)\}?/g,(_,v)=>Array.from(v).map(c=>sub[c]||c).join(''));
-  s=s.replace(/\^\{?([0-9+-]+)\}?/g,(_,v)=>Array.from(v).map(c=>sup[c]||c).join(''));
-  return s.replace(/\\\(|\\\)|\\\[|\\\]|\$/g,'')
-          .replace(/\\(?:,|;|:|!)/g,' ')
-          .replace(/[ \t]{2,}/g,' ').trim();
+  return ESRich.math(s).replace(/[ \t]{2,}/g,' ').trim();
 }
 function formatAIAnswer(value){
-  const safe=escHTML(normalizeAIMath(value));
-  const lines=safe.split(/\r?\n/); let out='',list='';
-  function closeList(){if(list){out+='</'+list+'>';list='';}}
-  lines.forEach(function(line){
-    const s=line.trim();
-    if(!s){closeList();return;}
-    const h=s.match(/^#{1,3}\s+(.+)$/);
-    const bullet=s.match(/^[-*•]\s+(.+)$/);
-    const numbered=s.match(/^\d+[.)]\s+(.+)$/);
-    if(h){closeList();out+='<h3>'+h[1]+'</h3>';return;}
-    if(bullet||numbered){
-      const type=bullet?'ul':'ol';
-      if(list!==type){closeList();list=type;out+='<'+type+'>';}
-      out+='<li>'+((bullet||numbered)[1])+'</li>';return;
-    }
-    closeList();
-    out+='<p>'+s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<strong>$1</strong>').replace(/`([^`]+)`/g,'<code>$1</code>')+'</p>';
-  });
-  closeList();return out;
+  return ESRich.fromText(normalizeAIMath(value));
 }
 function renderAIAnswer(box,answer){
-  box.innerHTML='<div class="es-ai-answer-head"><span class="es-ai-answer-avatar">🤖</span><span><span class="es-ai-answer-title">EduSpark AI का जवाब</span><span class="es-ai-answer-sub">आपके सवाल का आसान और विस्तृत समाधान</span></span></div><div class="es-ai-answer-body">'+formatAIAnswer(answer)+'</div><div class="es-ai-answer-foot"><span>⚠️ महत्वपूर्ण जानकारी को किताब/आधिकारिक स्रोत से जाँचें</span><button class="es-ai-copy" type="button" onclick="copyAIAnswer()">जवाब कॉपी करें</button></div>';
+  box.innerHTML='<div class="es-ai-answer-head"><span class="es-ai-answer-avatar">🤖</span><span><span class="es-ai-answer-title">EduSpark AI का जवाब</span><span class="es-ai-answer-sub">आपके सवाल का आसान और विस्तृत समाधान</span></span></div><div class="es-ai-answer-body es-rich">'+formatAIAnswer(answer)+'</div><div class="es-ai-answer-foot"><span>⚠️ महत्वपूर्ण जानकारी को किताब/आधिकारिक स्रोत से जाँचें</span><button class="es-ai-copy" type="button" onclick="copyAIAnswer()">जवाब कॉपी करें</button></div>';
   box.dataset.answer=normalizeAIMath(answer);
 }
 async function saveAIDoubt(question,answer,subject,topic){
@@ -4356,16 +4333,13 @@ function toggleDoubtHistory(){
   renderUnifiedDoubtHistory();
 }
 function renderDoubtAnswerHtml(input){
-  const doc=new DOMParser().parseFromString(String(input||''),'text/html');
-  const allowed=new Set(['P','BR','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','SPAN','DIV','FONT']);
-  function clean(node){Array.from(node.childNodes).forEach(n=>{if(n.nodeType===Node.TEXT_NODE)return;if(n.nodeType!==Node.ELEMENT_NODE){n.remove();return;}if(!allowed.has(n.tagName)){n.replaceWith(...Array.from(n.childNodes));return;}Array.from(n.attributes).forEach(a=>{if(a.name!=='style'&&!(n.tagName==='FONT'&&['face','size'].includes(a.name)))n.removeAttribute(a.name);});if(n.hasAttribute('style')){const st=n.style,keep={};const font=st.fontFamily.replace(/['\"]/g,'');if(/^(Arial|Georgia|Times New Roman|Verdana|Poppins|Noto Sans Devanagari)$/.test(font))keep.fontFamily=st.fontFamily;if(/^(12|14|16|18|20|24|28|32)px$/.test(st.fontSize))keep.fontSize=st.fontSize;n.removeAttribute('style');Object.keys(keep).forEach(k=>n.style[k]=keep[k]);}clean(n);});}
-  clean(doc.body);return doc.body.innerHTML;
+  return ESRich.sanitize(input);
 }
 function renderUnifiedDoubtHistory(){
   const root=document.getElementById('aiDoubtHistory');if(!root)return;
   const list=root.querySelector('.es-ai-history-list');if(!list)return;
   const regular=(_studentDoubtsCache||[]).filter(d=>d.board===curBoard).map(d=>({
-    id:d.id,question:d.text||'',answer:d.answer||'',subject:subjDisplayName(curBoard,d.subject),
+    id:d.id,question:d.text||'',answer:d.answer||'',answerHtml:d.answerHtml||'',subject:subjDisplayName(curBoard,d.subject),
     topic:d.topic||'',date:d.date||'',status:d.status==='answered'?'answered':'pending',kind:'student'
   }));
   const ai=(_aiHistoryDocs||[]).map(d=>({
@@ -4380,7 +4354,7 @@ function renderUnifiedDoubtHistory(){
   list.innerHTML=visible.map(d=>{
     const date=d.date?new Date(d.date).toLocaleDateString('hi-IN',{day:'numeric',month:'short'}):'अभी-अभी';
     const status=d.status==='answered'?'Answered':'Pending';
-    return '<details class="es-ai-history-item"><summary><span class="es-ai-history-avatar">'+(d.kind==='ai'?'✦':'?')+'</span><span style="min-width:0;flex:1">'+escHTML(d.question||'पुराना सवाल')+'</span><span class="es-ai-history-status '+d.status+'">'+(d.status==='answered'?'✓ ':'◷ ')+status+'</span></summary><div class="es-ai-history-meta">'+escHTML([d.subject,d.topic,date].filter(Boolean).join(' • '))+'</div><p>'+(d.answer?(d.answerHtml?renderDoubtAnswerHtml(d.answerHtml):escHTML(d.answer)):'जवाब अभी उपलब्ध नहीं है।')+'</p></details>';
+    return '<details class="es-ai-history-item"><summary><span class="es-ai-history-avatar">'+(d.kind==='ai'?'✦':'?')+'</span><span style="min-width:0;flex:1">'+escHTML(d.question||'पुराना सवाल')+'</span><span class="es-ai-history-status '+d.status+'">'+(d.status==='answered'?'✓ ':'◷ ')+status+'</span></summary><div class="es-ai-history-meta">'+escHTML([d.subject,d.topic,date].filter(Boolean).join(' • '))+'</div><div class="es-hist-ans es-rich">'+(d.answer?(d.answerHtml?renderDoubtAnswerHtml(d.answerHtml):formatAIAnswer(d.answer)):'जवाब अभी उपलब्ध नहीं है।')+'</div></details>';
   }).join('');
   const view=document.getElementById('doubtHistoryViewBtn');if(view){view.style.display=docs.length>4?'':'none';view.textContent=_doubtHistoryExpanded?'Show Less ↑':'View All →';}
 }
@@ -4404,10 +4378,13 @@ async function clearDoubtHistory(){
   }catch(e){showToast('❌ History clear नहीं हो पाई');}
 }
 function copyAIAnswer(){
-  const box=document.getElementById('aiAnswer');if(!box||!box.dataset.answer)return;
-  const value=box.dataset.answer;
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(()=>showToast('✅ जवाब कॉपी हो गया')).catch(()=>showToast('कॉपी नहीं हो पाया'));
-  else showToast('कॉपी सुविधा उपलब्ध नहीं है');
+  const body=document.querySelector('#aiAnswer .es-ai-answer-body');if(!body)return;
+  const text=body.innerText, done=()=>showToast('✅ जवाब कॉपी हो गया'), fail=()=>showToast('कॉपी नहीं हो पाया');
+  if(!navigator.clipboard){ showToast('कॉपी सुविधा उपलब्ध नहीं है'); return; }
+  const plain=()=>navigator.clipboard.writeText(text).then(done).catch(fail);
+  if(window.ClipboardItem && navigator.clipboard.write){   // bold/heading bhi saath jaaye
+    navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([body.innerHTML],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]).then(done).catch(plain);
+  } else plain();
 }
 async function explainQ(gi, pre){
   const it = (pre==='live') ? _liveItem : _akItems[gi-1]; if(!it) return;
@@ -5907,7 +5884,7 @@ $('espClose').onclick=()=>{$('espCp').hidden=true};
 document.addEventListener('pointerdown',e=>{const p=$('espCp'),b=$('espCb');if(!p.hidden&&!p.contains(e.target)&&!b.contains(e.target))p.hidden=true;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('espCp').hidden)$('espCp').hidden=true;});
 $('espQ').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('espS').click();}});
-const renderChatText=(el,value)=>{el.replaceChildren();const inline=(parent,line)=>{const re=/(\*\*[^*]+\*\*)/g;let last=0,m;while((m=re.exec(line))){if(m.index>last)parent.append(document.createTextNode(line.slice(last,m.index)));const strong=document.createElement('strong');strong.textContent=m[0].slice(2,-2);parent.append(strong);last=re.lastIndex}if(last<line.length)parent.append(document.createTextNode(line.slice(last)))};const lines=String(value??'').replace(/\r\n?/g,'\n').split('\n');let list=null;for(const raw of lines){const line=raw.trim();if(!line){list=null;continue}const bullet=line.match(/^[-*•]\s+(.+)$/);const numbered=line.match(/^\d+[.)]\s+(.+)$/);if(bullet||numbered){const tag=bullet?'ul':'ol';if(!list||list.tagName.toLowerCase()!==tag){list=document.createElement(tag);el.append(list)}const li=document.createElement('li');inline(li,(bullet||numbered)[1]);list.append(li);continue}list=null;const p=document.createElement('p');inline(p,line.replace(/^#{1,6}\s+/,''));el.append(p)}};const say=t=>{const e=document.createElement('p');e.className='espP-msg '+(t.indexOf('आप: ')===0?'user':'assistant');renderChatText(e,t);$('espM').append(e);e.scrollIntoView({block:'end'});return e};let busy;$('espS').onclick=async()=>{const q=$('espQ').value.trim();if(!q||busy)return;if(!auth.currentUser){say('AI से पूछने के लिए पहले Sign In करें।');return googleSignIn()}
+const renderChatText=(el,value)=>{el.replaceChildren();const inline=(parent,line)=>{const re=/(\*\*[^*]+\*\*)/g;let last=0,m;while((m=re.exec(line))){if(m.index>last)parent.append(document.createTextNode(line.slice(last,m.index)));const strong=document.createElement('strong');strong.textContent=m[0].slice(2,-2);parent.append(strong);last=re.lastIndex}if(last<line.length)parent.append(document.createTextNode(line.slice(last)))};const lines=normalizeAIMath(value).replace(/\r\n?/g,'\n').split('\n');let list=null;for(const raw of lines){const line=raw.trim();if(!line){list=null;continue}const bullet=line.match(/^[-*•]\s+(.+)$/);const numbered=line.match(/^\d+[.)]\s+(.+)$/);if(bullet||numbered){const tag=bullet?'ul':'ol';if(!list||list.tagName.toLowerCase()!==tag){list=document.createElement(tag);el.append(list)}const li=document.createElement('li');inline(li,(bullet||numbered)[1]);list.append(li);continue}list=null;const head=/^#{1,6}\s+/.test(line);const p=document.createElement('p');inline(head?p.appendChild(document.createElement('strong')):p,head?line.replace(/^#{1,6}\s+/,'').replace(/\*\*/g,''):line);el.append(p)}};const say=t=>{const e=document.createElement('p');e.className='espP-msg '+(t.indexOf('आप: ')===0?'user':'assistant');renderChatText(e,t);$('espM').append(e);e.scrollIntoView({block:'end'});return e};let busy;$('espS').onclick=async()=>{const q=$('espQ').value.trim();if(!q||busy)return;if(!auth.currentUser){say('AI से पूछने के लिए पहले Sign In करें।');return googleSignIn()}
  busy=1;$('espQ').value='';say('आप: '+q);const r=say('सोच रहा हूँ…');
  try{const d=await ES.aiRequest(AI_WORKER_URL,{idToken:await auth.currentUser.getIdToken(),question:q,board:curBoard,subject:'',topic:''});renderChatText(r,d.answer)}catch(e){r.textContent='जवाब नहीं मिला, दोबारा कोशिश करें।'}busy=0};
 })();

@@ -17,6 +17,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="/es-rich.js"></script>
 
 <script>
 const FB_CFG = {
@@ -273,10 +274,14 @@ button,input,select,textarea{max-width:100%}
 
 /* Rich doubt-answer editor */
 .doubt-editor-wrap{border:1px solid var(--g200);border-radius:12px;padding:8px;background:#fff}
-.doubt-editor-tools{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
-.doubt-editor-tools button,.doubt-editor-tools select{border:1px solid var(--g200);background:var(--g50);border-radius:7px;padding:6px 8px;font:600 11px Poppins,sans-serif;color:var(--navy);cursor:pointer;width:auto;margin:0;min-height:30px}
-.doubt-editor-tools select{max-width:145px}
 .doubt-rich-editor{min-height:145px;max-height:360px;overflow:auto;border:1px solid var(--g200);border-radius:8px;padding:12px;font:14px/1.65 Poppins,sans-serif;color:var(--g800);outline:none;overflow-wrap:anywhere}
+/* Formatted answers (heading, bold, list, table) */
+.es-rich{overflow-wrap:anywhere;white-space:normal}
+.es-rich h2{font-size:1.3em;font-weight:800;margin:10px 0 6px}.es-rich h3{font-size:1.15em;font-weight:700;margin:8px 0 5px}
+.es-rich p{margin:6px 0}.es-rich strong,.es-rich b{font-weight:700}
+.es-rich ul,.es-rich ol{margin:6px 0;padding-left:20px}.es-rich li{margin:3px 0}
+.es-rich table{border-collapse:collapse;display:block;max-width:100%;overflow-x:auto;margin:6px 0}.es-rich th,.es-rich td{border:1px solid #94a3b8;padding:4px 7px;text-align:left}
+.es-rich pre{white-space:pre-wrap;margin:6px 0}
 .doubt-rich-editor:empty:before{content:attr(data-placeholder);color:var(--g400)}
 .doubt-rich-editor h2{font-size:1.35em;color:var(--navy);margin:8px 0}.doubt-rich-editor h3{font-size:1.15em;color:var(--navy);margin:7px 0}.doubt-rich-editor p{margin:6px 0}.doubt-editor-actions{display:flex;gap:7px;justify-content:flex-end;margin-top:8px}
 </style>
@@ -711,7 +716,8 @@ button,input,select,textarea{max-width:100%}
         <select id="adExamFilter" aria-label="Exam / Board filter"><option value="all">सभी Exams / Boards</option></select>
         <select id="adSubjectFilter" aria-label="Subject filter"><option value="all">सभी Subjects</option></select>
       </div>
-      <div id="adDoubtsCount" class="hint" style="margin-bottom:10px;">सभी doubts लोड हो रहे हैं...</div>
+      <select id="adStatusFilter" style="width:100%;margin-bottom:10px;"><option value="all">Pending + Answered</option><option value="pending">⏳ सिर्फ़ Pending</option><option value="answered">✅ सिर्फ़ Answered</option></select>
+<div id="adDoubtsCount" class="hint" style="margin-bottom:10px;">सभी doubts लोड हो रहे हैं...</div>
       <div id="aDoubtsList"></div>
     </div>
   </div>
@@ -728,7 +734,7 @@ button,input,select,textarea{max-width:100%}
     <div class="h2">👥 Students <span class="sp"></span><span id="stCount" class="badge"></span></div>
     <div class="toolbar">
       <input id="stSearch" placeholder="username (शुरुआत) या पूरा email" autocomplete="off">
-      <select id="stFilter"><option value="all">सभी students</option><option value="blocked">🚫 Blocked users</option></select>
+      <select id="stFilter"><option value="all">सभी students</option><option value="new1">🆕 आज के नए</option><option value="act1">🟢 Active (24 घंटे)</option><option value="act7">📅 Active (7 दिन)</option><option value="act30">🗓️ Active (30 दिन)</option><option value="tokens">🔔 Notification on</option><option value="blocked">🚫 Blocked users</option></select>
       <button class="mini pri" data-v2="stSearch">🔍 खोजें</button>
     </div>
     <div id="stList"></div>
@@ -1580,17 +1586,18 @@ function notifStatusText(n){
   if(n.status==='pending' && n.attempts) return '🔁 दोबारा कोशिश होगी ('+n.attempts+'/3)'+(n.lastError?': '+esc(n.lastError):'');
   return '⏳ Pending';
 }
-function renderNotifyHistory(){
+function renderNotifyHistory(only){
   const el = document.getElementById('notifyHistoryList');
-  db.collection('notificationQueue').orderBy('createdAt','desc').limit(10).get().then(snap=>{
-    const items = snap.docs.map(d=>({id:d.id,...d.data()}));
+  const col = db.collection('notificationQueue');
+  (only ? col.where('status','==',only).limit(100) : col.orderBy('createdAt','desc').limit(10)).get().then(snap=>{
+    const items = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
     el.innerHTML = items.length ? items.map(n=>`
       <div class="mgmt-item">
         <div>
           <div class="mgmt-nm">${esc(n.title)}</div>
           <div class="mgmt-sb">${esc(n.body)} • ${n.audience==='all'?'सभी':esc(n.audience)} • ${notifStatusText(n)}</div>
         </div>
-      </div>`).join('') : '<div style="font-size:11px;color:var(--g600);padding:8px 0;">अभी तक कोई notification नहीं भेजा।</div>';
+      </div>`).join('') : '<div style="font-size:11px;color:var(--g600);padding:8px 0;">' + (only ? 'Queue में कोई ' + only + ' notification नहीं।' : 'अभी तक कोई notification नहीं भेजा।') + '</div>';
   }).catch(()=>{ el.innerHTML=''; });
 }
 
@@ -1735,12 +1742,7 @@ function delPYQ(id){
 // DOUBTS
 // ══════════════════════════════════════════
 
-function sanitizeDoubtHtml(input){
-  const doc=new DOMParser().parseFromString(String(input||''),'text/html');
-  const allowed=new Set(['P','BR','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','SPAN','DIV','FONT']);
-  function clean(node){Array.from(node.childNodes).forEach(n=>{if(n.nodeType===Node.TEXT_NODE)return;if(n.nodeType!==Node.ELEMENT_NODE){n.remove();return;}if(!allowed.has(n.tagName)){n.replaceWith(...Array.from(n.childNodes));return;}Array.from(n.attributes).forEach(a=>{if(a.name!=='style'&&!(n.tagName==='FONT'&&['face','size'].includes(a.name)))n.removeAttribute(a.name);});if(n.hasAttribute('style')){const st=n.style;const keep={};if(/^(Arial|Georgia|Times New Roman|Verdana|Poppins|Noto Sans Devanagari)$/.test(st.fontFamily.replace(/['\"]/g,'')))keep.fontFamily=st.fontFamily;if(/^(12|14|16|18|20|24|28|32)px$/.test(st.fontSize))keep.fontSize=st.fontSize;n.removeAttribute('style');Object.keys(keep).forEach(k=>n.style[k]=keep[k]);}clean(n);});}
-  clean(doc.body);return doc.body.innerHTML;
-}
+function sanitizeDoubtHtml(input){ return ESRich.sanitize(input); }
 
 let _adminDoubtsCache = [];
 function renderADoubts(){
@@ -1767,7 +1769,8 @@ function renderADoubts(){
 function renderADoubtsFiltered(){
   const exam=document.getElementById('adExamFilter')?.value||'all';
   const subject=document.getElementById('adSubjectFilter')?.value||'all';
-  const filtered=_adminDoubtsCache.filter(d=>(exam==='all'||String(d.board||'')===exam)&&(subject==='all'||String(d.subject||'')===subject));
+  const status_=document.getElementById('adStatusFilter')?.value||'all';
+  const filtered=_adminDoubtsCache.filter(d=>(status_==='all'||(d.status==='answered'?'answered':'pending')===status_)&&(exam==='all'||String(d.board||'')===exam)&&(subject==='all'||String(d.subject||'')===subject));
   const count=document.getElementById('adDoubtsCount');
   const pending=filtered.filter(d=>d.status!=='answered').length;
   const answered=filtered.length-pending;
@@ -1781,7 +1784,7 @@ function renderADoubtsFiltered(){
       '<div style="width:100%;"><div class="mgmt-nm">❓ '+esc(d.text||'')+'</div>'+
       '<div class="mgmt-sb">'+esc(d.name||'Student')+' • '+esc(d.board||'Exam not set')+' • '+esc(d.subject||'Subject not set')+(d.topic?' • '+esc(d.topic):'')+(date?' • '+esc(date):'')+'</div>'+
       '<div class="mgmt-sb" style="margin-top:4px;">'+(d.status==='answered'?'✅ Answered':'⏳ Pending')+'</div></div>'+
-      (d.status==='answered'?'<div class="d-ans" style="width:100%;">✅ '+(d.answerHtml?sanitizeDoubtHtml(d.answerHtml):esc(d.answer||''))+'</div><div style="width:100%;text-align:right;"><button class="rply-btn" data-act="editDoubt" data-id="'+esc(d.id)+'">✏️ Edit Answer</button> <button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑 Delete</button></div>':'<div class="doubt-editor-wrap" style="width:100%;"><div class="doubt-editor-tools"><select aria-label="Font" data-editor-cmd="fontName"><option value="Poppins">Poppins</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Verdana">Verdana</option><option value="Noto Sans Devanagari">Noto Sans Devanagari</option></select><select aria-label="Font size" data-editor-cmd="fontSize"><option value="2">Small</option><option value="3" selected>Normal</option><option value="4">Large</option><option value="5">Extra large</option></select><button type="button" data-editor-cmd="formatBlock" data-editor-value="h2">H2</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="h3">H3</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="p">¶</button><button type="button" data-editor-cmd="bold"><b>B</b></button><button type="button" data-editor-cmd="italic"><i>I</i></button><button type="button" data-editor-cmd="underline"><u>U</u></button><button type="button" data-editor-cmd="insertUnorderedList">• List</button><button type="button" data-editor-cmd="insertOrderedList">1. List</button></div><div id="ans_'+esc(d.id)+'" class="doubt-rich-editor" contenteditable="true" data-placeholder="जवाब लिखें..."></div><div class="doubt-editor-actions"><button class="rply-btn" data-act="replyDoubt" data-id="'+esc(d.id)+'">✅ जवाब Publish करें</button><button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑</button></div></div>')+
+      (d.status==='answered'?'<div class="d-ans es-rich" style="width:100%;">✅ '+(d.answerHtml?sanitizeDoubtHtml(d.answerHtml):esc(d.answer||''))+'</div><div style="width:100%;text-align:right;"><button class="rply-btn" data-act="editDoubt" data-id="'+esc(d.id)+'">✏️ Edit Answer</button> <button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑 Delete</button></div>':'<div class="doubt-editor-wrap" style="width:100%;"><div id="ans_'+esc(d.id)+'" class="doubt-rich-editor es-rich" contenteditable="true" data-placeholder="जवाब लिखें..."></div><div class="doubt-editor-actions"><button class="rply-btn" data-act="replyDoubt" data-id="'+esc(d.id)+'">✅ जवाब Publish करें</button><button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑</button></div></div>')+
       
       '</div>';
   }).join(''):'<div class="empty"><div class="ei">💬</div><p>इस filter में कोई doubt नहीं मिला।</p></div>';
@@ -1789,14 +1792,15 @@ function renderADoubtsFiltered(){
 // Filter controls dynamically populate hote hain; delegated listener refresh ke baad bhi kaam karega.
 (function(){
   document.addEventListener('change',function(e){
-    if(e.target && (e.target.id==='adExamFilter'||e.target.id==='adSubjectFilter')) renderADoubtsFiltered();
+    if(e.target && (e.target.id==='adExamFilter'||e.target.id==='adSubjectFilter'||e.target.id==='adStatusFilter')) renderADoubtsFiltered();
   });
 })();
 function replyDoubt(id){
   const editor=document.getElementById('ans_'+id);
   const raw=editor ? (editor.isContentEditable ? editor.innerHTML : editor.value) : '';
   const rich=!!(editor && editor.isContentEditable);
-  const answerHtml=rich?sanitizeDoubtHtml(raw):'';
+  if(rich && editor.innerText.trim()) editor.innerHTML=ESRich.tidy(editor);
+  const answerHtml=rich?sanitizeDoubtHtml(editor.innerHTML):'';
   const ans=(rich ? editor.innerText : raw).trim();
   if(!ans){ showToast('❌ जवाब खाली है!'); return; }
   const ref = db.collection('doubts').doc(id);
@@ -1820,11 +1824,12 @@ function editDoubt(id){
   const d=_adminDoubtsCache.find(x=>x.id===id);if(!d)return;
   const btn=document.querySelector('[data-act="editDoubt"][data-id="'+id+'"]');
   const card=btn&&btn.closest('.mgmt-item');if(!card)return;
-  card.innerHTML='<div class="mgmt-nm">✏️ जवाब Edit करें</div><div class="doubt-editor-wrap" style="width:100%;"><div class="doubt-editor-tools"><select aria-label="Font" data-editor-cmd="fontName"><option value="Poppins">Poppins</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Verdana">Verdana</option><option value="Noto Sans Devanagari">Noto Sans Devanagari</option></select><select aria-label="Font size" data-editor-cmd="fontSize"><option value="2">Small</option><option value="3">Normal</option><option value="4">Large</option><option value="5">Extra large</option></select><button type="button" data-editor-cmd="formatBlock" data-editor-value="h2">H2</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="h3">H3</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="p">¶</button><button type="button" data-editor-cmd="bold"><b>B</b></button><button type="button" data-editor-cmd="italic"><i>I</i></button><button type="button" data-editor-cmd="underline"><u>U</u></button><button type="button" data-editor-cmd="insertUnorderedList">• List</button><button type="button" data-editor-cmd="insertOrderedList">1. List</button></div><div id="editAns_'+esc(id)+'" class="doubt-rich-editor" contenteditable="true">'+(d.answerHtml?sanitizeDoubtHtml(d.answerHtml):esc(d.answer||''))+'</div><div class="doubt-editor-actions"><button class="rply-btn" data-act="saveDoubtEdit" data-id="'+esc(id)+'">💾 Update Answer</button><button class="del-btn" data-act="cancelDoubtEdit" data-id="'+esc(id)+'">Cancel</button></div></div>';
+  card.innerHTML='<div class="mgmt-nm">✏️ जवाब Edit करें</div><div class="doubt-editor-wrap" style="width:100%;"><div id="editAns_'+esc(id)+'" class="doubt-rich-editor es-rich" contenteditable="true">'+(d.answerHtml?sanitizeDoubtHtml(d.answerHtml):esc(d.answer||''))+'</div><div class="doubt-editor-actions"><button class="rply-btn" data-act="saveDoubtEdit" data-id="'+esc(id)+'">💾 Update Answer</button><button class="del-btn" data-act="cancelDoubtEdit" data-id="'+esc(id)+'">Cancel</button></div></div>';
 }
 function cancelDoubtEdit(id){renderADoubtsFiltered();}
 function saveDoubtEdit(id){
   const editor=document.getElementById('editAns_'+id);if(!editor)return;
+  if(editor.innerText.trim()) editor.innerHTML=ESRich.tidy(editor);
   const answerHtml=sanitizeDoubtHtml(editor.innerHTML),answer=editor.innerText.trim();
   if(!answer){showToast('❌ जवाब खाली है!');return;}
   db.collection('doubts').doc(id).update({answer,answerHtml,updatedAt:new Date().toISOString()})
@@ -1839,9 +1844,14 @@ function delDoubt(id){
     .catch(e=>showToast('❌ Error: '+e.message));
 }
 
-// Rich editor toolbar: formatting commands operate only on the associated answer editor.
-document.addEventListener('click',function(e){const b=e.target.closest('[data-editor-cmd]');if(!b)return;const wrap=b.closest('.doubt-editor-wrap'),ed=wrap&&wrap.querySelector('.doubt-rich-editor');if(!ed)return;ed.focus();const cmd=b.getAttribute('data-editor-cmd'),value=b.getAttribute('data-editor-value')||b.value||null;try{document.execCommand(cmd,false,value);}catch(err){console.warn('Editor command failed',err);}});
-document.addEventListener('change',function(e){const s=e.target.closest('[data-editor-cmd]');if(!s)return;const wrap=s.closest('.doubt-editor-wrap'),ed=wrap&&wrap.querySelector('.doubt-rich-editor');if(ed){ed.focus();document.execCommand(s.getAttribute('data-editor-cmd'),false,s.value);}});
+// Formatted paste: bold, heading, paragraph, list, table aur maths symbols waise hi aate hain
+document.addEventListener('paste',function(e){
+  const ed=e.target && e.target.nodeType===1 ? e.target.closest('.doubt-rich-editor') : e.target && e.target.parentElement && e.target.parentElement.closest('.doubt-rich-editor');
+  if(!ed || !e.clipboardData) return;
+  const html=ESRich.fromClipboard(e.clipboardData.getData('text/html'), e.clipboardData.getData('text/plain'));
+  if(!html) return;
+  e.preventDefault(); document.execCommand('insertHTML', false, html);
+});
 
 // ── Safe click handler: doc ID kabhi inline JS/HTML me nahi jaata — data-id attribute se aata hai ──
 (function(){
@@ -2103,7 +2113,7 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
   async function v2Logout(){
     try{ await Promise.race([logActAsync('logout', 'system', '', ''), new Promise(function(r){ setTimeout(r, 1500); })]); }catch(e){}
     auth.signOut().catch(function(){});
-    clearGate(); ROLE = ''; navBuilt = false; showGate(); showToast('✅ Logout हो गए');
+    startLive(''); clearGate(); ROLE = ''; navBuilt = false; showGate(); showToast('✅ Logout हो गए');
   }
 
   // ───────────── Activity log (har admin/staff action) ─────────────
@@ -2215,13 +2225,56 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
   }
   function closeModal(){ const m = $('v2Modal'); m.classList.remove('open'); m._onClose = null; $('v2ModalBody').innerHTML = ''; }
   const LOADERS = {
-    dash: function(){ loadDash(false); }, students: function(a){ $('stFilter').value = a === 'blocked' ? 'blocked' : 'all'; loadStudents(true); },
-    staff: loadStaff, academic: renderAcademic, courses: loadCourses, notifyhealth: loadNotifyHealth, settings: loadSettings,
+    dash: function(){ loadDash(false); }, students: function(a){ $('stSearch').value = ''; $('stFilter').value = a || 'all'; loadStudents(true); },
+    staff: loadStaff, academic: renderAcademic, courses: function(a){ $('coType').value = a || ''; $('coBoard').value = ''; $('coState').value = ''; $('coQ').value = ''; loadCourses(a); }, notifyhealth: loadNotifyHealth, settings: loadSettings,
     logs: function(){ loadLogs(true); }, security: renderSecurity, backup: renderBackup, soon: renderSoon,
-    manage: function(){ renderAManage(); renderQuizManage(); }, doubts: function(){ renderADoubts(); }, offers: function(){ renderOffers(); },
-    pyq: function(){ renderPYQManage(); }, community: function(){ loadCommunityConfig(); }, notify: function(){ loadNotifyStats(); renderNotifyHistory(); }
+    manage: function(a){ $('aManageList').style.display = a === 'quizzes' ? 'none' : ''; renderAManage(); renderQuizManage(); }, doubts: function(a){ $('adStatusFilter').value = a || 'all'; $('adExamFilter').value = 'all'; $('adSubjectFilter').value = 'all'; renderADoubts(); }, offers: function(){ renderOffers(); },
+    pyq: function(){ renderPYQManage(); }, community: function(){ loadCommunityConfig(); }, notify: function(a){ loadNotifyStats(); renderNotifyHistory(a); if(a) $('notifyHistoryList').scrollIntoView({ block:'center' }); }
   };
+  // ───────────── Live sync: database badle to khula hua section apne-aap refresh ─────────────
+  // Har second poll nahi (free quota khatam ho jata) — Firestore listener badlav turant bhejta hai.
+  const LIVE = { off: [], timer: null, tick: null };
+  const LIVE_COLLS = { students:['students','blockedUsers'], staff:['staff'], courses:['content'], manage:['content','quizzes'], pyq:['pyq'], doubts:['doubts'], offers:['offers'], notify:['notificationQueue'], notifyhealth:['notificationState','notificationQueue'], logs:['adminLogs'], settings:[], dash:['doubts','content','quizzes','pyq'] };
+  function liveBusy(tab){   // admin kuch likh raha ho to use mat mitao
+    const box = $('aTab_' + tab), a = document.activeElement;
+    if($('v2Modal').classList.contains('open')) return true;
+    if(a && box && box.contains(a) && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return true;
+    return !!box && (Array.from(box.querySelectorAll('.doubt-rich-editor')).some(function(e){ return e.textContent.trim(); }) || !!box.querySelector('[id^="editAns_"]'));
+  }
+  function liveRefresh(tab, arg){
+    clearTimeout(LIVE.timer);
+    LIVE.timer = setTimeout(function(){
+      if(parseTarget(CUR_KEY).tab !== tab) return;
+      if(document.hidden || liveBusy(tab)){ liveRefresh(tab, arg); return; }
+      const y = window.scrollY;
+      try{
+        if(tab === 'dash') loadDash(true, true);
+        else if(tab === 'students') loadStudents(true);
+        else if(tab === 'courses') loadCourses(arg);
+        else if(tab === 'manage'){ renderAManage(); renderQuizManage(); }
+        else if(tab === 'doubts') renderADoubts();
+        else if(tab === 'notify'){ loadNotifyStats(); renderNotifyHistory(arg); }
+        else if(LOADERS[tab]) LOADERS[tab](arg);
+      }catch(e){ console.warn('live refresh', e); }
+      setTimeout(function(){ window.scrollTo(0, y); }, 400);
+    }, 1500);
+  }
+  function startLive(tab, arg){
+    LIVE.off.forEach(function(f){ try{ f(); }catch(e){} }); LIVE.off = []; clearTimeout(LIVE.timer); clearInterval(LIVE.tick);
+    (LIVE_COLLS[tab] || []).forEach(function(name){
+      try{
+        let q = db.collection(name), first = true;
+        // bade collections me sirf sabse naya doc sunte hain (reads bachane ke liye)
+        if(name === 'students') q = q.orderBy('createdAt', 'desc').limit(1);
+        else if(name === 'adminLogs') q = q.orderBy('at', 'desc').limit(1);
+        LIVE.off.push(q.onSnapshot(function(){ if(first){ first = false; return; } liveRefresh(tab, arg); }, function(e){ console.warn('live sync ' + name, e && e.code); }));
+      }catch(e){ console.warn('live sync', e); }
+    });
+    if(tab === 'dash') LIVE.tick = setInterval(function(){ if(!document.hidden) liveRefresh('dash'); }, 60000);   // counts ke liye listener nahi hota
+  }
+
   async function go(target){
+    if(target.charAt(0) === '#'){ const el = $(target.slice(1)); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
     const p = parseTarget(target), meta = TABS[p.tab];
     if(!meta){ showToast('❌ पेज नहीं मिला'); return; }
     if(!gateValid()){ showGate(); return; }
@@ -2238,16 +2291,17 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
     CUR_KEY = target; LAST_ACT = Date.now();
     $('tbTitle').textContent = '⚙️ ' + (p.tab === 'soon' && SOON[p.arg] ? SOON[p.arg].t : meta.t);
     buildNav(); closeNav();
-    try{ history.replaceState(null, '', '#' + p.tab); }catch(e){}
+    try{ history.replaceState(history.state, '', '#' + p.tab); }catch(e){}
     window.scrollTo({ top: 0 });
     try{ const f = LOADERS[p.tab]; if(f) f(p.arg); }catch(e){ showToast('❌ ' + e.message); }
+    startLive(p.tab, p.arg);
   }
 
   // ───────────── Native-style edge swipe back gesture (no back button) ─────────────
   async function adminGestureBack(){
-    if($('v2Modal') && $('v2Modal').classList.contains('open')){ closeModal(); return; }
+    if($('v2Modal') && $('v2Modal').classList.contains('open')){ const cb = $('v2Modal')._onClose; closeModal(); if(cb) cb(); return; }
     if($('sideNav') && $('sideNav').classList.contains('open')){ closeNav(); return; }
-    const previous = ADMIN_NAV_STACK.pop();
+    const previous = ADMIN_NAV_STACK.pop() || (CUR_KEY !== 'dash' ? 'dash' : '');
     if(!previous || previous === CUR_KEY) return;
     ADMIN_BACK_NAV = true;
     try{ await go(previous); }finally{ ADMIN_BACK_NAV = false; }
@@ -2267,6 +2321,27 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
     if(Math.abs(dy) > 70 || Math.abs(dx) < 85) return;
     if((start.edge === 'left' && dx > 0) || (start.edge === 'right' && dx < 0)) adminGestureBack();
   }, { passive:true });
+  // Phone ka system back gesture / button: history me ek "guard" entry rakhte hain, popstate par panel ke andar peeche jaate hain.
+  // Guard pehle asli touch ke baad lagta hai (Chrome bina touch wali entry ko skip kar deta hai).
+  let backExit = false;
+  function panelOpen(){ return $('adminApp') && $('adminApp').style.display === 'block'; }
+  function armBackGuard(){
+    if(backExit || !panelOpen()) return;
+    try{ if(!(history.state && history.state.adminGuard)) history.pushState({ adminGuard:true }, '', location.href); }catch(e){}
+  }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, armBackGuard, { passive:true }); });
+  window.addEventListener('popstate', function(e){
+    window._admPopAt = Date.now();   // back se purana #hash lautta hai — hashchange use navigate na kare
+    if((e.state && e.state.adminGuard) || !panelOpen() || backExit) return;
+    const atRoot = !ADMIN_NAV_STACK.length && !document.querySelector('#v2Modal.open, #sideNav.open') && CUR_KEY === 'dash';
+    if(atRoot){   // Dashboard par: ek aur back se bahar
+      backExit = true; showToast('बाहर निकलने के लिए एक बार और back करें');
+      setTimeout(function(){ backExit = false; }, 2000);
+      return;
+    }
+    armBackGuard();
+    adminGestureBack();
+  });
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape' && (ADMIN_NAV_STACK.length || ($('sideNav') && $('sideNav').classList.contains('open')) || ($('v2Modal') && $('v2Modal').classList.contains('open')))){ e.preventDefault(); adminGestureBack(); }
   });
@@ -2290,11 +2365,11 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
 
   // ───────────── Dashboard ─────────────
   const DASH = { at: 0, v: {} };
-  async function loadDash(force){
+  async function loadDash(force, quiet){
     const box = $('dashCards'); if(!box) return;
     renderQuick();
     if(!force && DASH.at && Date.now() - DASH.at < 60000){ renderDash(); return; }
-    box.innerHTML = '<div class="hint" style="grid-column:1/-1;">⏳ आँकड़े आ रहे हैं…</div>'; $('dashBody').innerHTML = '';
+    if(!quiet){ box.innerHTML = '<div class="hint" style="grid-column:1/-1;">⏳ आँकड़े आ रहे हैं…</div>'; $('dashBody').innerHTML = ''; }
     const now = Date.now(), DAY = 864e5, su = ROLE === 'super', J = {};
     J.content = ['content']; J.quizzes = ['quizzes']; J.pyq = ['pyq'];
     ['pdf', 'note', 'video', 'dpp', 'quiz'].forEach(function(t){ J['t_' + t] = ['content', [['type', '==', t]]]; });
@@ -2322,8 +2397,8 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
   function renderDash(){
     const v = DASH.v, su = ROLE === 'super';
     const n = function(k){ const x = v[k]; return x ? (x.n + (x.approx ? '+' : '')) : '—'; };
-    const DASH_TARGETS = { students:'students', new1:'students', act1:'students', act7:'students', act30:'students', tokens:'students', blocked:'students:blocked', dPending:'doubts', qPending:'notify', qDead:'notify', offers:'offers', evContent:'courses', evQuizStart:'manage', evQuizDone:'manage', content:'courses', quizzes:'manage', pyq:'pyq', t_pdf:'courses', t_note:'courses', t_video:'courses', t_dpp:'courses', t_quiz:'manage' };
-    const card = function(ic, label, k, sub){ const target = DASH_TARGETS[k] || 'reports'; return '<div class="cd" role="button" tabindex="0" aria-label="' + esc(label + ' खोलें') + '" data-go="' + target + '"><b>' + n(k) + '</b><span>' + ic + ' ' + esc(label) + '</span>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '<i>खोलने के लिए टैप करें ↗</i></div>'; };
+    const DASH_TARGETS = { students:'students', new1:'students:new1', act1:'students:act1', act7:'students:act7', act30:'students:act30', tokens:'students:tokens', blocked:'students:blocked', dPending:'doubts:pending', qPending:'notify:pending', qDead:'notify:dead', offers:'offers', evContent:'#dashUsage', evQuizStart:'#dashUsage', evQuizDone:'#dashUsage', content:'courses', quizzes:'manage:quizzes', pyq:'pyq', t_pdf:'courses:pdf', t_note:'courses:note', t_video:'courses:video', t_dpp:'courses:dpp', t_quiz:'courses:quiz' };
+    const card = function(ic, label, k, sub){ const target = DASH_TARGETS[k] || 'reports'; return '<div class="cd" role="button" tabindex="0" aria-label="' + esc(label + ' खोलें') + '" data-go="' + target + '"><b>' + n(k) + '</b><span>' + ic + ' ' + esc(label) + '</span>' + (sub ? '<i>' + esc(sub) + '</i>' : '') + '</div>'; };
     let h = '';
     if(su){
       const pct = v.students && v.tokens && v.students.n ? Math.round(v.tokens.n * 100 / v.students.n) + '% students' : '';
@@ -2334,10 +2409,12 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
     $('dashCards').innerHTML = h;
     let b = '<div class="h2" style="margin-top:6px;">📚 Content type के हिसाब से</div><div class="cards">' + ['pdf', 'note', 'video', 'dpp', 'quiz'].map(function(t){ return card({ pdf:'📄', note:'🗒️', video:'🎥', dpp:'📗', quiz:'🧩' }[t], t.toUpperCase(), 't_' + t); }).join('') + '</div>';
     if(su){
-      b += '<div class="h2">📊 App usage (signed-in students only)</div><div class="tbl-wrap"><table class="tbl"><tr><th>अवधि</th><th>Content opens</th><th>Quiz starts</th></tr>'
+      b += '<div class="h2" id="dashUsage">📊 App usage (signed-in students only)</div><div class="tbl-wrap"><table class="tbl"><tr><th>अवधि</th><th>Content opens</th><th>Quiz starts</th></tr>'
          + '<tr><td>पिछले 24 घंटे</td><td>' + n('evContent24') + '</td><td>' + n('evQuiz24') + '</td></tr>'
          + '<tr><td>पिछले 7 दिन</td><td>' + n('evContent7') + '</td><td>' + n('evQuiz7') + '</td></tr>'
-         + '<tr><td>पिछले 30 दिन</td><td>' + n('evContent30') + '</td><td>' + n('evQuiz30') + '</td></tr></table></div>'
+         + '<tr><td>पिछले 30 दिन</td><td>' + n('evContent30') + '</td><td>' + n('evQuiz30') + '</td></tr>'
+         + '<tr><td>अब तक कुल</td><td>' + n('evContent') + '</td><td>' + n('evQuizStart') + '</td></tr></table></div>'
+         + '<div class="hint">Quiz completed (अब तक): <b>' + n('evQuizDone') + '</b></div>'
          + '<div class="hint">Content opens = PDF / notes / DPP / video item पर click; वास्तविक file download completion नहीं। Guest sessions analytics में शामिल नहीं हैं।</div>';
       b += '<div class="h2">🗒️ Daily / Weekly / Monthly Report</div><div class="tbl-wrap"><table class="tbl"><tr><th>अवधि</th><th>नए students</th><th>Active students</th></tr>'
          + '<tr><td>आज / 24 घंटे</td><td>' + n('new1') + '</td><td>' + n('act1') + '</td></tr>'
@@ -2372,7 +2449,14 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
     const term = $('stSearch').value.trim().toLowerCase();
     try{
       let q = db.collection('students');
+      const kind = $('stFilter').value, DAY = 864e5;
+      const range = { new1:['createdAt', istDayStart(0, Date.now())], act1:['lastActive', new Date(Date.now() - DAY)], act7:['lastActive', new Date(Date.now() - 7 * DAY)], act30:['lastActive', new Date(Date.now() - 30 * DAY)] }[kind];
       if(term.indexOf('@') > 0) q = q.where('email', '==', term).limit(20);
+      else if(!term && (range || kind === 'tokens')){
+        q = range ? q.where(range[0], '>=', range[1]).orderBy(range[0], 'desc') : q.where('fcmToken', '!=', null);
+        if(ST.last) q = q.startAfter(ST.last);
+        q = q.limit(PAGE);
+      }
       else if(term){ q = q.orderBy('usernameLower'); q = ST.last ? q.startAfter(ST.last) : q.startAt(term); q = q.endAt(term + '\uf8ff').limit(PAGE); }
       else { // Fetch without orderBy: Firestore orderBy(lastActive) silently excludes legacy/guest docs
         // that do not yet have lastActive. Default document-ID order keeps every student visible.
@@ -2380,9 +2464,14 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
         q = q.limit(PAGE);
       }
       const snap = await q.get();
-      snap.docs.forEach(function(d){ const o = Object.assign({ id: d.id }, d.data()); ST.rows.push(o); ST.map[d.id] = o; });
+      let docs = snap.docs;
+      if(reset && !term && !range && kind !== 'tokens'){   // naye + abhi active students pehle page par hamesha
+        const top = await Promise.all(['createdAt', 'lastActive'].map(function(f){ return db.collection('students').orderBy(f, 'desc').limit(PAGE).get(); }));
+        docs = top[0].docs.concat(top[1].docs, docs);
+      }
+      docs.forEach(function(d){ if(ST.map[d.id]) return; const o = Object.assign({ id: d.id }, d.data()); ST.rows.push(o); ST.map[d.id] = o; });
       ST.last = snap.docs.length ? snap.docs[snap.docs.length - 1] : ST.last; ST.more = snap.size === PAGE && term.indexOf('@') < 0;
-      if(!term) ST.rows.sort(function(a,b){ return toMs(b.lastActive || b.updatedAt || b.createdAt) - toMs(a.lastActive || a.updatedAt || a.createdAt); });
+      if(!term) ST.rows.sort(function(a,b){ const t = function(x){ return Math.max(toMs(x.createdAt) || 0, toMs(x.lastActive || x.updatedAt) || 0); }; return t(b) - t(a); });
       renderStudentList();
     }catch(e){ list.innerHTML = '<div class="hint bad">❌ ' + esc(e.message) + '</div>'; }
   }
@@ -2480,10 +2569,12 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
 
   // ───────────── Courses (content list, publish/unpublish, edit, delete) ─────────────
   const CO = { rows: [] };
-  async function loadCourses(){
+  async function loadCourses(type){
     const sel = $('coBoard'); if(sel.options.length < 2) sel.innerHTML = '<option value="">सभी Boards</option>' + Object.keys(SUBJECTS).map(function(b){ return '<option>' + esc(b) + '</option>'; }).join('');
     $('coList').innerHTML = '<div class="hint">⏳ Loading…</div>';
-    try{ const s = await db.collection('content').orderBy('date', 'desc').limit(200).get(); CO.rows = s.docs.map(function(d){ return Object.assign({ id: d.id }, d.data()); }); renderCourses(); }
+    try{ const s = await db.collection('content').orderBy('date', 'desc').limit(200).get(); CO.rows = s.docs.map(function(d){ return Object.assign({ id: d.id }, d.data()); });
+      if(type){ const t = await db.collection('content').where('type', '==', type).limit(500).get(); const have = {}; CO.rows.forEach(function(c){ have[c.id] = 1; }); t.docs.forEach(function(d){ if(!have[d.id]) CO.rows.push(Object.assign({ id: d.id }, d.data())); }); }
+      renderCourses(); }
     catch(e){ $('coList').innerHTML = '<div class="hint bad">❌ ' + esc(e.message) + '</div>'; }
   }
   function visibleCourseRows(){
@@ -2793,7 +2884,7 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
   $('lgFilter').addEventListener('change', renderLogs);
   $('stSearch').addEventListener('keydown', function(e){ if(e.key === 'Enter') loadStudents(true); });
   $('stFilter').addEventListener('change', function(){ loadStudents(true); });
-  window.addEventListener('hashchange', function(){ const h = String(location.hash || '').replace('#', '').split(':')[0]; if(ROLE && TABS[h] && h !== 'soon' && h !== CUR_KEY.split(':')[0] && canAccess(ROLE, h)) go(h); });
+  window.addEventListener('hashchange', function(){ if(Date.now() - (window._admPopAt || 0) < 500) return; const h = String(location.hash || '').replace('#', '').split(':')[0]; if(ROLE && TABS[h] && h !== 'soon' && h !== CUR_KEY.split(':')[0] && canAccess(ROLE, h)) go(h); });
 
   Object.assign(window, { resolveAndEnter: resolveAndEnter, enterAdmin: enterAdmin, go: go, openNav: openNav, closeNav: closeNav, v2Logout: v2Logout, lockAllNow: function(){ A.lockNow(); }, v2ClearGate: clearGate, v2SetScope: function(s){ GATE_SCOPE = s; } });
 })();
