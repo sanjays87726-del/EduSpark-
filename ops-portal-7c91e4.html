@@ -1787,8 +1787,9 @@ function renderADoubtsFiltered(){
 function replyDoubt(id){
   const editor=document.getElementById('ans_'+id);
   const raw=editor ? (editor.isContentEditable ? editor.innerHTML : editor.value) : '';
-  const answerHtml=sanitizeDoubtHtml(raw);
-  const ans=(editor && editor.isContentEditable ? editor.innerText : raw).trim();
+  const rich=!!(editor && editor.isContentEditable);
+  const answerHtml=rich?sanitizeDoubtHtml(raw):'';
+  const ans=(rich ? editor.innerText : raw).trim();
   if(!ans){ showToast('❌ जवाब खाली है!'); return; }
   const ref = db.collection('doubts').doc(id);
   // Optimistic concurrency: agar tab tak kisi aur tab/device se jawab ja chuka ho to uska jawab overwrite nahi hoga
@@ -1796,7 +1797,7 @@ function replyDoubt(id){
     return tx.get(ref).then(function(sn){
       if(!sn.exists) throw new Error('gone');
       if(sn.data().status==='answered') throw new Error('already');
-      tx.update(ref,{answer:ans,answerHtml:answerHtml,status:'answered'});
+      tx.update(ref,rich?{answer:ans,answerHtml:answerHtml,status:'answered'}:{answer:ans,status:'answered'});
     });
   }).then(()=>{ showToast('✅ Reply दे दिया!'); logAct('update:doubts','support','doubts/'+id,'reply'); renderADoubts(); })
     .catch(e=>{
