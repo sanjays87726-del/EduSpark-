@@ -4309,12 +4309,14 @@ function normalizeAIMath(value){
   const sub={'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','=':'₌','(':'₍',')':'₎','n':'ₙ','i':'ᵢ'};
   const sup={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ','i':'ⁱ'};
   const chars=(v,m)=>Array.from(v).map(c=>m[c]||c).join('');
+  // Flatten text labels first so nested braces in xrightarrow labels are handled.
+  s=s.replace(/\\text\s*\{([^{}]*)\}/g,'$1');
   s=s.replace(/\\xrightarrow(?:\[([^\]]*)\])?(?:\{([^}]*)\})?/g,(_,below,above)=>{
-    const clean=v=>String(v||'').replace(/\\text\s*\{([^}]*)\}/g,'$1').replace(/[{}]/g,'').trim();
+    const clean=v=>String(v||'').replace(/[{}]/g,'').trim();
     const a=clean(above),b=clean(below);
     return (a||b)?'—('+[a,b].filter(Boolean).join('; ')+')→':'→';
   });
-  s=s.replace(/\\(?:text|mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g,'$1')
+  s=s.replace(/\\(?:mathrm|mathbf|operatorname)\s*\{([^{}]*)\}/g,'$1')
     .replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,'$1/$2')
     .replace(/\\times/g,'×').replace(/\\cdot/g,'·').replace(/\\div/g,'÷')
     .replace(/\\rightarrow|\\to/g,'→').replace(/\\left|\\right/g,'')
