@@ -1840,7 +1840,8 @@ function delDoubt(id){
 // Rich editor toolbar: formatting commands operate only on the associated answer editor.
 document.addEventListener('click',function(e){const b=e.target.closest('[data-editor-cmd]');if(!b)return;const wrap=b.closest('.doubt-editor-wrap'),ed=wrap&&wrap.querySelector('.doubt-rich-editor');if(!ed)return;ed.focus();const cmd=b.getAttribute('data-editor-cmd'),value=b.getAttribute('data-editor-value')||b.value||null;try{document.execCommand(cmd,false,value);}catch(err){console.warn('Editor command failed',err);}});
 document.addEventListener('change',function(e){const s=e.target.closest('[data-editor-cmd]');if(!s)return;const wrap=s.closest('.doubt-editor-wrap'),ed=wrap&&wrap.querySelector('.doubt-rich-editor');if(ed){ed.focus();document.execCommand(s.getAttribute('data-editor-cmd'),false,s.value);}});
-\n// ── Safe click handler: doc ID kabhi inline JS/HTML me nahi jaata — data-id attribute se aata hai ──
+
+// ── Safe click handler: doc ID kabhi inline JS/HTML me nahi jaata — data-id attribute se aata hai ──
 (function(){
   const ACT = { delPYQ, editPYQ, delContent, delQuiz, replyDoubt, editDoubt, saveDoubtEdit, cancelDoubtEdit, delDoubt, editOffer, toggleOffer, delOffer, reloadDoubts: renderADoubts };
   document.addEventListener('click', function(e){
