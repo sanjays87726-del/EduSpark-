@@ -269,6 +269,15 @@ button,input,select,textarea{max-width:100%}
 #gate #gateGoogleBtn{left:8.163%;top:54.256%;width:83.673%;height:16.838%;margin:0;border:0;border-radius:4.898cqw;background:#0a1a55;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:700 4.082cqw Inter,Roboto,system-ui,sans-serif;cursor:pointer}
 #gate .g-denied{left:6.122%;top:81.197%;width:87.755%;height:8.419%;margin:0;overflow:auto}
 #gate .g-denied:not(.show){display:none}
+
+/* Rich doubt-answer editor */
+.doubt-editor-wrap{border:1px solid var(--g200);border-radius:12px;padding:8px;background:#fff}
+.doubt-editor-tools{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.doubt-editor-tools button,.doubt-editor-tools select{border:1px solid var(--g200);background:var(--g50);border-radius:7px;padding:6px 8px;font:600 11px Poppins,sans-serif;color:var(--navy);cursor:pointer;width:auto;margin:0;min-height:30px}
+.doubt-editor-tools select{max-width:145px}
+.doubt-rich-editor{min-height:145px;max-height:360px;overflow:auto;border:1px solid var(--g200);border-radius:8px;padding:12px;font:14px/1.65 Poppins,sans-serif;color:var(--g800);outline:none;overflow-wrap:anywhere}
+.doubt-rich-editor:empty:before{content:attr(data-placeholder);color:var(--g400)}
+.doubt-rich-editor h2{font-size:1.35em;color:var(--navy);margin:8px 0}.doubt-rich-editor h3{font-size:1.15em;color:var(--navy);margin:7px 0}.doubt-rich-editor p{margin:6px 0}.doubt-editor-actions{display:flex;gap:7px;justify-content:flex-end;margin-top:8px}
 </style>
 </head>
 <body>
@@ -1718,7 +1727,14 @@ function delPYQ(id){
 // ══════════════════════════════════════════
 // DOUBTS
 // ══════════════════════════════════════════
-let _adminDoubtsCache = [];
+
+function sanitizeDoubtHtml(input){
+  const doc=new DOMParser().parseFromString(String(input||''),'text/html');
+  const allowed=new Set(['P','BR','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','SPAN','DIV']);
+  function clean(node){Array.from(node.childNodes).forEach(n=>{if(n.nodeType===Node.TEXT_NODE)return;if(n.nodeType!==Node.ELEMENT_NODE){n.remove();return;}if(!allowed.has(n.tagName)){n.replaceWith(...Array.from(n.childNodes));return;}Array.from(n.attributes).forEach(a=>{if(a.name!=='style')n.removeAttribute(a.name);});if(n.hasAttribute('style')){const st=n.style;const keep={};if(/^(Arial|Georgia|Times New Roman|Verdana|Poppins|Noto Sans Devanagari)$/.test(st.fontFamily.replace(/['\"]/g,'')))keep.fontFamily=st.fontFamily;if(/^(12|14|16|18|20|24|28|32)px$/.test(st.fontSize))keep.fontSize=st.fontSize;n.removeAttribute('style');Object.keys(keep).forEach(k=>n.style[k]=keep[k]);}clean(n);});}
+  clean(doc.body);return doc.body.innerHTML;
+}
+\nlet _adminDoubtsCache = [];
 function renderADoubts(){
   const list=document.getElementById('aDoubtsList');
   if(list) list.innerHTML='<div class="empty"><div class="ei">⏳</div><p>सभी doubts लोड हो रहे हैं...</p></div>';
@@ -1757,7 +1773,7 @@ function renderADoubtsFiltered(){
       '<div style="width:100%;"><div class="mgmt-nm">❓ '+esc(d.text||'')+'</div>'+
       '<div class="mgmt-sb">'+esc(d.name||'Student')+' • '+esc(d.board||'Exam not set')+' • '+esc(d.subject||'Subject not set')+(d.topic?' • '+esc(d.topic):'')+(date?' • '+esc(date):'')+'</div>'+
       '<div class="mgmt-sb" style="margin-top:4px;">'+(d.status==='answered'?'✅ Answered':'⏳ Pending')+'</div></div>'+
-      (d.status==='answered'?'<div class="d-ans" style="width:100%;">✅ '+esc(d.answer||'')+'</div>':'<div style="display:flex;gap:6px;width:100%;"><input id="ans_'+esc(d.id)+'" placeholder="जवाब लिखें..." style="flex:1;min-width:0;border:1.5px solid var(--g200);border-radius:8px;padding:7px 10px;font-size:12px;font-family:inherit;outline:none;"/><button class="rply-btn" data-act="replyDoubt" data-id="'+esc(d.id)+'">✅</button><button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑</button></div>')+
+      (d.status==='answered'?'<div class="d-ans" style="width:100%;">✅ '+(d.answerHtml?sanitizeDoubtHtml(d.answerHtml):esc(d.answer||''))+'</div>':'<div class="doubt-editor-wrap" style="width:100%;"><div class="doubt-editor-tools"><select aria-label="Font" data-editor-cmd="fontName"><option value="Poppins">Poppins</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times New Roman</option><option value="Verdana">Verdana</option><option value="Noto Sans Devanagari">Noto Sans Devanagari</option></select><select aria-label="Font size" data-editor-cmd="fontSize"><option value="2">Small</option><option value="3" selected>Normal</option><option value="4">Large</option><option value="5">Extra large</option></select><button type="button" data-editor-cmd="formatBlock" data-editor-value="h2">H2</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="h3">H3</button><button type="button" data-editor-cmd="formatBlock" data-editor-value="p">¶</button><button type="button" data-editor-cmd="bold"><b>B</b></button><button type="button" data-editor-cmd="italic"><i>I</i></button><button type="button" data-editor-cmd="underline"><u>U</u></button><button type="button" data-editor-cmd="insertUnorderedList">• List</button><button type="button" data-editor-cmd="insertOrderedList">1. List</button></div><div id="ans_'+esc(d.id)+'" class="doubt-rich-editor" contenteditable="true" data-placeholder="जवाब लिखें..."></div><div class="doubt-editor-actions"><button class="rply-btn" data-act="replyDoubt" data-id="'+esc(d.id)+'">✅ जवाब Publish करें</button><button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑</button></div></div>')+
       (d.status==='answered'?'<div style="width:100%;text-align:right;"><button class="del-btn" data-act="delDoubt" data-id="'+esc(d.id)+'">🗑 Delete</button></div>':'')+
       '</div>';
   }).join(''):'<div class="empty"><div class="ei">💬</div><p>इस filter में कोई doubt नहीं मिला।</p></div>';
@@ -1769,7 +1785,10 @@ function renderADoubtsFiltered(){
   });
 })();
 function replyDoubt(id){
-  const ans=document.getElementById('ans_'+id)?.value.trim();
+  const editor=document.getElementById('ans_'+id);
+  const raw=editor ? (editor.isContentEditable ? editor.innerHTML : editor.value) : '';
+  const answerHtml=sanitizeDoubtHtml(raw);
+  const ans=(editor && editor.isContentEditable ? editor.innerText : raw).trim();
   if(!ans){ showToast('❌ जवाब खाली है!'); return; }
   const ref = db.collection('doubts').doc(id);
   // Optimistic concurrency: agar tab tak kisi aur tab/device se jawab ja chuka ho to uska jawab overwrite nahi hoga
@@ -1777,7 +1796,7 @@ function replyDoubt(id){
     return tx.get(ref).then(function(sn){
       if(!sn.exists) throw new Error('gone');
       if(sn.data().status==='answered') throw new Error('already');
-      tx.update(ref,{answer:ans,status:'answered'});
+      tx.update(ref,{answer:ans,answerHtml:answerHtml,status:'answered'});
     });
   }).then(()=>{ showToast('✅ Reply दे दिया!'); logAct('update:doubts','support','doubts/'+id,'reply'); renderADoubts(); })
     .catch(e=>{
@@ -1793,7 +1812,11 @@ function delDoubt(id){
     .then(()=>{ showToast('🗑 Delete हो गया'); renderADoubts(); })
     .catch(e=>showToast('❌ Error: '+e.message));
 }
-// ── Safe click handler: doc ID kabhi inline JS/HTML me nahi jaata — data-id attribute se aata hai ──
+
+// Rich editor toolbar: formatting commands operate only on the associated answer editor.
+document.addEventListener('click',function(e){const b=e.target.closest('[data-editor-cmd]');if(!b)return;const wrap=b.closest('.doubt-editor-wrap'),ed=wrap&&wrap.querySelector('.doubt-rich-editor');if(!ed)return;ed.focus();const cmd=b.getAttribute('data-editor-cmd'),value=b.getAttribute('data-editor-value')||b.value||null;try{document.execCommand(cmd,false,value);}catch(err){console.warn('Editor command failed',err);}});
+document.addEventListener('change',function(e){const s=e.target.closest('[data-editor-cmd]');if(!s)return;const wrap=s.closest('.doubt-editor-wrap'),ed=wrap&&wrap.querySelector('.doubt-rich-editor');if(ed){ed.focus();document.execCommand(s.getAttribute('data-editor-cmd'),false,s.value);}});
+\n// ── Safe click handler: doc ID kabhi inline JS/HTML me nahi jaata — data-id attribute se aata hai ──
 (function(){
   const ACT = { delPYQ, editPYQ, delContent, delQuiz, replyDoubt, delDoubt, editOffer, toggleOffer, delOffer, reloadDoubts: renderADoubts };
   document.addEventListener('click', function(e){
