@@ -2342,10 +2342,15 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
       let q = db.collection('students');
       if(term.indexOf('@') > 0) q = q.where('email', '==', term).limit(20);
       else if(term){ q = q.orderBy('usernameLower'); q = ST.last ? q.startAfter(ST.last) : q.startAt(term); q = q.endAt(term + '\uf8ff').limit(PAGE); }
-      else { q = q.orderBy('lastActive', 'desc'); if(ST.last) q = q.startAfter(ST.last); q = q.limit(PAGE); }
+      else { // Fetch without orderBy: Firestore orderBy(lastActive) silently excludes legacy/guest docs
+        // that do not yet have lastActive. Default document-ID order keeps every student visible.
+        if(ST.last) q = q.startAfter(ST.last);
+        q = q.limit(PAGE);
+      }
       const snap = await q.get();
       snap.docs.forEach(function(d){ const o = Object.assign({ id: d.id }, d.data()); ST.rows.push(o); ST.map[d.id] = o; });
       ST.last = snap.docs.length ? snap.docs[snap.docs.length - 1] : ST.last; ST.more = snap.size === PAGE && term.indexOf('@') < 0;
+      if(!term) ST.rows.sort(function(a,b){ return toMs(b.lastActive || b.updatedAt || b.createdAt) - toMs(a.lastActive || a.updatedAt || a.createdAt); });
       renderStudentList();
     }catch(e){ list.innerHTML = '<div class="hint bad">❌ ' + esc(e.message) + '</div>'; }
   }
@@ -2353,7 +2358,7 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
     const now = Date.now();
     $('stList').innerHTML = ST.rows.length ? ST.rows.map(function(s){
       const nm = s.name || s.username || '(नाम नहीं)', bl = ST.blocked[s.id];
-      return '<div class="srow" data-v2="stOpen" data-id="' + esc(s.id) + '"><div class="sav">' + esc(String(nm).trim().charAt(0).toUpperCase() || '?') + '</div><div class="sinfo"><b>' + esc(nm) + '</b><span>' + esc(s.username ? '@' + s.username : '') + (s.email ? ' · ' + esc(s.email) : '') + '</span><br><span>' + esc(s.board || '—') + ' · ' + relTime(toMs(s.lastActive), now) + '</span></div>'
+      return '<div class="srow" data-v2="stOpen" data-id="' + esc(s.id) + '"><div class="sav">' + esc(String(nm).trim().charAt(0).toUpperCase() || '?') + '</div><div class="sinfo"><b>' + esc(nm) + '</b><span>' + esc(s.username ? '@' + s.username : '') + (s.email ? ' · ' + esc(s.email) : (s.googleUid ? ' · Google account' : ' · Guest')) + '</span><br><span>' + esc(s.board || '—') + ' · ' + relTime(toMs(s.lastActive), now) + '</span></div>'
         + (s.fcmToken ? '<span class="badge ok">🔔</span>' : '') + (bl ? '<span class="badge bad">🚫</span>' : '') + '</div>';
     }).join('') : '<div class="empty"><div class="ei">🔍</div><p>कोई student नहीं मिला।</p></div>';
     $('stMore').style.display = ST.more ? 'block' : 'none';
