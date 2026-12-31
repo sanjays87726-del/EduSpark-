@@ -1562,7 +1562,8 @@ function saveNotification(){
     document.getElementById('notifyTitle').value = '';
     document.getElementById('notifyBody').value = '';
     document.getElementById('notifyImg').value = '';
-    document.getElementById('notifyLink').value = '';\n    document.getElementById('notifyScheduleAt').value = '';
+    document.getElementById('notifyLink').value = '';
+    document.getElementById('notifyScheduleAt').value = '';
     showToast(scheduledAt ? '✅ Notification schedule हो गया!' : '✅ Notification queue mein chala gaya!');
     renderNotifyHistory();
   }).catch(e=>showToast('❌ Error: '+e.message));
@@ -1573,7 +1574,8 @@ function notifStatusText(n){
   if(n.status==='sent') return n.sentCount>0 ? '✅ '+n.sentCount+' को भेजा' : '⚠️ 0 को गया ('+esc(n.note||'किसी के पास token नहीं')+')';
   if(n.status==='dead') return '☠️ '+(n.attempts||'')+' कोशिश के बाद fail: '+esc(n.lastError||'');
   if(n.status==='failed') return '❌ Fail: '+esc(n.lastError||'');
-  if(n.status==='sending') return '📤 भेजा जा रहा है';\n  if(n.status==='pending' && n.scheduledAt && n.scheduledAt>Date.now()) return '🗓️ Scheduled: '+new Date(n.scheduledAt).toLocaleString('hi-IN');
+  if(n.status==='sending') return '📤 भेजा जा रहा है';
+  if(n.status==='pending' && n.scheduledAt && n.scheduledAt>Date.now()) return '🗓️ Scheduled: '+new Date(n.scheduledAt).toLocaleString('hi-IN');
   if(n.status==='pending' && n.attempts) return '🔁 दोबारा कोशिश होगी ('+n.attempts+'/3)'+(n.lastError?': '+esc(n.lastError):'');
   return '⏳ Pending';
 }
