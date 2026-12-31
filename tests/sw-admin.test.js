@@ -23,6 +23,6 @@ const run = (url, mode) => { let out; listeners.fetch({ request: { method: 'GET'
   await about; assert.strictEqual(calls.cacheOpen, 0, 'About page must bypass the cache');
   assert.strictEqual(calls.fetch[calls.fetch.length - 1].init.cache, 'no-cache', 'About page must revalidate with the network');
   const home = run('https://eduspark.live/index.html'); assert.ok(home); await home; assert.ok(calls.cacheOpen > 0, 'student app keeps stale-while-revalidate');
-  assert.ok(/CACHE_NAME\s*=\s*"eduspark-v22\.11"/.test(src), 'CACHE_NAME bumped for the current app shell');
+  assert.ok(/CACHE_NAME\s*=\s*"eduspark-v22\.12"/.test(src), 'CACHE_NAME bumped for the current app shell');
   console.log('sw-admin tests passed');
 })().catch(e => { console.error(e); process.exit(1); });
