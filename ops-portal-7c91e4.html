@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0F1B35"/>
 <title>EduSpark – Admin</title>
 <link rel="icon" href="/icon-192.png" type="image/png"/>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 
 <!-- Firebase v9 compat SDKs -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -1730,8 +1730,8 @@ function delPYQ(id){
 
 function sanitizeDoubtHtml(input){
   const doc=new DOMParser().parseFromString(String(input||''),'text/html');
-  const allowed=new Set(['P','BR','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','SPAN','DIV']);
-  function clean(node){Array.from(node.childNodes).forEach(n=>{if(n.nodeType===Node.TEXT_NODE)return;if(n.nodeType!==Node.ELEMENT_NODE){n.remove();return;}if(!allowed.has(n.tagName)){n.replaceWith(...Array.from(n.childNodes));return;}Array.from(n.attributes).forEach(a=>{if(a.name!=='style')n.removeAttribute(a.name);});if(n.hasAttribute('style')){const st=n.style;const keep={};if(/^(Arial|Georgia|Times New Roman|Verdana|Poppins|Noto Sans Devanagari)$/.test(st.fontFamily.replace(/['\"]/g,'')))keep.fontFamily=st.fontFamily;if(/^(12|14|16|18|20|24|28|32)px$/.test(st.fontSize))keep.fontSize=st.fontSize;n.removeAttribute('style');Object.keys(keep).forEach(k=>n.style[k]=keep[k]);}clean(n);});}
+  const allowed=new Set(['P','BR','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','SPAN','DIV','FONT']);
+  function clean(node){Array.from(node.childNodes).forEach(n=>{if(n.nodeType===Node.TEXT_NODE)return;if(n.nodeType!==Node.ELEMENT_NODE){n.remove();return;}if(!allowed.has(n.tagName)){n.replaceWith(...Array.from(n.childNodes));return;}Array.from(n.attributes).forEach(a=>{if(a.name!=='style'&&!(n.tagName==='FONT'&&['face','size'].includes(a.name)))n.removeAttribute(a.name);});if(n.hasAttribute('style')){const st=n.style;const keep={};if(/^(Arial|Georgia|Times New Roman|Verdana|Poppins|Noto Sans Devanagari)$/.test(st.fontFamily.replace(/['\"]/g,'')))keep.fontFamily=st.fontFamily;if(/^(12|14|16|18|20|24|28|32)px$/.test(st.fontSize))keep.fontSize=st.fontSize;n.removeAttribute('style');Object.keys(keep).forEach(k=>n.style[k]=keep[k]);}clean(n);});}
   clean(doc.body);return doc.body.innerHTML;
 }
 \nlet _adminDoubtsCache = [];
