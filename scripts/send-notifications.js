@@ -218,7 +218,7 @@ async function claimQueueDoc(db, ref) {
     const d = snap.data();
     const now = Date.now();
     const reclaim = d.status === 'sending' && (d.leaseUntil || 0) < now;
-    const due = d.status === 'pending' && !(d.nextAttemptAt && d.nextAttemptAt > now);
+    const due = d.status === 'pending' && !(d.scheduledAt && d.scheduledAt > now) && !(d.nextAttemptAt && d.nextAttemptAt > now);
     if (!reclaim && !due) return null;
     tx.update(ref, { status: 'sending', leaseUntil: now + LEASE_MS });
     return d;                                   // claim se pehle ka data (attempts waghera)
@@ -233,7 +233,7 @@ async function processQueue(db) {
   ]);
   const candidates = pend.docs.concat(stuck.docs).filter(d => {
     const x = d.data();
-    return x.status === 'sending' ? (x.leaseUntil || 0) < now : !(x.nextAttemptAt && x.nextAttemptAt > now);
+    return x.status === 'sending' ? (x.leaseUntil || 0) < now : (!(x.scheduledAt && x.scheduledAt > now) && !(x.nextAttemptAt && x.nextAttemptAt > now));
   });
   if (!candidates.length) { console.log('ℹ️  Koi bhejne layak broadcast nahi.'); return false; }
 
