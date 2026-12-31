@@ -120,7 +120,7 @@ service cloud.firestore {
       // update me sirf wahi fields check hoti hain jo app badalta hai (server-side fields par asar nahi)
       allow update: if photoOk() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(studentKeys()) && studentSane(request.resource.data)
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['email']) || emailOk()) && ownsStudentDoc(id);
-      // Student apna record delete kar sakta hai (login wale: id == uid, bina-login: "dev_..." device id); baaki sirf admin
+      // Student apna record delete kar sakta hai; baaki sirf admin
       allow delete: if isAdmin() || (request.auth != null && request.auth.uid == id);
     }
 
