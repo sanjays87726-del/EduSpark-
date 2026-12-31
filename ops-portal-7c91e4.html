@@ -1740,7 +1740,8 @@ function sanitizeDoubtHtml(input){
   function clean(node){Array.from(node.childNodes).forEach(n=>{if(n.nodeType===Node.TEXT_NODE)return;if(n.nodeType!==Node.ELEMENT_NODE){n.remove();return;}if(!allowed.has(n.tagName)){n.replaceWith(...Array.from(n.childNodes));return;}Array.from(n.attributes).forEach(a=>{if(a.name!=='style'&&!(n.tagName==='FONT'&&['face','size'].includes(a.name)))n.removeAttribute(a.name);});if(n.hasAttribute('style')){const st=n.style;const keep={};if(/^(Arial|Georgia|Times New Roman|Verdana|Poppins|Noto Sans Devanagari)$/.test(st.fontFamily.replace(/['\"]/g,'')))keep.fontFamily=st.fontFamily;if(/^(12|14|16|18|20|24|28|32)px$/.test(st.fontSize))keep.fontSize=st.fontSize;n.removeAttribute('style');Object.keys(keep).forEach(k=>n.style[k]=keep[k]);}clean(n);});}
   clean(doc.body);return doc.body.innerHTML;
 }
-\nlet _adminDoubtsCache = [];
+
+let _adminDoubtsCache = [];
 function renderADoubts(){
   const list=document.getElementById('aDoubtsList');
   if(list) list.innerHTML='<div class="empty"><div class="ei">⏳</div><p>सभी doubts लोड हो रहे हैं...</p></div>';
