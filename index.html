@@ -2782,15 +2782,15 @@ function esIcon(name,fallback){
 function esIconAll(){Object.keys(SUBJECTS).forEach(b=>(SUBJECTS[b]||[]).forEach(s=>{s.icon=esIcon(s.name,s.icon);}));}
 esIconAll();
 // Semester filter (sirf Rajasthan University courses)
-let semFilter=0, _semBoard='';
+let semFilter=1, _semBoard='';
 function semList(items){
-  if(_semBoard!==curBoard){_semBoard=curBoard;semFilter=0;}
-  return (isUniversityPYQBoard(curBoard)&&semFilter)?items.filter(x=>Number(x.semester)===semFilter):items;
+  if(_semBoard!==curBoard){_semBoard=curBoard;semFilter=1;}
+  return isUniversityPYQBoard(curBoard)?items.filter(x=>Number(x.semester||1)===semFilter):items;
 }
 function semChips(){
   if(!isUniversityPYQBoard(curBoard)) return '';
   semList([]);
-  return '<div class="pyq-chiprow" role="group" aria-label="Semester" style="padding:8px 0;">'+[0,1,2,3,4,5,6].map(n=>`<div class="pyq-chip ${semFilter===n?'active':''}" onclick="setSem(${n})">${n?'Sem '+n:'सभी Semester'}</div>`).join('')+'</div>';
+  return '<div class="pyq-chiprow" role="group" aria-label="Semester" style="padding:8px 0;">'+[1,2,3,4,5,6].map(n=>`<div class="pyq-chip ${semFilter===n?'active':''}" onclick="setSem(${n})">Semester ${n}</div>`).join('')+'</div>';
 }
 function setSem(n){
   semFilter=n;
@@ -3136,7 +3136,7 @@ function selBoard(board){
   }
   updateBoardPill();
   closeBS();
-  pyqYearFilter='all'; pyqSubjFilter='all'; pyqExamFilter='all'; pyqPending=null;
+  pyqYearFilter='all'; pyqSubjFilter='all'; pyqExamFilter='all'; pyqPending=null; semFilter=1; _semBoard=curBoard;
   // Sheet ka slide-down animation smooth rahe, isliye heavy re-render thoda ruk kar
   // Board/exam बदलते ही पुराने board का data हटाकर हर section को नए selection पर ले जाएँ।
   curSubject = null;
@@ -3245,12 +3245,14 @@ if(document.getElementById('heroGreeting')){
 
   listenPYQHomeConfig();
   renderPYQHomeCards();
-  document.getElementById('subjScroll').innerHTML=(SUBJECTS[curBoard]||[]).map(s=>`
-    <div class="subj-card ${s.color}" onclick="openSubjHome('${s.id}')">
-      <div class="s-ic">${s.icon}</div>
-      <div class="s-nm">${s.name}</div>
+  const homeSubjects=Array.isArray(SUBJECTS[curBoard])?SUBJECTS[curBoard]:[];
+  const homeSubjectBox=document.getElementById('subjScroll');
+  if(homeSubjectBox) homeSubjectBox.innerHTML=homeSubjects.length?homeSubjects.map(s=>`
+    <div class="subj-card ${s.color||'sc-blue'}" onclick="openSubjHome('${ES.escAttr(s.id)}')">
+      <div class="s-ic">${ES.sanitize(s.icon||'📘')}</div>
+      <div class="s-nm">${ES.sanitize(s.name||'Subject')}</div>
       <div class="s-ct">${bc.filter(c=>c.subject===s.id||c.subject==='all').length} items</div>
-    </div>`).join('');
+    </div>`).join(''):'<div class="empty" style="width:100%;padding:18px;">📚 Subjects लोड हो रहे हैं…</div>';
 
   document.getElementById('recentList').innerHTML=bc.length
     ? bc.slice(0,8).map(c=>cHTML(c)).join('')
