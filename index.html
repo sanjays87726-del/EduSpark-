@@ -3700,7 +3700,7 @@ function renderDoubts(doubts){
             ${sub ? sub.name : '?'} • ${escHTML(d.topic || 'General')} • ${escHTML(d.name)}
           </div>
           <div class="d-q">❓ ${escHTML(d.text)}</div>
-          ${d.answer ? `<div class="d-ans">✅ ${escHTML(d.answer)}</div>` : ''}
+          ${d.answer ? `<div class="d-ans">✅ ${d.answerHtml ? renderDoubtAnswerHtml(d.answerHtml) : escHTML(d.answer)}</div>` : ''}
           <span class="d-st ${d.status === 'answered' ? 'st-a' : 'st-p'}">
             ${d.status === 'answered' ? '✅ Answered' : '⏳ Pending'}
           </span>
@@ -4325,6 +4325,12 @@ function toggleDoubtHistory(){
   _doubtHistoryExpanded=!_doubtHistoryExpanded;
   renderUnifiedDoubtHistory();
 }
+function renderDoubtAnswerHtml(input){
+  const doc=new DOMParser().parseFromString(String(input||''),'text/html');
+  const allowed=new Set(['P','BR','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','SPAN','DIV']);
+  function clean(node){Array.from(node.childNodes).forEach(n=>{if(n.nodeType===Node.TEXT_NODE)return;if(n.nodeType!==Node.ELEMENT_NODE){n.remove();return;}if(!allowed.has(n.tagName)){n.replaceWith(...Array.from(n.childNodes));return;}Array.from(n.attributes).forEach(a=>{if(a.name!=='style')n.removeAttribute(a.name);});if(n.hasAttribute('style')){const st=n.style,keep={};const font=st.fontFamily.replace(/['\"]/g,'');if(/^(Arial|Georgia|Times New Roman|Verdana|Poppins|Noto Sans Devanagari)$/.test(font))keep.fontFamily=st.fontFamily;if(/^(12|14|16|18|20|24|28|32)px$/.test(st.fontSize))keep.fontSize=st.fontSize;n.removeAttribute('style');Object.keys(keep).forEach(k=>n.style[k]=keep[k]);}clean(n);});}
+  clean(doc.body);return doc.body.innerHTML;
+}
 function renderUnifiedDoubtHistory(){
   const root=document.getElementById('aiDoubtHistory');if(!root)return;
   const list=root.querySelector('.es-ai-history-list');if(!list)return;
@@ -4344,7 +4350,7 @@ function renderUnifiedDoubtHistory(){
   list.innerHTML=visible.map(d=>{
     const date=d.date?new Date(d.date).toLocaleDateString('hi-IN',{day:'numeric',month:'short'}):'अभी-अभी';
     const status=d.status==='answered'?'Answered':'Pending';
-    return '<details class="es-ai-history-item"><summary><span class="es-ai-history-avatar">'+(d.kind==='ai'?'✦':'?')+'</span><span style="min-width:0;flex:1">'+escHTML(d.question||'पुराना सवाल')+'</span><span class="es-ai-history-status '+d.status+'">'+(d.status==='answered'?'✓ ':'◷ ')+status+'</span></summary><div class="es-ai-history-meta">'+escHTML([d.subject,d.topic,date].filter(Boolean).join(' • '))+'</div><p>'+(d.answer?escHTML(d.answer):'जवाब अभी उपलब्ध नहीं है।')+'</p></details>';
+    return '<details class="es-ai-history-item"><summary><span class="es-ai-history-avatar">'+(d.kind==='ai'?'✦':'?')+'</span><span style="min-width:0;flex:1">'+escHTML(d.question||'पुराना सवाल')+'</span><span class="es-ai-history-status '+d.status+'">'+(d.status==='answered'?'✓ ':'◷ ')+status+'</span></summary><div class="es-ai-history-meta">'+escHTML([d.subject,d.topic,date].filter(Boolean).join(' • '))+'</div><p>'+(d.answer?(d.answerHtml?renderDoubtAnswerHtml(d.answerHtml):escHTML(d.answer)):'जवाब अभी उपलब्ध नहीं है।')+'</p></details>';
   }).join('');
   const view=document.getElementById('doubtHistoryViewBtn');if(view){view.style.display=docs.length>4?'':'none';view.textContent=_doubtHistoryExpanded?'Show Less ↑':'View All →';}
 }
