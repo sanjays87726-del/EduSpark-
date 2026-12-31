@@ -2007,6 +2007,7 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
   let GATE_SCOPE = sessionStorage.getItem('adm_scope') || '';
   let MASTER_UNLOCKED = false;
   let CUR_KEY = '', LAST_ACT = Date.now(), HIDDEN_AT = 0, VERIFIED = {}, idleTimer = null, navBuilt = false;
+  let ADMIN_NAV_STACK = [], ADMIN_BACK_NAV = false, ADMIN_TOUCH_START = null;
   const A = {};                                                      // data-v2 actions
 
   // ───────────── Entry: Google + role + gate ─────────────
@@ -2233,6 +2234,7 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
     }
     document.querySelectorAll('[id^="aTab_"]').forEach(function(e){ e.style.display = 'none'; });
     $('aTab_' + p.tab).style.display = 'block';
+    if(CUR_KEY && CUR_KEY !== target && !ADMIN_BACK_NAV){ ADMIN_NAV_STACK.push(CUR_KEY); if(ADMIN_NAV_STACK.length > 40) ADMIN_NAV_STACK.shift(); }
     CUR_KEY = target; LAST_ACT = Date.now();
     $('tbTitle').textContent = '⚙️ ' + (p.tab === 'soon' && SOON[p.arg] ? SOON[p.arg].t : meta.t);
     buildNav(); closeNav();
@@ -2240,6 +2242,33 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
     window.scrollTo({ top: 0 });
     try{ const f = LOADERS[p.tab]; if(f) f(p.arg); }catch(e){ showToast('❌ ' + e.message); }
   }
+
+  // ───────────── Native-style edge swipe back gesture (no back button) ─────────────
+  async function adminGestureBack(){
+    if($('v2Modal') && $('v2Modal').classList.contains('open')){ closeModal(); return; }
+    if($('sideNav') && $('sideNav').classList.contains('open')){ closeNav(); return; }
+    const previous = ADMIN_NAV_STACK.pop();
+    if(!previous || previous === CUR_KEY) return;
+    ADMIN_BACK_NAV = true;
+    try{ await go(previous); }finally{ ADMIN_BACK_NAV = false; }
+  }
+  document.addEventListener('touchstart', function(e){
+    if(!e.touches || e.touches.length !== 1) return;
+    const x = e.touches[0].clientX, w = window.innerWidth || 0;
+    if(x <= 26 || x >= w - 26) ADMIN_TOUCH_START = { x:x, y:e.touches[0].clientY, edge:x <= 26 ? 'left' : 'right' };
+    else ADMIN_TOUCH_START = null;
+  }, { passive:true });
+  document.addEventListener('touchend', function(e){
+    if(!ADMIN_TOUCH_START || !e.changedTouches || !e.changedTouches.length) return;
+    const start = ADMIN_TOUCH_START, end = e.changedTouches[0];
+    ADMIN_TOUCH_START = null;
+    const dx = end.clientX - start.x, dy = end.clientY - start.y;
+    if(Math.abs(dy) > 70 || Math.abs(dx) < 85) return;
+    if((start.edge === 'left' && dx > 0) || (start.edge === 'right' && dx < 0)) adminGestureBack();
+  }, { passive:true });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && (ADMIN_NAV_STACK.length || ($('sideNav') && $('sideNav').classList.contains('open')) || ($('v2Modal') && $('v2Modal').classList.contains('open')))){ e.preventDefault(); adminGestureBack(); }
+  });
 
   // ───────────── Counting (Firestore REST aggregation — 1 read / 1000 docs; fallback: sirf 1000 tak) ─────────────
   async function countDocs(coll, filters){
