@@ -8,6 +8,7 @@ MAJOR = data/URL tootne wala badlav, MINOR = naya feature, PATCH = bug fix.
 Naya version: `package.json` + `index.html` ka `ES.version` + yahan naya `## [x.y.z]` section — CI teeno match karta hai.
 
 ## [Unreleased]
+- Rajasthan University courses me Semester 1-6 filter (subject, quiz, PYQ) + admin me Semester dropdown; meaningful subject icons; multi-course quiz aur "UOR Class BSC" title bug fix.
 
 ## [1.7.0] - 2026-11-19
 ### Added

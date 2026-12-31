@@ -1,4 +1,4 @@
-const CACHE_NAME = "eduspark-v22.14";
+const CACHE_NAME = "eduspark-v22.15";
 
 const APP_SHELL = ["/", "/index.html", "/es-rich.js", "/manifest.json", "/icon-192.png", "/icon-512.png", "/badge-96.png", "/donate-qr.png"];
 
