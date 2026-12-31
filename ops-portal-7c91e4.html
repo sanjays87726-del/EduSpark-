@@ -2255,7 +2255,8 @@ function verNum(v){ const p = String(v || '0').split('.').map(function(x){ retur
   document.addEventListener('touchstart', function(e){
     if(!e.touches || e.touches.length !== 1) return;
     const x = e.touches[0].clientX, w = window.innerWidth || 0;
-    if(x <= 26 || x >= w - 26) ADMIN_TOUCH_START = { x:x, y:e.touches[0].clientY, edge:x <= 26 ? 'left' : 'right' };
+    // Start inside the viewport, not on the browser/Android system-back edge.
+    if((x >= 38 && x <= 105) || (x >= w - 105 && x <= w - 38)) ADMIN_TOUCH_START = { x:x, y:e.touches[0].clientY, edge:x <= w / 2 ? 'left' : 'right' };
     else ADMIN_TOUCH_START = null;
   }, { passive:true });
   document.addEventListener('touchend', function(e){
