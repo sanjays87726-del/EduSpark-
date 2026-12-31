@@ -655,7 +655,7 @@ button,input,select,textarea{max-width:100%}
           <option value="SSC-CGL">SSC CGL</option>
           <option value="SSC-CHSL">SSC CHSL</option>
         </select>
-      <button class="add-btn" onclick="saveNotification()">🔔 Notification भेजें</button>
+      <label>कब भेजें? (खाली = अभी)</label><input type="datetime-local" id="notifyScheduleAt"/><button class="add-btn" onclick="saveNotification()">🔔 Notification भेजें</button>
       <div style="font-size:10.5px;color:var(--g600);margin-top:8px;line-height:1.6;">
         Note: Notification turant queue mein chala jaata hai, aur agle 15-30 min ke andar students ke phone par pahunch jaata hai (GitHub Actions background job ke through — ये bilkul free hai).
       </div>
@@ -1551,15 +1551,19 @@ function saveNotification(){
   if(!title || !body){ showToast('❌ Title aur Message dono likhein'); return; }
   const image = document.getElementById('notifyImg').value.trim(), link = document.getElementById('notifyLink').value.trim();
   if((image && !/^https:\/\//.test(image)) || (link && !/^https:\/\//.test(link))){ showToast('⚠️ Image URL aur Link https:// से शुरू होने चाहिए'); return; }
+  const scheduleValue = document.getElementById('notifyScheduleAt')?.value || '';
+  const scheduledAt = scheduleValue ? new Date(scheduleValue).getTime() : 0;
+  if(scheduleValue && (!Number.isFinite(scheduledAt) || scheduledAt <= Date.now())){ showToast('⚠️ भविष्य का समय चुनें'); return; }
   const doc = { title, body, audience, status: 'pending', createdAt: new Date().toISOString() };
+  if(scheduledAt) doc.scheduledAt = scheduledAt;
   if(image) doc.image = image;
   if(link){ doc.link = link; doc.kind = 'offer'; }     // 'offer' kind = bahar ki website ka link bhi notification se khul sakta hai
   db.collection('notificationQueue').add(doc).then(()=>{
     document.getElementById('notifyTitle').value = '';
     document.getElementById('notifyBody').value = '';
     document.getElementById('notifyImg').value = '';
-    document.getElementById('notifyLink').value = '';
-    showToast('✅ Notification queue mein chala gaya!');
+    document.getElementById('notifyLink').value = '';\n    document.getElementById('notifyScheduleAt').value = '';
+    showToast(scheduledAt ? '✅ Notification schedule हो गया!' : '✅ Notification queue mein chala gaya!');
     renderNotifyHistory();
   }).catch(e=>showToast('❌ Error: '+e.message));
 }
@@ -1569,7 +1573,7 @@ function notifStatusText(n){
   if(n.status==='sent') return n.sentCount>0 ? '✅ '+n.sentCount+' को भेजा' : '⚠️ 0 को गया ('+esc(n.note||'किसी के पास token नहीं')+')';
   if(n.status==='dead') return '☠️ '+(n.attempts||'')+' कोशिश के बाद fail: '+esc(n.lastError||'');
   if(n.status==='failed') return '❌ Fail: '+esc(n.lastError||'');
-  if(n.status==='sending') return '📤 भेजा जा रहा है';
+  if(n.status==='sending') return '📤 भेजा जा रहा है';\n  if(n.status==='pending' && n.scheduledAt && n.scheduledAt>Date.now()) return '🗓️ Scheduled: '+new Date(n.scheduledAt).toLocaleString('hi-IN');
   if(n.status==='pending' && n.attempts) return '🔁 दोबारा कोशिश होगी ('+n.attempts+'/3)'+(n.lastError?': '+esc(n.lastError):'');
   return '⏳ Pending';
 }
