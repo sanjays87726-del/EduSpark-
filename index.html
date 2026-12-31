@@ -4988,10 +4988,10 @@ function syncStudentToCloud(fcmToken){
     photo: profile.photo || null,
     board: curBoard || profile.board || '',
     deviceId: DEVICE_ID,
-    createdAt: profile.createdAt || profile.date || new Date().toISOString(),
     lastActive: firebase.firestore.FieldValue.serverTimestamp(),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
+  data.createdAt = profile.createdAt || profile.date || new Date().toISOString();
   // Only real Google accounts carry Google identity fields; anonymous UIDs stay private.
   if(auth.currentUser && !auth.currentUser.isAnonymous){
     data.googleUid = auth.currentUser.uid;
