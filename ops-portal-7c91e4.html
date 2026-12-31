@@ -346,7 +346,7 @@ button,input,select,textarea{max-width:100%}
         <option value="UOR-BCA">Rajasthan University BCA</option>
       </select>
       <label>Subject</label><select id="aSubj"></select>
-      <div id="aSemWrap" style="display:none"><label for="aSem">Semester</label><select id="aSem"><option value="">सभी / कोई नहीं</option><option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option></select></div>
+      <div id="aSemWrap" style="display:none"><label for="aSem">Semester</label><select id="aSem"><option value="1" selected>Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option></select></div>
       <label>Additional courses (optional — same file multiple courses में दिखेगी)</label>
       <select id="aExtraBoards" multiple size="4" style="width:100%;min-height:92px;">
         <option value="CBSE-10">CBSE Class 10</option><option value="CBSE-12">CBSE Class 12</option>
@@ -414,7 +414,7 @@ button,input,select,textarea{max-width:100%}
         <option value="UOR-BCA">Rajasthan University BCA</option>
       </select>
       <label>Subject</label><select id="qSubj"></select>
-      <div id="qSemWrap" style="display:none"><label for="qSem">Semester</label><select id="qSem"><option value="">सभी / कोई नहीं</option><option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option></select></div>
+      <div id="qSemWrap" style="display:none"><label for="qSem">Semester</label><select id="qSem"><option value="1" selected>Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option></select></div>
       <label>Additional courses (optional — quiz multiple courses में दिखेगी)</label>
       <select id="qExtraBoards" multiple size="4" style="width:100%;min-height:92px;">
         <option value="CBSE-10">CBSE Class 10</option><option value="CBSE-12">CBSE Class 12</option>
@@ -532,7 +532,7 @@ button,input,select,textarea{max-width:100%}
       </select>
       <label>Subject</label>
       <select id="pyqSubjAdmin"></select>
-      <div id="pyqSemWrap" style="display:none"><label for="pyqSem">Semester</label><select id="pyqSem"><option value="">सभी / कोई नहीं</option><option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option></select></div>
+      <div id="pyqSemWrap" style="display:none"><label for="pyqSem">Semester</label><select id="pyqSem"><option value="1" selected>Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option></select></div>
       <label>Additional courses (optional — PYQ multiple courses में दिखेगा)</label>
       <select id="pyqExtraBoards" multiple size="4" style="width:100%;min-height:92px;">
         <option value="CBSE-10">CBSE Class 10</option><option value="CBSE-12">CBSE Class 12</option>
@@ -965,7 +965,7 @@ function esIsUni(ids){return ids.some(id=>{const el=document.getElementById(id);
 const ES_SEM_BOARDS={aSem:['aBoard','aExtraBoards'],qSem:['qBoard','qExtraBoards'],pyqSem:['pyqBoardAdmin','pyqExtraBoards']};
 function esSemSync(){Object.keys(ES_SEM_BOARDS).forEach(k=>{const w=document.getElementById(k+'Wrap');if(w&&w.style)w.style.display=esIsUni(ES_SEM_BOARDS[k])?'block':'none';});}
 function esSemData(k){const el=document.getElementById(k),n=el?Number(el.value)||0:0;return n&&esIsUni(ES_SEM_BOARDS[k])?{semester:n}:{};}
-function esSemOptions(cur){return '<option value="">सभी / कोई नहीं</option>'+[1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(Number(cur)===n?' selected':'')+'>Semester '+n+'</option>').join('');}
+function esSemOptions(cur){const selected=Number(cur)||1;return [1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(selected===n?' selected':'')+'>Semester '+n+'</option>').join('');}
 document.addEventListener('change',esSemSync);
 esIconAll();
 
@@ -1243,7 +1243,9 @@ function updatePYQSubj(){
 // pehle wale Board Exam/Pre-Board/Sample Paper/Model Paper hi rahenge
 const COMPETITION_BOARDS_ADMIN = ['SSC-CHSL','SSC-CGL','BSTC','REET'];
 const UNIVERSITY_BOARDS_ADMIN = ['UOR-BSC','UOR-BCA'];
+let pyqExamTypeLoadSeq=0;
 function updatePYQExamType(){
+  const requestSeq=++pyqExamTypeLoadSeq;
   const board = document.getElementById('pyqBoardAdmin') ?
     document.getElementById('pyqBoardAdmin').value : 'BSER-10';
   const isComp = COMPETITION_BOARDS_ADMIN.includes(board);
@@ -1267,7 +1269,7 @@ function updatePYQExamType(){
 
   db.collection('_config').doc('pyqHome').get().then(doc=>{
     // Ignore a late response if the admin has already selected another board.
-    if(document.getElementById('pyqBoardAdmin').value !== board) return;
+    if(requestSeq!==pyqExamTypeLoadSeq || document.getElementById('pyqBoardAdmin').value !== board) return;
     const data = doc.exists ? (doc.data() || {}) : {};
     const names = Array.isArray(data[board]) ? data[board] : defaults;
     select.innerHTML = values.map((value,i)=>{
