@@ -3574,7 +3574,7 @@ function renderPYQHomeCards(){
         {ic:'📝', nm:'Model Papers',  ct:'Practice Set',  ex:'Model Paper',  c:'sc-purple'},
         {ic:'🎯', nm:'Pre-Board',     ct:'Exam Papers',   ex:'Pre-Board',    c:'sc-teal'}
       ]);
-  cards.forEach((c,i)=>{ if(customTitles[i]) c.nm=customTitles[i]; });
+  if(!isUniversityPYQBoard(curBoard)) cards.forEach((c,i)=>{ if(customTitles[i]) c.nm=customTitles[i]; });
   box.innerHTML = cards.map(c=>`
     <div class="subj-card ${c.c}" onclick="openPYQFromHome('${c.sem||c.ex}')">
       <div class="s-ic">${c.ic}</div>
@@ -5348,7 +5348,7 @@ function notifyNewPYQ(list){
     localStorage.setItem(KEY, JSON.stringify(ids));
     if(!fresh.length) return;
     if(fresh.length <= 3){
-      fresh.forEach(x=>addLocalNotif('pyq-'+x.id,'📜','नया PYQ जुड़ा: '+(x.title||'Paper'), [x.year, x.examType, x.subject].filter(Boolean).join(' • ')+' — अभी PYQ section में देखें।'));
+      fresh.forEach(x=>addLocalNotif('pyq-'+x.id,'📜','नया PYQ जुड़ा: '+(x.title||'Paper'), [x.year, isUniversityPYQBoard(curBoard)&&x.semester?'Semester '+Number(x.semester):x.examType, x.subject].filter(Boolean).join(' • ')+' — अभी PYQ section में देखें।'));
     } else {
       addLocalNotif('pyq-many-'+dayKey()+'-'+fresh.length,'📜',fresh.length+' नए PYQ papers जुड़े','PYQ section में नए papers आ गए हैं — अभी देखें।');
     }
