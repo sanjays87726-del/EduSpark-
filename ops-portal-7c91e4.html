@@ -535,7 +535,7 @@ button,input,select,textarea{max-width:100%}
       </select>
       <label>Subject</label>
       <select id="pyqSubjAdmin"></select>
-      <div id="pyqSemWrap" style="display:none"><label for="pyqSem">Semester</label><select id="pyqSem"><option value="1" selected>Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option></select></div>
+      <div id="pyqSemWrap" style="display:none"><label for="pyqSem">Semester</label><select id="pyqSem"><option value="1" selected>Semester 1st</option><option value="2">Semester 2nd</option><option value="3">Semester 3rd</option><option value="4">Semester 4th</option><option value="5">Semester 5th</option><option value="6">Semester 6th</option></select></div>
       <label>Additional courses (optional — PYQ multiple courses में दिखेगा)</label>
       <select id="pyqExtraBoards" multiple size="4" style="width:100%;min-height:92px;">
         <option value="CBSE-10">CBSE Class 10</option><option value="CBSE-12">CBSE Class 12</option>
@@ -968,7 +968,7 @@ function esIsUni(ids){return ids.some(id=>{const el=document.getElementById(id);
 const ES_SEM_BOARDS={aSem:['aBoard','aExtraBoards'],qSem:['qBoard','qExtraBoards'],pyqSem:['pyqBoardAdmin','pyqExtraBoards']};
 function esSemSync(){Object.keys(ES_SEM_BOARDS).forEach(k=>{const w=document.getElementById(k+'Wrap');if(w&&w.style)w.style.display=esIsUni(ES_SEM_BOARDS[k])?'block':'none';});}
 function esSemData(k){const el=document.getElementById(k),n=el?Number(el.value)||0:0;return n&&esIsUni(ES_SEM_BOARDS[k])?{semester:n}:{};}
-function esSemOptions(cur){const selected=Number(cur)||1;return [1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(selected===n?' selected':'')+'>Semester '+n+'</option>').join('');}
+function esSemOptions(cur){const selected=Number(cur)||1,ord=['1st','2nd','3rd','4th','5th','6th'];return [1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(selected===n?' selected':'')+'>Semester '+ord[n-1]+'</option>').join('');}
 document.addEventListener('change',esSemSync);
 esIconAll();
 
