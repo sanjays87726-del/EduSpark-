@@ -1471,7 +1471,8 @@ function loadPYQHomeNames(){
     const data=doc.exists?(doc.data()||{}):{};
     const isUor=board==='UOR-BSC'||board==='UOR-BCA';
     const defaults=board.startsWith('SSC')||board==='BSTC'||board==='REET' ? ['Tier 1','Tier 2','Pre','Mains'] : (isUor?['Semester 1','Semester 2','Semester 3','Semester 4','Semester 5','Semester 6']:['Previous Year','Sample Papers','Model Papers','Pre-Board']);
-    const names=Array.isArray(data[board])?data[board]:defaults;
+    const stored=Array.isArray(data[board])?data[board]:[];
+    const names=isUor&&stored.length<6?defaults:(stored.length?stored:defaults);
     [1,2,3,4,5,6].forEach((n,i)=>{const el=document.getElementById('pyqHomeName'+n);if(el){el.value=names[i]||defaults[i]||('Card '+n);el.parentElement.style.display=isUor||n<=4?'':'none';}});
   }).catch(e=>showToast('❌ Names load नहीं हुए: '+e.message));
 }
