@@ -52,8 +52,9 @@ const SCHEMA_VERSION = 1;
   --g200:#E2E8F0;--g400:#94A3B8;--g600:#64748B;--g800:#1E293B;
   --r:14px;--rsm:10px;
 }
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--navy:#0F1B35;--navy2:#1a3a6b;--blue:#72a8ff;--blue-l:#182b4b;--red:#ff8585;--green:#4adea5;--white:#151f33;--g50:#0a111f;--g100:#1b2940;--g200:#2a3a56;--g400:#8798b5;--g600:#a9b8d0;--g800:#e8eef9}#sideNav,.mdl{background:#151f33;color:#e8eef9}.h2,.mgmt-nm,.cd b{color:#e8eef9}.pyq-home-editor{background:#15243d;border-color:#31496d}.pyq-home-editor summary{color:#e8eef9}.pyq-home-body{border-color:#31496d}.pyq-home-icon{background:#263d60}.af{color:#e8eef9}}
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Poppins',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Devanagari',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;-webkit-text-size-adjust:100%;}
 
 /* GATE SCREEN */
 #gate,#gateLoading{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:9999;}
@@ -501,7 +502,7 @@ button,input,select,textarea{max-width:100%}
       <details class="pyq-home-editor">
         <summary><span class="pyq-home-icon">🏠</span><span class="pyq-home-copy"><b>Home Page – PYQ Cards</b><small>Click to manage card names</small></span><span class="pyq-home-chevron">⌄</span></summary>
         <div class="pyq-home-body">
-          <div class="hint">चुने हुए Board के Home Page पर दिखने वाले चार PYQ card titles यहाँ से बदलें।</div>
+          <div class="hint">चुने हुए Course के Home Page पर दिखने वाले PYQ card titles यहाँ से बदलें। B.Sc और BCA में छह Semester cards दिखेंगे।</div>
           <label>Board / Course</label>
           <select id="pyqHomeBoard">
             <option value="BSER-10">BSER Class 10</option><option value="CBSE-10">CBSE Class 10</option>
@@ -511,9 +512,11 @@ button,input,select,textarea{max-width:100%}
           </select>
           <div class="pyq-home-grid">
             <div><label>Card 1 title</label><input id="pyqHomeName1" maxlength="35" placeholder="Previous Year"></div>
-            <div><label>Card 3 title</label><input id="pyqHomeName3" maxlength="35" placeholder="Model Papers"></div>
             <div><label>Card 2 title</label><input id="pyqHomeName2" maxlength="35" placeholder="Sample Papers"></div>
+            <div><label>Card 3 title</label><input id="pyqHomeName3" maxlength="35" placeholder="Model Papers"></div>
             <div><label>Card 4 title</label><input id="pyqHomeName4" maxlength="35" placeholder="Pre-Board"></div>
+            <div><label>Card 5 title</label><input id="pyqHomeName5" maxlength="35" placeholder="Semester 5"></div>
+            <div><label>Card 6 title</label><input id="pyqHomeName6" maxlength="35" placeholder="Semester 6"></div>
           </div>
           <button class="add-btn" type="button" onclick="savePYQHomeNames()">💾 Save Card Names</button>
         </div>
@@ -532,7 +535,7 @@ button,input,select,textarea{max-width:100%}
       </select>
       <label>Subject</label>
       <select id="pyqSubjAdmin"></select>
-      <div id="pyqSemWrap" style="display:none"><label for="pyqSem">Semester</label><select id="pyqSem"><option value="1" selected>Semester 1</option><option value="2">Semester 2</option><option value="3">Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option></select></div>
+      <div id="pyqSemWrap" style="display:none"><label for="pyqSem">Semester</label><select id="pyqSem"><option value="1" selected>Semester 1st</option><option value="2">Semester 2nd</option><option value="3">Semester 3rd</option><option value="4">Semester 4th</option><option value="5">Semester 5th</option><option value="6">Semester 6th</option></select></div>
       <label>Additional courses (optional — PYQ multiple courses में दिखेगा)</label>
       <select id="pyqExtraBoards" multiple size="4" style="width:100%;min-height:92px;">
         <option value="CBSE-10">CBSE Class 10</option><option value="CBSE-12">CBSE Class 12</option>
@@ -557,8 +560,8 @@ button,input,select,textarea{max-width:100%}
         <option value="2019">2019</option>
         <option value="2018">2018</option>
       </select>
-      <label id="pyqExamTypeLabel">Exam Type</label>
-      <select id="pyqExamType"></select>
+      <div id="pyqExamTypeWrap"><label id="pyqExamTypeLabel">Exam Type</label>
+      <select id="pyqExamType"></select></div>
       <label>Title</label>
       <input type="text" id="pyqTitle" placeholder="Science 2024 Board Paper"/>
       <label>Description</label>
@@ -965,7 +968,7 @@ function esIsUni(ids){return ids.some(id=>{const el=document.getElementById(id);
 const ES_SEM_BOARDS={aSem:['aBoard','aExtraBoards'],qSem:['qBoard','qExtraBoards'],pyqSem:['pyqBoardAdmin','pyqExtraBoards']};
 function esSemSync(){Object.keys(ES_SEM_BOARDS).forEach(k=>{const w=document.getElementById(k+'Wrap');if(w&&w.style)w.style.display=esIsUni(ES_SEM_BOARDS[k])?'block':'none';});}
 function esSemData(k){const el=document.getElementById(k),n=el?Number(el.value)||0:0;return n&&esIsUni(ES_SEM_BOARDS[k])?{semester:n}:{};}
-function esSemOptions(cur){const selected=Number(cur)||1;return [1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(selected===n?' selected':'')+'>Semester '+n+'</option>').join('');}
+function esSemOptions(cur){const selected=Number(cur)||1,ord=['1st','2nd','3rd','4th','5th','6th'];return [1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(selected===n?' selected':'')+'>Semester '+ord[n-1]+'</option>').join('');}
 document.addEventListener('change',esSemSync);
 esIconAll();
 
@@ -1252,6 +1255,8 @@ function updatePYQExamType(){
   const isUniversity = UNIVERSITY_BOARDS_ADMIN.includes(board);
   const label = document.getElementById('pyqExamTypeLabel');
   const select = document.getElementById('pyqExamType');
+  const wrap=document.getElementById('pyqExamTypeWrap');
+  if(wrap) wrap.style.display=isUniversity?'none':'';
   if(label) label.textContent = isComp ? 'Exam Stage' : 'Exam Type';
   if(!select) return;
 
@@ -1464,17 +1469,19 @@ function loadPYQHomeNames(){
   const board=document.getElementById('pyqHomeBoard').value;
   db.collection('_config').doc('pyqHome').get().then(doc=>{
     const data=doc.exists?(doc.data()||{}):{};
-    const defaults=board.startsWith('SSC')||board==='BSTC'||board==='REET'
-      ? ['Tier 1','Tier 2','Pre','Mains']
-      : ['Previous Year','Sample Papers','Model Papers','Pre-Board'];
-    const names=Array.isArray(data[board])?data[board]:defaults;
-    [1,2,3,4].forEach((n,i)=>{document.getElementById('pyqHomeName'+n).value=names[i]||defaults[i];});
+    const isUor=board==='UOR-BSC'||board==='UOR-BCA';
+    const defaults=board.startsWith('SSC')||board==='BSTC'||board==='REET' ? ['Tier 1','Tier 2','Pre','Mains'] : (isUor?['Semester 1st','Semester 2nd','Semester 3rd','Semester 4th','Semester 5th','Semester 6th']:['Previous Year','Sample Papers','Model Papers','Pre-Board']);
+    const stored=Array.isArray(data[board])?data[board]:[];
+    const names=isUor&&stored.length<6?defaults:(stored.length?stored:defaults);
+    [1,2,3,4,5,6].forEach((n,i)=>{const el=document.getElementById('pyqHomeName'+n);if(el){el.value=names[i]||defaults[i]||('Card '+n);el.parentElement.style.display=isUor||n<=4?'':'none';}});
   }).catch(e=>showToast('❌ Names load नहीं हुए: '+e.message));
 }
 function savePYQHomeNames(){
   const board=document.getElementById('pyqHomeBoard').value;
-  const titles=[1,2,3,4].map(i=>document.getElementById('pyqHomeName'+i).value.trim());
-  if(titles.some(x=>!x)){showToast('❌ चारों card names भरें।');return;}
+  const isUor=board==='UOR-BSC'||board==='UOR-BCA';
+  const count=isUor?6:4;
+  const titles=Array.from({length:count},(_,i)=>document.getElementById('pyqHomeName'+(i+1)).value.trim());
+  if(titles.some(x=>!x)){showToast('❌ सभी card names भरें।');return;}
   db.collection('_config').doc('pyqHome').set({[board]:titles},{merge:true})
     .then(()=>{
       showToast('✅ Home PYQ card names update हो गए!');
@@ -1499,7 +1506,7 @@ function addPYQ(){
     boards:   [primaryBoard].concat(extraBoards),
     subject:  document.getElementById('pyqSubjAdmin').value,
     year:     parseInt(document.getElementById('pyqYear').value),
-    examType: document.getElementById('pyqExamType').value,
+    examType: UNIVERSITY_BOARDS_ADMIN.includes(primaryBoard) ? '' : document.getElementById('pyqExamType').value,
     title,
     desc:     document.getElementById('pyqDesc').value.trim(),
     link,
@@ -1633,7 +1640,7 @@ function renderPYQManage(){
           <div class="mgmt-item">
             <div>
               <div class="mgmt-nm">${esc(p.year)} — ${esc(p.title)}</div>
-              <div class="mgmt-sb">${esc(p.board)} • ${esc(p.subject)} • ${esc(p.examType||'')}${p.semester?' • Sem '+esc(p.semester):''}</div>
+              <div class="mgmt-sb">${esc(p.board)} • ${esc(p.subject)}${(p.board==='UOR-BSC'||p.board==='UOR-BCA')?' • Rajasthan University':(p.examType?' • '+esc(p.examType):'')}${p.semester?' • Semester '+esc(p.semester):''}</div>
             </div>
             <div style="display:flex;gap:4px;"><button class="pub-btn${p.published===false?' off':''}" data-v2="togglePub" data-coll="pyq" data-id="${esc(p.id)}" data-pub="${p.published===false?0:1}">${p.published===false?'Publish':'Unpublish'}</button><button class="rply-btn" data-act="editPYQ" data-id="${esc(p.id)}">✏️ Edit</button><button class="del-btn" data-act="delPYQ" data-id="${esc(p.id)}">🗑</button></div>
           </div>`).join('')
@@ -1712,7 +1719,7 @@ async function editPYQ(id){
       + '<label for="editPyqBoards">Also show in these courses (optional)</label><select id="editPyqBoards" multiple size="5" style="width:100%;min-height:110px;">'
       + ['BSER-10','BSER-12','CBSE-10','CBSE-12','SSC-CHSL','SSC-CGL','BSTC','REET','UOR-BSC','UOR-BCA'].map(function(b){return '<option value="'+b+'">'+b+'</option>';}).join('')
       + '</select>'
-      + '<label for="editPyqExamType">Exam Type</label><input id="editPyqExamType" maxlength="100" value="'+esc(p.examType || '')+'" placeholder="Board Exam / University Exam">'
+      + '<div id="editPyqExamTypeWrap" style="display:'+((p.board==='UOR-BSC'||p.board==='UOR-BCA')?'none':'')+'"><label for="editPyqExamType">Exam Type</label><input id="editPyqExamType" maxlength="100" value="'+esc(p.examType || '')+'" placeholder="Board Exam / University Exam"></div>'
       + '<label for="editPyqDesc">Description</label><textarea id="editPyqDesc" rows="2" maxlength="500" placeholder="Description">'+esc(p.desc || '')+'</textarea>'
       + '<label for="editPyqLink">PDF Link (Google Drive)</label><input id="editPyqLink" type="url" value="'+esc(p.link || '')+'" placeholder="https://...">'
       + '<div class="err" id="editPyqErr"></div>'
@@ -1732,7 +1739,7 @@ async function editPYQ(id){
       const subject = document.getElementById('editPyqSubject').value;
       const primaryBoard = p.board || '';
       const boards = [primaryBoard].concat(Array.from(document.getElementById('editPyqBoards').selectedOptions).map(o=>o.value).filter(b=>b!==primaryBoard));
-      const examType = document.getElementById('editPyqExamType').value.trim();
+      const examType = (p.board==='UOR-BSC'||p.board==='UOR-BCA')?'':document.getElementById('editPyqExamType').value.trim();
       const desc = document.getElementById('editPyqDesc').value.trim();
       const link = document.getElementById('editPyqLink').value.trim();
       const err = document.getElementById('editPyqErr');

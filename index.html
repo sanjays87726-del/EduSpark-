@@ -79,8 +79,8 @@ loadThirdParty();
 <script>
 /* Signed-in hint: pichhli baar sign-in tha to Home ka Sign-in button pehle paint se hi chhupa rahe (auth restore hone tak flash nahi) */
 (function(){try{if(localStorage.getItem('es_authed_hint')==='1')document.documentElement.classList.add('es-authed');}catch(e){}})();
-/* Dark mode: saved choice, warna phone ki system setting */
-(function(){try{var t=localStorage.getItem('es_theme');if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+/* Explicit theme choice wins; otherwise follow the device theme, including later changes. */
+(function(){try{var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');var apply=function(){var saved=localStorage.getItem('es_theme');var t=(saved==='dark'||saved==='light')?saved:(mq&&mq.matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);};apply();if(mq){var changed=function(){var saved=localStorage.getItem('es_theme');if(saved!=='dark'&&saved!=='light')apply();};if(mq.addEventListener)mq.addEventListener('change',changed);else if(mq.addListener)mq.addListener(changed);}}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 
@@ -181,7 +181,7 @@ html[data-theme="dark"]{
   --sh:0 4px 24px rgba(0,0,0,.45);--shsm:0 2px 8px rgba(0,0,0,.35);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Poppins',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;overflow-x:hidden;}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Devanagari',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;overflow-x:hidden;-webkit-text-size-adjust:100%;}
 
 /* SPLASH */
 #splash{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s;}
@@ -1208,7 +1208,7 @@ html.es-authed #googleLoginBtn{display:none !important;}
       <div style="background:linear-gradient(135deg,#0F1B35,#1a3a6b);padding:20px 18px 22px;color:#fff;">
         <button onclick="navTo('home')" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:12px;font-family:inherit;">← Back</button>
         <div style="font-size:21px;font-weight:800;">📜 Previous Year Questions</div>
-        <div style="font-size:11.5px;color:rgba(255,255,255,.6);margin-top:4px;">पिछले सालों के Board Papers, Sample Papers और Model Papers</div>
+        <div style="font-size:11.5px;color:rgba(255,255,255,.72);margin-top:4px;">परीक्षा की तैयारी के लिए पुराने प्रश्नपत्र और अभ्यास सेट — सब एक ही जगह।</div>
       </div>
 
       <div style="padding:14px 18px 0;">
@@ -1242,8 +1242,6 @@ html.es-authed #googleLoginBtn{display:none !important;}
           <div class="pyq-chip active" onclick="filterPYQSubj('all',this)">सभी Subjects</div>
         </div>
       </div>
-
-      <div style="padding:4px 18px 0;" id="pyqSemTabs"></div>
 
       <div style="padding:12px 18px 0;">
         <div style="font-size:11px;font-weight:700;color:var(--g600);margin-bottom:7px;" id="pyqExamLabel">📝 Paper Type</div>
@@ -2793,9 +2791,9 @@ function semChips(){
   return '<div class="pyq-chiprow" role="group" aria-label="Semester" style="padding:8px 0;">'+[1,2,3,4,5,6].map(n=>`<div class="pyq-chip ${semFilter===n?'active':''}" onclick="setSem(${n})">Semester ${n}</div>`).join('')+'</div>';
 }
 function setSem(n){
-  semFilter=n;
+  semFilter=Math.min(6,Math.max(1,Number(n)||1));
   const page=document.querySelector('.page.active');
-  if(page&&page.id==='pagePYQ') renderPYQ();
+  if(page&&page.id==='pagePYQ'){buildPYQExamTabs();renderPYQ();}
   else if(page&&page.id==='pageQuiz') renderQuizList();
   else loadSubjectContent(curType);
 }
@@ -3502,6 +3500,7 @@ let pyqExamFilter = 'all';
 // Home ke PYQ card (jaise Pre-Board) se aane par filter yahan temporarily rakha jaata hai
 let pyqPending = null;
 function openPYQFromHome(examType){
+  if(isUniversityPYQBoard(curBoard)){semFilter=Math.min(6,Math.max(1,Number(examType)||1));pyqYearFilter='all';pyqSubjFilter='all';pyqExamFilter='all';navTo('pyq');return;}
   pyqPending = {y:'all', s:'all', e:examType};
   navTo('pyq');
 }
@@ -3511,10 +3510,11 @@ function refreshPYQUI(){
   buildPYQExamTabs();
   renderPYQ();
 }
-function syncPYQYearChips(){
-  document.querySelectorAll('#pyqBoardTabs .pyq-chip').forEach(c=>{
-    c.classList.toggle('active', c.getAttribute('data-y') === pyqYearFilter);
-  });
+function syncPYQYearChips(items){
+  const box=document.getElementById('pyqBoardTabs');if(!box)return;
+  const years=Array.from(new Set((items||[]).map(p=>String(p.year||'').trim()).filter(y=>/^\d{4}$/.test(y)))).sort((a,b)=>Number(b)-Number(a));
+  const values=['all'].concat(years);if(!values.includes(pyqYearFilter))pyqYearFilter='all';
+  box.innerHTML=values.map(y=>`<div class="pyq-chip ${pyqYearFilter===y?'active':''}" data-y="${y}" onclick="filterPYQ('${y}',this)">${y==='all'?'सभी':y}</div>`).join('');
 }
 // Active chip ko visible area mein le aao (jaise Pre-Board chip screen ke bahar ho)
 function scrollPYQActiveChips(){
@@ -3543,25 +3543,17 @@ function buildPYQSubjTabs(){
 // Competition exam boards (SSC/BSTC/REET) ke liye "Paper Type" ki jagah
 // Tier 1 / Tier 2 / Pre / Mains dikhाओ; baaki boards ke liye pehle wale hi
 function buildPYQExamTabs(){
-  const label=document.getElementById('pyqExamLabel');
-  const isComp = isCompetitionBoard(curBoard);
-  // Saved Home PYQ card names are also the visible labels of the student-side
-  // Paper Type filters. Keep canonical values unchanged for old PYQ records.
-  const isUniversity = isUniversityPYQBoard(curBoard);
-  const values = isComp
-    ? ['Tier 1','Tier 2','Pre','Mains']
-    : (isUniversity ? ['University Exam','Sample Paper','Model Paper','Pre-Board'] : ['Board Exam','Sample Paper','Model Paper','Pre-Board']);
-  const defaults = isComp
-    ? ['Tier 1','Tier 2','Pre','Mains']
-    : ['Previous Year','Sample Papers','Model Papers','Pre-Board'];
-  const saved = (window.pyqHomeConfig && window.pyqHomeConfig[curBoard]) || [];
-  const names = values.map((value,i)=>String(saved[i] || defaults[i]));
-  if(label) label.textContent = isComp ? '📝 Exam Stage' : '📝 Paper Type';
+  const label=document.getElementById('pyqExamLabel'),box=document.getElementById('pyqExamTabs');if(!box)return;
+  if(isUniversityPYQBoard(curBoard)){semList([]);if(label)label.textContent='📚 Semester';box.innerHTML=[1,2,3,4,5,6].map(n=>`<div class="pyq-seg-btn ${semFilter===n?'active':''}" onclick="setSem(${n})">Semester ${['1st','2nd','3rd','4th','5th','6th'][n-1]}</div>`).join('');return;}
+  const isComp=isCompetitionBoard(curBoard);
+  const values=isComp?['Tier 1','Tier 2','Pre','Mains']:['Board Exam','Sample Paper','Model Paper','Pre-Board'];
+  const defaults=isComp?['Tier 1','Tier 2','Pre','Mains']:['Previous Year','Sample Papers','Model Papers','Pre-Board'];
+  const saved=(window.pyqHomeConfig&&window.pyqHomeConfig[curBoard])||[];
+  const names=values.map((value,i)=>String(saved[i]||defaults[i]));
+  if(label)label.textContent=isComp?'📝 Exam Stage':'📝 Paper Type';
   let html=`<div class="pyq-seg-btn ${pyqExamFilter==='all'?'active':''}" onclick="filterPYQExam('all',this)">सभी</div>`;
-  values.forEach((value,i)=>{
-    html+=`<div class="pyq-seg-btn ${pyqExamFilter===value?'active':''}" onclick="filterPYQExam('${value}',this)">${ES.sanitize(names[i])}</div>`;
-  });
-  document.getElementById('pyqExamTabs').innerHTML = html;
+  values.forEach((value,i)=>{html+=`<div class="pyq-seg-btn ${pyqExamFilter===value?'active':''}" onclick="filterPYQExam('${value}',this)">${ES.sanitize(names[i])}</div>`;});
+  box.innerHTML=html;
 }
 
 // Home page ke PYQ cards — har card apne paper type ka filter khulta hai
@@ -3576,20 +3568,15 @@ function renderPYQHomeCards(){
         {ic:'📝', nm:'Pre',     ct:'Exam Papers', ex:'Pre',    c:'sc-purple'},
         {ic:'🎯', nm:'Mains',   ct:'Exam Papers', ex:'Mains',  c:'sc-teal'}
       ]
-    : (isUniversityPYQBoard(curBoard) ? [
-        {ic:'📜', nm:'Previous Year', ct:'Rajasthan University', ex:'University Exam', c:'sc-orange'},
-        {ic:'📋', nm:'Sample Papers', ct:'Practice Papers', ex:'Sample Paper', c:'sc-red'},
-        {ic:'📝', nm:'Model Papers',  ct:'Practice Set', ex:'Model Paper', c:'sc-purple'},
-        {ic:'🎯', nm:'Other Papers',  ct:'Rajasthan University', ex:'Pre-Board', c:'sc-teal'}
-      ] : [
+    : (isUniversityPYQBoard(curBoard) ? [1,2,3,4,5,6].map(n=>({ic:'📜',nm:'Semester '+['1st','2nd','3rd','4th','5th','6th'][n-1],ct:'Rajasthan University',sem:n,c:['sc-orange','sc-red','sc-purple','sc-teal','sc-orange','sc-red'][n-1]})) : [
         {ic:'📜', nm:'Previous Year', ct:'Questions',     ex:'Board Exam',   c:'sc-orange'},
         {ic:'📋', nm:'Sample Papers', ct:'Board Pattern', ex:'Sample Paper', c:'sc-red'},
         {ic:'📝', nm:'Model Papers',  ct:'Practice Set',  ex:'Model Paper',  c:'sc-purple'},
         {ic:'🎯', nm:'Pre-Board',     ct:'Exam Papers',   ex:'Pre-Board',    c:'sc-teal'}
       ]);
-  cards.forEach((c,i)=>{ if(customTitles[i]) c.nm=customTitles[i]; });
+  if(!isUniversityPYQBoard(curBoard) || customTitles.length>=6) cards.forEach((c,i)=>{ if(customTitles[i]) c.nm=customTitles[i]; });
   box.innerHTML = cards.map(c=>`
-    <div class="subj-card ${c.c}" onclick="openPYQFromHome('${c.ex}')">
+    <div class="subj-card ${c.c}" onclick="openPYQFromHome('${c.sem||c.ex}')">
       <div class="s-ic">${c.ic}</div>
       <div class="s-nm">${c.nm}</div>
       <div class="s-ct">${c.ct}</div>
@@ -3625,14 +3612,11 @@ function renderPYQ(){
 let items = allPYQ.filter(
   p => String(p.board).toLowerCase() === String(curBoard).toLowerCase() || (Array.isArray(p.boards) && p.boards.some(x=>String(x).toLowerCase()===String(curBoard).toLowerCase()))
 );
-  if(pyqYearFilter!=='all') items = items.filter(p=>String(p.year)===pyqYearFilter);
-  if(pyqSubjFilter!=='all') items = items.filter(p=>p.subject===pyqSubjFilter||p.subject==='all');
-  if(pyqExamFilter!=='all') items = items.filter(p=>{
-    const storedType=String(p.examType || (isCompetitionBoard(curBoard)?'':(isUniversityPYQBoard(curBoard)?'University Exam':'Board Exam')));
-    return storedType===pyqExamFilter || (isUniversityPYQBoard(curBoard) && pyqExamFilter==='University Exam' && storedType==='Board Exam');
-  });
-  items = semList(items);
-  if(document.getElementById('pyqSemTabs')) document.getElementById('pyqSemTabs').innerHTML = semChips();
+  items=semList(items);
+  syncPYQYearChips(items);
+  if(pyqYearFilter!=='all')items=items.filter(p=>String(p.year)===pyqYearFilter);
+  if(pyqSubjFilter!=='all')items=items.filter(p=>p.subject===pyqSubjFilter||p.subject==='all');
+  if(!isUniversityPYQBoard(curBoard)&&pyqExamFilter!=='all')items=items.filter(p=>{const storedType=String(p.examType||(isCompetitionBoard(curBoard)?'':'Board Exam'));return storedType===pyqExamFilter;});
   const subData = SUBJECTS[curBoard]||[];
 
   if(document.getElementById('pyqCount'))
@@ -3658,8 +3642,7 @@ let items = allPYQ.filter(
           <div class="pyq-card-title">${ES.sanitize(p.title || 'Untitled PYQ')}</div>
           <div class="pyq-card-meta">
             ${sub?`<span class="pyq-meta-tag">${sub.name}</span>`:(isAllSubj?`<span class="pyq-meta-tag">All Subjects</span>`:'')}
-            <span class="pyq-meta-tag" style="color:${accent};">${ES.sanitize(displayPYQExamType(p) || 'Board Exam')}</span>
-            ${isUniversityPYQBoard(curBoard)?`<span class="pyq-meta-tag">🏛️ Rajasthan University</span>${Number(p.semester)?`<span class="pyq-meta-tag">Sem ${Number(p.semester)}</span>`:''}`:''}
+            ${isUniversityPYQBoard(curBoard)?'<span class="pyq-meta-tag">🏛️ Rajasthan University</span>':`<span class="pyq-meta-tag" style="color:${accent};">${ES.sanitize(displayPYQExamType(p) || 'Board Exam')}</span>`}
             ${p.desc?`<span class="pyq-meta-tag">${ES.sanitize(p.desc)}</span>`:''}
           </div>
           <div class="pyq-card-foot">
@@ -5341,7 +5324,8 @@ function runSmartNotifs(){
   localStorage.setItem('es_last_open_day', today);
 
   // 2) Roz ka study reminder (din ke hisaab se alag message)
-  const m = DAILY_MSGS[new Date().getDay() % DAILY_MSGS.length];
+  const weekday = new Date().getDay();
+  const m = DAILY_MSGS[weekday===0 ? 6 : weekday-1];
   addLocalNotif('daily-'+today, m[0], m[1], m[2]);
 
   // 3) Streak milestones
@@ -5364,9 +5348,11 @@ function notifyNewPYQ(list){
     localStorage.setItem(KEY, JSON.stringify(ids));
     if(!fresh.length) return;
     if(fresh.length <= 3){
-      fresh.forEach(x=>addLocalNotif('pyq-'+x.id,'📜','नया PYQ जुड़ा: '+(x.title||'Paper'), [x.year, x.examType, x.subject].filter(Boolean).join(' • ')+' — अभी PYQ section में देखें।'));
+      fresh.forEach(x=>addLocalNotif('pyq-'+x.id,'📜','नया PYQ जुड़ा: '+(x.title||'Paper'), [x.year, isUniversityPYQBoard(curBoard)&&x.semester?'Semester '+Number(x.semester):x.examType, x.subject].filter(Boolean).join(' • ')+' — अभी PYQ section में देखें।'));
     } else {
-      addLocalNotif('pyq-many-'+dayKey()+'-'+fresh.length,'📜',fresh.length+' नए PYQ papers जुड़े','PYQ section में नए papers आ गए हैं — अभी देखें।');
+      const sems=Array.from(new Set(fresh.filter(x=>isUniversityPYQBoard(curBoard)&&Number(x.semester)).map(x=>'Semester '+Number(x.semester))));
+      const suffix=sems.length?' ('+sems.join(', ')+')':'';
+      addLocalNotif('pyq-many-'+dayKey()+'-'+fresh.length,'📜',fresh.length+' नए PYQ papers जुड़े','PYQ section में नए papers'+suffix+' आ गए हैं — अभी देखें।');
     }
     updateNotifBadge();
   }catch(e){}
