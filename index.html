@@ -108,7 +108,7 @@ loadThirdParty();
  {"@type":"WebApplication","name":"EduSpark – Board Study App","url":"https://eduspark.live/","applicationCategory":"EducationalApplication","operatingSystem":"Any (Web, installable PWA)","inLanguage":["hi-IN","en-IN"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"publisher":{"@id":"https://eduspark.live/#org"}}
 ]}
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 
 <!-- Firebase v9 compat SDKs - loaded synchronously before any script -->
 <script src="/es-rich.js"></script>
@@ -181,7 +181,7 @@ html[data-theme="dark"]{
   --sh:0 4px 24px rgba(0,0,0,.45);--shsm:0 2px 8px rgba(0,0,0,.35);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Devanagari',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;overflow-x:hidden;-webkit-text-size-adjust:100%;}
+body{font-family:'Noto Serif','Noto Serif Devanagari',serif;background:var(--g50);color:var(--g800);min-height:100vh;overflow-x:hidden;-webkit-text-size-adjust:100%;}button,input,select,textarea{font-family:inherit;}
 
 /* SPLASH */
 #splash{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s;}
@@ -2783,7 +2783,7 @@ esIconAll();
 let semFilter=1, _semBoard='';
 function semList(items){
   if(_semBoard!==curBoard){_semBoard=curBoard;semFilter=1;}
-  return isUniversityPYQBoard(curBoard)?items.filter(x=>Number(x.semester||1)===semFilter):items;
+  return isUniversityPYQBoard(curBoard)?items.filter(x=>Number(x.semester)===semFilter):items;
 }
 function semChips(){
   if(!isUniversityPYQBoard(curBoard)) return '';
