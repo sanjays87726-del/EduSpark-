@@ -2791,9 +2791,9 @@ function semChips(){
   return '<div class="pyq-chiprow" role="group" aria-label="Semester" style="padding:8px 0;">'+[1,2,3,4,5,6].map(n=>`<div class="pyq-chip ${semFilter===n?'active':''}" onclick="setSem(${n})">Semester ${n}</div>`).join('')+'</div>';
 }
 function setSem(n){
-  semFilter=n;
+  semFilter=Math.min(6,Math.max(1,Number(n)||1));
   const page=document.querySelector('.page.active');
-  if(page&&page.id==='pagePYQ') renderPYQ();
+  if(page&&page.id==='pagePYQ'){buildPYQExamTabs();renderPYQ();}
   else if(page&&page.id==='pageQuiz') renderQuizList();
   else loadSubjectContent(curType);
 }
@@ -3574,7 +3574,7 @@ function renderPYQHomeCards(){
         {ic:'📝', nm:'Model Papers',  ct:'Practice Set',  ex:'Model Paper',  c:'sc-purple'},
         {ic:'🎯', nm:'Pre-Board',     ct:'Exam Papers',   ex:'Pre-Board',    c:'sc-teal'}
       ]);
-  if(!isUniversityPYQBoard(curBoard)) cards.forEach((c,i)=>{ if(customTitles[i]) c.nm=customTitles[i]; });
+  if(!isUniversityPYQBoard(curBoard) || customTitles.length>=6) cards.forEach((c,i)=>{ if(customTitles[i]) c.nm=customTitles[i]; });
   box.innerHTML = cards.map(c=>`
     <div class="subj-card ${c.c}" onclick="openPYQFromHome('${c.sem||c.ex}')">
       <div class="s-ic">${c.ic}</div>
@@ -5350,7 +5350,9 @@ function notifyNewPYQ(list){
     if(fresh.length <= 3){
       fresh.forEach(x=>addLocalNotif('pyq-'+x.id,'📜','नया PYQ जुड़ा: '+(x.title||'Paper'), [x.year, isUniversityPYQBoard(curBoard)&&x.semester?'Semester '+Number(x.semester):x.examType, x.subject].filter(Boolean).join(' • ')+' — अभी PYQ section में देखें।'));
     } else {
-      addLocalNotif('pyq-many-'+dayKey()+'-'+fresh.length,'📜',fresh.length+' नए PYQ papers जुड़े','PYQ section में नए papers आ गए हैं — अभी देखें।');
+      const sems=Array.from(new Set(fresh.filter(x=>isUniversityPYQBoard(curBoard)&&Number(x.semester)).map(x=>'Semester '+Number(x.semester))));
+      const suffix=sems.length?' ('+sems.join(', ')+')':'';
+      addLocalNotif('pyq-many-'+dayKey()+'-'+fresh.length,'📜',fresh.length+' नए PYQ papers जुड़े','PYQ section में नए papers'+suffix+' आ गए हैं — अभी देखें।');
     }
     updateNotifBadge();
   }catch(e){}
