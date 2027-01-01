@@ -3512,7 +3512,7 @@ function refreshPYQUI(){
 }
 function syncPYQYearChips(items){
   const box=document.getElementById('pyqBoardTabs');if(!box)return;
-  const years=Array.from(new Set((items||[]).map(p=>String(p.year||'').trim()).filter(y=>/^\\d{4}$/.test(y)))).sort((a,b)=>Number(b)-Number(a));
+  const years=Array.from(new Set((items||[]).map(p=>String(p.year||'').trim()).filter(y=>/^\d{4}$/.test(y)))).sort((a,b)=>Number(b)-Number(a));
   const values=['all'].concat(years);if(!values.includes(pyqYearFilter))pyqYearFilter='all';
   box.innerHTML=values.map(y=>`<div class="pyq-chip ${pyqYearFilter===y?'active':''}" data-y="${y}" onclick="filterPYQ('${y}',this)">${y==='all'?'सभी':y}</div>`).join('');
 }
