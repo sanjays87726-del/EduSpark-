@@ -181,7 +181,7 @@ html[data-theme="dark"]{
   --sh:0 4px 24px rgba(0,0,0,.45);--shsm:0 2px 8px rgba(0,0,0,.35);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:'Poppins',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;overflow-x:hidden;}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Devanagari',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;overflow-x:hidden;-webkit-text-size-adjust:100%;}
 
 /* SPLASH */
 #splash{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s;}
@@ -1208,7 +1208,7 @@ html.es-authed #googleLoginBtn{display:none !important;}
       <div style="background:linear-gradient(135deg,#0F1B35,#1a3a6b);padding:20px 18px 22px;color:#fff;">
         <button onclick="navTo('home')" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:12px;font-family:inherit;">← Back</button>
         <div style="font-size:21px;font-weight:800;">📜 Previous Year Questions</div>
-        <div style="font-size:11.5px;color:rgba(255,255,255,.6);margin-top:4px;">पिछले सालों के Board Papers, Sample Papers और Model Papers</div>
+        <div style="font-size:11.5px;color:rgba(255,255,255,.72);margin-top:4px;">परीक्षा की तैयारी के लिए पुराने प्रश्नपत्र और अभ्यास सेट — सब एक ही जगह।</div>
       </div>
 
       <div style="padding:14px 18px 0;">
@@ -1242,8 +1242,6 @@ html.es-authed #googleLoginBtn{display:none !important;}
           <div class="pyq-chip active" onclick="filterPYQSubj('all',this)">सभी Subjects</div>
         </div>
       </div>
-
-      <div style="padding:4px 18px 0;" id="pyqSemTabs"></div>
 
       <div style="padding:12px 18px 0;">
         <div style="font-size:11px;font-weight:700;color:var(--g600);margin-bottom:7px;" id="pyqExamLabel">📝 Paper Type</div>
@@ -5341,7 +5339,8 @@ function runSmartNotifs(){
   localStorage.setItem('es_last_open_day', today);
 
   // 2) Roz ka study reminder (din ke hisaab se alag message)
-  const m = DAILY_MSGS[new Date().getDay() % DAILY_MSGS.length];
+  const weekday = new Date().getDay();
+  const m = DAILY_MSGS[weekday===0 ? 6 : weekday-1];
   addLocalNotif('daily-'+today, m[0], m[1], m[2]);
 
   // 3) Streak milestones
