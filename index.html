@@ -3544,7 +3544,7 @@ function buildPYQSubjTabs(){
 // Tier 1 / Tier 2 / Pre / Mains dikhाओ; baaki boards ke liye pehle wale hi
 function buildPYQExamTabs(){
   const label=document.getElementById('pyqExamLabel'),box=document.getElementById('pyqExamTabs');if(!box)return;
-  if(isUniversityPYQBoard(curBoard)){semList([]);if(label)label.textContent='📚 Semester';box.innerHTML=[1,2,3,4,5,6].map(n=>`<div class="pyq-seg-btn ${semFilter===n?'active':''}" onclick="setSem(${n})">Semester ${n}</div>`).join('');return;}
+  if(isUniversityPYQBoard(curBoard)){semList([]);if(label)label.textContent='📚 Semester';box.innerHTML=[1,2,3,4,5,6].map(n=>`<div class="pyq-seg-btn ${semFilter===n?'active':''}" onclick="setSem(${n})">Semester ${['1st','2nd','3rd','4th','5th','6th'][n-1]}</div>`).join('');return;}
   const isComp=isCompetitionBoard(curBoard);
   const values=isComp?['Tier 1','Tier 2','Pre','Mains']:['Board Exam','Sample Paper','Model Paper','Pre-Board'];
   const defaults=isComp?['Tier 1','Tier 2','Pre','Mains']:['Previous Year','Sample Papers','Model Papers','Pre-Board'];
@@ -3568,7 +3568,7 @@ function renderPYQHomeCards(){
         {ic:'📝', nm:'Pre',     ct:'Exam Papers', ex:'Pre',    c:'sc-purple'},
         {ic:'🎯', nm:'Mains',   ct:'Exam Papers', ex:'Mains',  c:'sc-teal'}
       ]
-    : (isUniversityPYQBoard(curBoard) ? [1,2,3,4,5,6].map(n=>({ic:'📜',nm:'Semester '+n,ct:'Rajasthan University',sem:n,c:['sc-orange','sc-red','sc-purple','sc-teal','sc-orange','sc-red'][n-1]})) : [
+    : (isUniversityPYQBoard(curBoard) ? [1,2,3,4,5,6].map(n=>({ic:'📜',nm:'Semester '+['1st','2nd','3rd','4th','5th','6th'][n-1],ct:'Rajasthan University',sem:n,c:['sc-orange','sc-red','sc-purple','sc-teal','sc-orange','sc-red'][n-1]})) : [
         {ic:'📜', nm:'Previous Year', ct:'Questions',     ex:'Board Exam',   c:'sc-orange'},
         {ic:'📋', nm:'Sample Papers', ct:'Board Pattern', ex:'Sample Paper', c:'sc-red'},
         {ic:'📝', nm:'Model Papers',  ct:'Practice Set',  ex:'Model Paper',  c:'sc-purple'},
