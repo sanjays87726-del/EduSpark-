@@ -79,8 +79,8 @@ loadThirdParty();
 <script>
 /* Signed-in hint: pichhli baar sign-in tha to Home ka Sign-in button pehle paint se hi chhupa rahe (auth restore hone tak flash nahi) */
 (function(){try{if(localStorage.getItem('es_authed_hint')==='1')document.documentElement.classList.add('es-authed');}catch(e){}})();
-/* Dark mode: saved choice, warna phone ki system setting */
-(function(){try{var t=localStorage.getItem('es_theme');if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+/* Explicit theme choice wins; otherwise follow the device theme, including later changes. */
+(function(){try{var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)');var apply=function(){var saved=localStorage.getItem('es_theme');var t=(saved==='dark'||saved==='light')?saved:(mq&&mq.matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);};apply();if(mq){var changed=function(){var saved=localStorage.getItem('es_theme');if(saved!=='dark'&&saved!=='light')apply();};if(mq.addEventListener)mq.addEventListener('change',changed);else if(mq.addListener)mq.addListener(changed);}}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 
