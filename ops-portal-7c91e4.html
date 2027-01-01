@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0F1B35"/>
 <title>EduSpark – Admin</title>
 <link rel="icon" href="/icon-192.png" type="image/png"/>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700;800&family=Noto+Serif+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 
 <!-- Firebase v9 compat SDKs -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -54,7 +54,7 @@ const SCHEMA_VERSION = 1;
 }
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--navy:#0F1B35;--navy2:#1a3a6b;--blue:#72a8ff;--blue-l:#182b4b;--red:#ff8585;--green:#4adea5;--white:#151f33;--g50:#0a111f;--g100:#1b2940;--g200:#2a3a56;--g400:#8798b5;--g600:#a9b8d0;--g800:#e8eef9}#sideNav,.mdl{background:#151f33;color:#e8eef9}.h2,.mgmt-nm,.cd b{color:#e8eef9}.pyq-home-editor{background:#15243d;border-color:#31496d}.pyq-home-editor summary{color:#e8eef9}.pyq-home-body{border-color:#31496d}.pyq-home-icon{background:#263d60}.af{color:#e8eef9}}
 *{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Devanagari',sans-serif;background:var(--g50);color:var(--g800);min-height:100vh;-webkit-text-size-adjust:100%;}
+body{font-family:'Noto Serif','Noto Serif Devanagari',serif;background:var(--g50);color:var(--g800);min-height:100vh;-webkit-text-size-adjust:100%;}button,input,select,textarea{font-family:inherit;}
 
 /* GATE SCREEN */
 #gate,#gateLoading{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:9999;}
@@ -968,7 +968,7 @@ function esIsUni(ids){return ids.some(id=>{const el=document.getElementById(id);
 const ES_SEM_BOARDS={aSem:['aBoard','aExtraBoards'],qSem:['qBoard','qExtraBoards'],pyqSem:['pyqBoardAdmin','pyqExtraBoards']};
 function esSemSync(){Object.keys(ES_SEM_BOARDS).forEach(k=>{const w=document.getElementById(k+'Wrap');if(w&&w.style)w.style.display=esIsUni(ES_SEM_BOARDS[k])?'block':'none';});}
 function esSemData(k){const el=document.getElementById(k),n=el?Number(el.value)||0:0;return n&&esIsUni(ES_SEM_BOARDS[k])?{semester:n}:{};}
-function esSemOptions(cur){const selected=Number(cur)||1,ord=['1st','2nd','3rd','4th','5th','6th'];return [1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(selected===n?' selected':'')+'>Semester '+ord[n-1]+'</option>').join('');}
+function esSemOptions(cur){const selected=Number(cur)||0,ord=['1st','2nd','3rd','4th','5th','6th'];return (selected?'':'<option value="" selected disabled>— Select semester —</option>')+[1,2,3,4,5,6].map(n=>'<option value="'+n+'"'+(selected===n?' selected':'')+'>Semester '+ord[n-1]+'</option>').join('');}
 document.addEventListener('change',esSemSync);
 esIconAll();
 
@@ -1740,16 +1740,19 @@ async function editPYQ(id){
       const primaryBoard = p.board || '';
       const boards = [primaryBoard].concat(Array.from(document.getElementById('editPyqBoards').selectedOptions).map(o=>o.value).filter(b=>b!==primaryBoard));
       const examType = (p.board==='UOR-BSC'||p.board==='UOR-BCA')?'':document.getElementById('editPyqExamType').value.trim();
+      const isUniversityPaper = /^UOR/i.test(primaryBoard) || boards.some(function(b){return /^UOR/i.test(b);});
+      const semester = Number(document.getElementById('editPyqSem').value);
       const desc = document.getElementById('editPyqDesc').value.trim();
       const link = document.getElementById('editPyqLink').value.trim();
       const err = document.getElementById('editPyqErr');
       if(!title){ err.textContent='❌ Title खाली नहीं हो सकता'; return; }
       if(!Number.isInteger(year) || year < 1900 || year > 2100){ err.textContent='❌ सही Year डालें (1900–2100)'; return; }
       if(!subject){ err.textContent='❌ Subject चुनें'; return; }
+      if(isUniversityPaper && ![1,2,3,4,5,6].includes(semester)){ err.textContent='❌ Rajasthan University paper के लिए सही Semester चुनें'; return; }
       if(link && !/^https:\/\//i.test(link)){ err.textContent='❌ PDF Link https:// से शुरू होना चाहिए'; return; }
       saveBtn.disabled=true; saveBtn.textContent='Saving...'; err.textContent='';
       try{
-        await ref.update({title:title.slice(0,150),year:year,subject:subject,boards:boards,examType:examType.slice(0,100),desc:desc.slice(0,500),link:link,semester:Number(document.getElementById('editPyqSem').value)||firebase.firestore.FieldValue.delete()});
+        await ref.update({title:title.slice(0,150),year:year,subject:subject,boards:boards,examType:examType.slice(0,100),desc:desc.slice(0,500),link:link,semester:isUniversityPaper?semester:firebase.firestore.FieldValue.delete()});
         modal.classList.remove('open'); body.innerHTML='';
         showToast('✅ PYQ का Title, Year, Subject और Courses update हो गए');
         renderPYQManage();
